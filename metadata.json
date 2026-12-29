@@ -1,0 +1,6 @@
+{
+  "name": "Moven Studio",
+  "description": "Unified AI motion design and continuous-flow audio studio combining scripting, voice mastering, deterministic .mvn rendering, beat-grid scoring, and video review.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
