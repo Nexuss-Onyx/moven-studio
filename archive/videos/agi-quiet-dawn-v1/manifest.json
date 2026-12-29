@@ -1,0 +1,45 @@
+{
+  "id": "agi-quiet-dawn-v1",
+  "title": "AGI — The Quiet Dawn",
+  "status": "draft-v1",
+  "notes": "Baseline 60s end-to-end pipeline render. Needs substantial pro motion-design polish in future iterations (easing/anticipation, typography staging, richer lighting/compositing, custom scene transitions, sound layering).",
+  "durationSeconds": 60.0,
+  "bpm": 100.0,
+  "video": {
+    "path": "archive/videos/agi-quiet-dawn-v1/agi-quiet-dawn-60s.mp4",
+    "codec": "h264",
+    "pixelFormat": "yuv420p",
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "bitRateBps": 1416102,
+    "sizeBytes": 10620766,
+    "sha256": "a070a41ff58229e18671808fdbe59547df9838ffdffed372dd56a6a8cabbe02d"
+  },
+  "audioMaster": {
+    "path": "archive/audio/agi-quiet-dawn-v1/agi-quiet-dawn-master.wav",
+    "codec": "pcm_s16le",
+    "sampleRateHz": 48000,
+    "channels": 2,
+    "bitDepth": 16,
+    "sizeBytes": 11520078,
+    "sha256": "ab31aebb8a41d792300dc2f2dc474c372a5ec2e0fd092b07723e3c2b2f57f9b4",
+    "voiceModel": "gemini-3.8-flash-tts",
+    "voiceName": "Charon",
+    "loudnessTarget": "-16 LUFS"
+  },
+  "sourceFiles": [
+    "src/engine/presets/agiQuietDawn.ts",
+    "src/engine/render/agiQuietDawnScenes.ts",
+    "scripts/synth_agi_vo.ts",
+    "scripts/build_agi_audio.ts"
+  ],
+  "artifacts": [
+    "archive/artifacts/agi-quiet-dawn-v1/contact-sheet.png",
+    "archive/artifacts/agi-quiet-dawn-v1/frame-ribbons.png",
+    "archive/artifacts/agi-quiet-dawn-v1/frame-manifold.png",
+    "archive/artifacts/agi-quiet-dawn-v1/frame-horizon.png",
+    "archive/artifacts/agi-quiet-dawn-v1/frame-eclipse.png",
+    "archive/artifacts/agi-quiet-dawn-v1/studio-export-view.png"
+  ]
+}
