@@ -45,6 +45,12 @@ import {
   stitchSegmentsSeamlessly,
 } from './src/engine/voice/wav.ts';
 import type { RequestAnalysis, RequestBrief, ProductionDecision, VideoReviewFinding } from './src/engine/studio/types.ts';
+import {
+  assembleMovenAssetBundle,
+  createMovenAssetsRouter,
+  getMovenAssetsCatalogSummary,
+  type MovenAssetMood,
+} from './server/movenAssets/router.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -80,6 +86,9 @@ const publicAssetsDir = path.resolve(__dirname, 'public/assets');
 if (fs.existsSync(publicAssetsDir)) {
   app.use('/assets', express.static(publicAssetsDir));
 }
+
+// Live Moven Assets API (/api/v1/* + /llms.txt) backed by local engine + moven-assets.wasmer.app
+app.use(createMovenAssetsRouter());
 
 const VALID_METHODS: RhetoricalMethod[] = ['narrative', 'descriptive', 'expository', 'persuasive'];
 const VALID_PURPOSES: ScriptPurpose[] = ['product_ad', 'lesson_lecture', 'documentary', 'informative_formal'];
@@ -214,6 +223,7 @@ app.get('/api/catalog', (_req, res) => {
       plan,
       audit: analyzeContinuity(plan),
     })),
+    assets: getMovenAssetsCatalogSummary(),
   });
 });
 
@@ -389,7 +399,34 @@ app.post('/api/studio/analyze', async (req, res) => {
       },
     };
 
-    res.json({ analysis: parsed.analysis, decision });
+    const moodByStyle: Record<string, MovenAssetMood> = {
+      optimistic_daylight: 'clean',
+      kinetic_editorial: 'editorial',
+      atmospheric_story: 'cinematic',
+      clean_geometric: 'minimal',
+    };
+    const hexByStyle: Record<string, string> = {
+      optimistic_daylight: '38d962',
+      kinetic_editorial: '14b86e',
+      atmospheric_story: '7c3aed',
+      clean_geometric: '22c55e',
+    };
+    const durationSecByTarget: Record<DurationTarget, number> = {
+      short_45s: 45,
+      standard_105s: 105,
+      extended_240s: 240,
+      deep_330s: 300,
+    };
+    const assetBundle = await assembleMovenAssetBundle({
+      prompt: idea.slice(0, 240),
+      mood: moodByStyle[decision.motionStyle] ?? 'clean',
+      aspectRatio: '16:9',
+      hex: hexByStyle[decision.motionStyle] ?? '38d962',
+      durationSec: durationSecByTarget[decision.durationTarget] ?? 45,
+      includeLive: false,
+    }).catch(() => null);
+
+    res.json({ analysis: parsed.analysis, decision, assetBundle });
   } catch (err) {
     const formatted = formatApiError(err);
     console.error('[studio/analyze]', formatted.message);

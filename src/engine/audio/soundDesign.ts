@@ -23,6 +23,8 @@ export class MovenSoundEngine {
   private firedIds: Set<string> = new Set();
   private firedScoreIdx: Set<number> = new Set();
   private noiseBuffer: AudioBuffer | null = null;
+  private assetWavBuffers: Map<string, AudioBuffer> = new Map();
+  private loadingWavKeys: Set<string> = new Set();
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -70,6 +72,67 @@ export class MovenSoundEngine {
   reset(): void {
     this.firedIds.clear();
     this.firedScoreIdx.clear();
+  }
+
+  /**
+   * Lazily fetches and decodes a live Moven Assets WAV sample (/api/v1/generators/sfx/*.wav)
+   * so foley cues use real generated studio audio when playback starts.
+   */
+  async preloadAssetWav(cueKey: 'whoosh' | 'impact' | 'pop' | 'click' | 'chime', url: string): Promise<boolean> {
+    if (this.assetWavBuffers.has(cueKey) || this.loadingWavKeys.has(cueKey)) {
+      return this.assetWavBuffers.has(cueKey);
+    }
+    const ctx = this.ensureContext();
+    if (!ctx) return false;
+    this.loadingWavKeys.add(cueKey);
+    try {
+      const res = await fetch(url);
+      if (!res.ok) return false;
+      const ab = await res.arrayBuffer();
+      const decoded = await ctx.decodeAudioData(ab.slice(0));
+      this.assetWavBuffers.set(cueKey, decoded);
+      return true;
+    } catch {
+      return false;
+    } finally {
+      this.loadingWavKeys.delete(cueKey);
+    }
+  }
+
+  preloadDefaultMovenSfx(urls?: Partial<Record<'whoosh' | 'impact' | 'pop' | 'click' | 'chime', string>>): void {
+    const defaults: Record<'whoosh' | 'impact' | 'pop' | 'click' | 'chime', string> = {
+      whoosh: urls?.whoosh ?? '/api/v1/generators/sfx/whoosh.wav?duration=0.75',
+      impact: urls?.impact ?? '/api/v1/generators/sfx/impact.wav?duration=1.2',
+      pop: urls?.pop ?? '/api/v1/generators/sfx/pop.wav',
+      click: urls?.click ?? '/api/v1/generators/sfx/click.wav',
+      chime: urls?.chime ?? '/api/v1/generators/sfx/chime.wav',
+    };
+    (Object.entries(defaults) as Array<[keyof typeof defaults, string]>).forEach(([key, url]) => {
+      void this.preloadAssetWav(key, url);
+    });
+  }
+
+  hasLoadedAssetWav(cueKey: string): boolean {
+    return this.assetWavBuffers.has(cueKey);
+  }
+
+  private playLoadedAssetWav(cueKey: string, gain = 1, pitch = 1): boolean {
+    const ctx = this.ctx;
+    const out = this.masterGain;
+    const buffer = this.assetWavBuffers.get(cueKey);
+    if (!ctx || !out || !buffer) return false;
+    try {
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      src.playbackRate.value = Math.max(0.5, Math.min(2, pitch));
+      const g = ctx.createGain();
+      g.gain.value = Math.max(0, Math.min(1.5, 0.55 * gain));
+      src.connect(g).connect(out);
+      src.start(ctx.currentTime);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   private playNote(patch: ScorePatch, midi: number, dur: number, vel: number, pan = 0, gainDb = 0): void {
@@ -229,6 +292,12 @@ export class MovenSoundEngine {
 
   private playFoley(fx: FoleyName, dur: number, vel: number, pitch = 1): void {
     const gain = vel / 127;
+    if (fx === 'whoosh' && this.playLoadedAssetWav('whoosh', gain, pitch)) return;
+    if (fx === 'pop' && this.playLoadedAssetWav('pop', gain * 0.9, pitch)) return;
+    if (fx === 'click' && this.playLoadedAssetWav('click', gain * 0.7, pitch)) return;
+    if (fx === 'chime' && this.playLoadedAssetWav('chime', gain * 0.9, pitch)) return;
+    if (fx === 'thud' && this.playLoadedAssetWav('impact', gain, pitch)) return;
+
     if (fx === 'tick') this.trigger('type_click', gain * 0.85, pitch);
     else if (fx === 'click') this.trigger('pill_pop', gain * 0.7, 1.35 * pitch);
     else if (fx === 'doubleclick') {

@@ -20,11 +20,13 @@ import { analyzeContinuity } from './engine/voice/prosody';
 import type { MasteringSettings, ProsodicMovement, VoiceScriptPlan } from './engine/voice/types';
 import {
   analyzeBriefApi,
+  assembleShotKitBundleApi,
   generateScriptApi,
   refineFeedbackApi,
   reviewVideoApi,
   synthesizeVoiceApi,
 } from './services/api';
+import { buildProjectAssetQuery } from './engine/studio/assetSync';
 import { StageCanvas } from './components/StageCanvas';
 import { PipelineRail } from './components/PipelineRail';
 import {
@@ -109,6 +111,31 @@ export default function App() {
     }
   }, [project]);
 
+  // Silently hydrate live Moven Assets shot-kit bundle (backed by /api/v1/bundle + moven-assets.wasmer.app)
+  const assetBundleKeyRef = useRef<string>('');
+  useEffect(() => {
+    const query = buildProjectAssetQuery(project, false);
+    const cacheKey = JSON.stringify(query);
+    if (assetBundleKeyRef.current === cacheKey) return;
+    assetBundleKeyRef.current = cacheKey;
+
+    let cancelled = false;
+    void assembleShotKitBundleApi(query)
+      .then((bundle) => {
+        if (cancelled) return;
+        setProject((prev) => {
+          if (JSON.stringify(buildProjectAssetQuery(prev, false)) !== cacheKey) return prev;
+          return { ...prev, assetBundle: bundle };
+        });
+      })
+      .catch(() => {
+        // Non-fatal: studio continues seamlessly with local deterministic engines
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [project.id, project.decision.motionStyle, project.decision.durationTarget, project.decision.aspect, project.brief.brandName, project.brief.tagline, project.brief.idea, project.mvnProgram.duration]);
+
   const markComplete = useCallback((stage: PipelineStageId, next?: PipelineStageId) => {
     setProject((prev) => {
       const done = prev.completedStages.includes(stage)
@@ -179,7 +206,7 @@ export default function App() {
 
     setIsAnalyzing(true);
     try {
-      const { analysis, decision } = await analyzeBriefApi(project.brief);
+      const { analysis, decision, assetBundle } = await analyzeBriefApi(project.brief);
       setProject((prev) => {
         const synced = syncScriptToMvnProgram(prev.mvnProgram, prev.script, {
           bpm: decision.bpm,
@@ -193,6 +220,7 @@ export default function App() {
           ...prev,
           analysis,
           decision,
+          assetBundle: assetBundle ?? prev.assetBundle ?? null,
           script: {
             ...prev.script,
             method: decision.method,

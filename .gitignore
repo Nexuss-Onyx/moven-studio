@@ -7,7 +7,12 @@ coverage/
 .env*
 !.env.example
 .aistudio/
-public/
+public/*
+!public/assets/
+public/assets/*
+!public/assets/films/
+!public/assets/films/**
 Public/
 .playwright-cli/
 .cache/
+data/

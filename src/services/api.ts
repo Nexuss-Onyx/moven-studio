@@ -11,6 +11,9 @@ import type {
   RequestBrief,
   VideoReviewFinding,
 } from '../engine/studio/types';
+import type { MovenAssetBundle } from './assetsApi';
+
+export * from './assetsApi';
 
 async function postJson<T>(url: string, body: unknown): Promise<T> {
   const res = await fetch(url, {
@@ -28,6 +31,7 @@ async function postJson<T>(url: string, body: unknown): Promise<T> {
 export async function analyzeBriefApi(brief: RequestBrief): Promise<{
   analysis: RequestAnalysis;
   decision: ProductionDecision;
+  assetBundle?: MovenAssetBundle | null;
 }> {
   return postJson('/api/studio/analyze', { brief });
 }

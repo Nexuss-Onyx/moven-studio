@@ -17,6 +17,7 @@ import type {
   ResolutionId,
   VideoType,
 } from '../mvn/schema';
+import type { MovenAssetBundle } from '../../services/assetsApi';
 
 export type PipelineStageId =
   | 'analyze'
@@ -162,6 +163,8 @@ export interface StudioProject {
   reviewSummary: string;
   feedback: FeedbackNote[];
   continuityAudit?: ContinuityAudit;
+  /** Live Moven Assets shot-kit bundle wired from /api/v1/bundle + moven-assets.wasmer.app */
+  assetBundle?: MovenAssetBundle | null;
 }
 
 export const REFERENCE_VIDEO_URL =

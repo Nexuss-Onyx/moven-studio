@@ -111,6 +111,10 @@ export function StageCanvas({
       return;
     }
 
+    if (soundEnabled) {
+      soundRef.current?.preloadDefaultMovenSfx();
+    }
+
     lastFrameRef.current = performance.now();
     if (soundEnabled && soundRef.current) {
       soundRef.current.reset();
