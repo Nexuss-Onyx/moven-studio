@@ -159,7 +159,7 @@ export async function fetchWasmerBundle(params: {
   mood: 'cinematic' | 'clean' | 'energetic' | 'minimal' | 'editorial' | 'dark';
   aspectRatio: '16:9' | '9:16' | '1:1' | '4:5';
   hex: string;
-  durationSec: number;
+  durationSec?: number;
   includeLive?: boolean;
 }): Promise<Record<string, unknown> | null> {
   const qs = new URLSearchParams({
@@ -167,9 +167,9 @@ export async function fetchWasmerBundle(params: {
     mood: params.mood,
     aspectRatio: params.aspectRatio,
     hex: params.hex,
-    durationSec: String(params.durationSec),
     includeLive: params.includeLive ? '1' : '0',
   });
+  if (params.durationSec !== undefined) qs.set('durationSec', String(params.durationSec));
   const res = await fetchWasmerJson<Record<string, unknown>>(`/api/v1/bundle?${qs.toString()}`, {
     timeoutMs: 7000,
     cacheTtlMs: 2 * 60 * 1000,

@@ -294,7 +294,7 @@ export const bundleBodySchema = z.object({
     .trim()
     .regex(/^#?[0-9a-fA-F]{6}$/)
     .default('1d4ed8'),
-  durationSec: z.number().min(5).max(300).default(30),
+  durationSec: z.number().min(5).optional(),
   includeLive: z.boolean().default(false),
 });
 

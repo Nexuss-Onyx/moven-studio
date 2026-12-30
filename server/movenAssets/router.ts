@@ -60,7 +60,7 @@ export interface MovenAssetBundleInput {
   mood: MovenAssetMood;
   aspectRatio: '16:9' | '9:16' | '1:1' | '4:5';
   hex: string;
-  durationSec: number;
+  durationSec?: number;
   includeLive?: boolean;
 }
 
@@ -319,7 +319,7 @@ export async function assembleMovenAssetBundle(input: MovenAssetBundleInput) {
     motionPresets: {
       easingId: moodMap.ease,
       ffmpegXfade: moodMap.xfade,
-      ffmpegTransitionCmd: `ffmpeg -i a.mp4 -i b.mp4 -filter_complex "xfade=transition=${moodMap.xfade}:duration=0.45:offset=${Math.max(1, input.durationSec / 2)}" out.mp4`,
+      ffmpegTransitionCmd: `ffmpeg -i a.mp4 -i b.mp4 -filter_complex "xfade=transition=${moodMap.xfade}:duration=0.45:offset=${Math.max(1, (input.durationSec ?? 2) / 2)}" out.mp4`,
     },
     live: liveSample,
   };
@@ -861,7 +861,7 @@ export function createMovenAssetsRouter(): express.Router {
       mood: req.query.mood ?? 'clean',
       aspectRatio: req.query.aspectRatio ?? '16:9',
       hex: req.query.hex ?? '1d4ed8',
-      durationSec: req.query.durationSec !== undefined ? Number(req.query.durationSec) : 30,
+      ...(req.query.durationSec !== undefined ? { durationSec: Number(req.query.durationSec) } : {}),
       includeLive: req.query.includeLive === 'true' || req.query.includeLive === '1',
     });
     if (!parsed.success) {

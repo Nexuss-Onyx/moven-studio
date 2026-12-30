@@ -325,18 +325,18 @@ app.post('/api/studio/analyze', async (req, res) => {
       brief?.keyDetails ? `KEY DETAILS:\n${brief.keyDetails}` : '',
       brief?.targetAudience ? `AUDIENCE: ${brief.targetAudience}` : '',
       brief?.referenceNotes ? `REFERENCE AESTHETIC NOTES:\n${brief.referenceNotes}` : '',
-      `Analyze this motion design brief end-to-end. Surface the hidden creative & acoustic decisions the user might not realize they need (warmth EQ shelf at 140Hz, presence at 3.2kHz, room space, ambient bed, breath cadence, Frame 0 thumbnail pre-roll, BPM lock). Choose the exact best RhetoricalMethod (4 types), ScriptPurpose (4 delivery types), voice, and visual style.`,
+      `Analyze this motion design brief end-to-end and decide every hidden creative and acoustic choice the user should never have to make (warmth EQ shelf at 140Hz, presence at 3.2kHz, room space, ambient bed, breath cadence, Frame 0 thumbnail pre-roll, BPM lock). Infer the exact best RhetoricalMethod (4 types), ScriptPurpose (4 delivery types), voice, and visual style from the task itself. Never ask the user to choose. Judge the film's scope and extent solely from what the content genuinely requires — no runtime quotas, no clock targets, no word-count ceilings, no padding or compression to fit a length. Treat durationTarget only as a coarse content-scope selector, never as a runtime limit.`,
     ]
       .filter(Boolean)
       .join('\n\n');
 
     const interaction = await withRetry(() =>
       ai.interactions.create({
-        model: 'gemini-helium',
+        model: 'gemini-3.5-flash-lite',
         system_instruction:
-          'You are an executive motion design director and broadcast audio supervisor crafting ultra-optimistic, human, award-caliber product launch films. Return strict JSON.',
+          'You are an executive motion design director and broadcast audio supervisor crafting human, award-caliber films whose extent is dictated entirely by the material. Return strict JSON.',
         input: prompt,
-        generation_config: { thinking_level: 'low' },
+        generation_config: { thinking_level: 'high' },
         response_format: { type: 'text', mime_type: 'application/json', schema },
         store: false,
       })
@@ -411,18 +411,11 @@ app.post('/api/studio/analyze', async (req, res) => {
       atmospheric_story: '7c3aed',
       clean_geometric: '22c55e',
     };
-    const durationSecByTarget: Record<DurationTarget, number> = {
-      short_45s: 45,
-      standard_105s: 105,
-      extended_240s: 240,
-      deep_330s: 300,
-    };
     const assetBundle = await assembleMovenAssetBundle({
       prompt: idea.slice(0, 240),
       mood: moodByStyle[decision.motionStyle] ?? 'clean',
       aspectRatio: '16:9',
       hex: hexByStyle[decision.motionStyle] ?? '38d962',
-      durationSec: durationSecByTarget[decision.durationTarget] ?? 45,
       includeLive: false,
     }).catch(() => null);
 
@@ -433,6 +426,28 @@ app.post('/api/studio/analyze', async (req, res) => {
     res.status(formatted.status).json({ error: formatted.message });
   }
 });
+
+/**
+ * Replaces the shared voice prompt's clock/word-count ceiling block with a
+ * content-driven extent directive. Film length is decided intelligently from
+ * the material — never by a preset runtime or word target.
+ */
+function buildContentDrivenVoiceSystemPrompt(
+  method: RhetoricalMethod,
+  purpose: ScriptPurpose,
+  durationTarget: DurationTarget,
+  voiceName: string,
+): string {
+  const composed = buildMasterSystemPrompt(method, purpose, durationTarget, voiceName);
+  return composed.replace(
+    /DURATION & FLOW TARGET:[\s\S]*?(?=\nADDED INTELLIGENCE REQUIREMENT:)/,
+    `DURATION & FLOW TARGET: Determined entirely by the task's content, meaning, and dramatic necessity — never by a preset clock, runtime ceiling, or word-count quota. Brief commercial messages resolve with only what earns their promise; lessons, essays, and documentaries unfold for as long as the material genuinely requires, with no upper bound.
+- Continuous prosodic movements: as many as the content demands, with intentional silences earned by meaning rather than by a timer.
+- Pacing Note: Let density follow the idea. Give complex material room to land, let quiet moments breathe, and never pad or truncate to fit an external length.
+- Selected Voice Persona: ${voiceName}. Tailor sentence rhythm, syllable weight, and vocal style directions specifically to this voice's timbre.
+`,
+  );
+}
 
 // 3. Stage 4: Continuous-Flow Voice Script Architect (4 scripting × 4 delivery)
 app.post('/api/voice/plan-and-script', async (req, res) => {
@@ -469,7 +484,7 @@ app.post('/api/voice/plan-and-script', async (req, res) => {
     : 'gemini-3.8-flash-tts';
 
   try {
-    const systemPrompt = buildMasterSystemPrompt(method, purpose, durationTarget, voiceName);
+    const systemPrompt = buildContentDrivenVoiceSystemPrompt(method, purpose, durationTarget, voiceName);
     const userPrompt = [
       `CORE IDEA / SUBJECT:\n${idea}`,
       keyDetails ? `KEY INFORMATION TO WEAVE IN NATURALLY:\n${keyDetails}` : '',
@@ -481,10 +496,10 @@ app.post('/api/voice/plan-and-script', async (req, res) => {
 
     const interaction = await withRetry(() =>
       ai.interactions.create({
-        model: 'gemini-helium',
+        model: 'gemini-3.5-flash-lite',
         system_instruction: systemPrompt,
         input: userPrompt,
-        generation_config: { thinking_level: 'minimal' },
+        generation_config: { thinking_level: 'high' },
         response_format: {
           type: 'text',
           mime_type: 'application/json',
@@ -691,7 +706,7 @@ app.post('/api/review/video', async (req, res) => {
   try {
     const interaction = await withRetry(() =>
       ai.interactions.create({
-        model: 'gemini-helium',
+        model: 'gemini-3.5-flash-lite',
         system_instruction:
           'You are a senior motion design critic evaluating a product launch video directly via video ingestion. Produce 4–6 specific, actionable timestamped observations covering pacing, kinetic typography, transitions, vocal warmth, sound sync, and emotional arc.',
         input: [
@@ -705,7 +720,7 @@ app.post('/api/review/video', async (req, res) => {
             text: `Inspect this video directly frame-by-frame and listen to its pacing/audio. Return crisp upgrade recommendations we can apply to our live Moven Studio project.\nProject context: ${summaryContext || 'Ultra-optimistic product launch motion film.'}`,
           },
         ],
-        generation_config: { thinking_level: 'low' },
+        generation_config: { thinking_level: 'high' },
         response_format: { type: 'text', mime_type: 'application/json', schema },
         store: false,
       })
@@ -766,10 +781,10 @@ app.post('/api/studio/refine-feedback', async (req, res) => {
   try {
     const interaction = await withRetry(() =>
       ai.interactions.create({
-        model: 'gemini-helium',
+        model: 'gemini-3.5-flash-lite',
         system_instruction: 'Translate client/viewer video feedback into one crisp actionable motion/audio upgrade summary.',
         input: `Film: ${projectTitle || 'Moven Studio Project'}\nFeedback: ${feedback}\nGive a concise 2-sentence recommended edit (covering exact pacing, visual, or vocal warmth adjustments).`,
-        generation_config: { thinking_level: 'minimal' },
+        generation_config: { thinking_level: 'high' },
         store: false,
       })
     );
