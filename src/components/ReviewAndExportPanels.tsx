@@ -12,11 +12,13 @@ import {
   MessageSquare,
   Sparkles,
   Upload,
+  RotateCcw,
 } from 'lucide-react';
 import { auditMvnProgram } from '../engine/mvn/auditor';
 import { exportScoreToMidi } from '../engine/audio/score';
 import { downloadMvnFile, exportMvnVideo } from '../engine/render/exporter';
 import { RESOLUTION_PRESETS, type CompiledMvnFile, type FpsPreset, type ResolutionId } from '../engine/mvn/schema';
+import type { ModifyPlan } from '../engine/studio/modifyTypes';
 import { REFERENCE_VIDEO_URL, type StudioProject, type VideoReviewFinding } from '../engine/studio/types';
 import type { ContinuousAudioEngine } from '../audio/dsp/playbackEngine';
 import { formatTimecode } from './StageCanvas';
@@ -58,7 +60,7 @@ export function ReviewStagePanel({
       <div className="bg-white border border-[#E5E2DA] rounded-xl p-5 space-y-4">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="font-display text-lg font-bold text-[#171816]">8. Review &amp; Quality Audit</h2>
+            <h2 className="font-display text-lg font-bold text-[#171816]">9. Review &amp; Quality Audit</h2>
             <p className="text-xs text-[#5F5E58] mt-0.5">
               Automated deterministic `.mvn` QA gates verified alongside direct video ingestion review.
             </p>
@@ -298,7 +300,7 @@ export function PrepareExportPanel({
 
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h2 className="font-display text-lg font-bold text-[#171816]">9. Production Prep &amp; Export</h2>
+          <h2 className="font-display text-lg font-bold text-[#171816]">10. Production Prep &amp; Export</h2>
           <p className="text-xs text-[#5F5E58] mt-0.5">
             Lock your final master cut and export playable video, editable `.mvn` source bundle, mastered WAV, and MIDI score.
           </p>
@@ -408,7 +410,7 @@ export function PrepareExportPanel({
   );
 }
 
-/* ------------------ Stage 10: Presentation & Feedback ------------------ */
+/* ------------------ Stage 11: Presentation, Feedback & Modify Plans ------------------ */
 export function PresentFeedbackPanel({
   project,
   currentTime,
@@ -418,18 +420,29 @@ export function PresentFeedbackPanel({
   onRefineFeedback,
   refineSuggestion,
   isRefining,
+  pendingPlan,
+  onApplyPlan,
+  onDiscardPlan,
+  onRollbackRevision,
+  isApplyingPlan,
 }: {
   project: StudioProject;
   currentTime: number;
   onSeek: (t: number) => void;
   onAddFeedback: (author: string, comment: string) => void;
   onToggleResolved: (id: string) => void;
-  onRefineFeedback: (comment: string) => void;
+  onRefineFeedback: (comment: string, feedbackId?: string, timestampSec?: number) => void;
   refineSuggestion: string | null;
   isRefining: boolean;
+  pendingPlan?: ModifyPlan | null;
+  onApplyPlan?: (plan: ModifyPlan) => void;
+  onDiscardPlan?: () => void;
+  onRollbackRevision?: (revisionId: string) => void;
+  isApplyingPlan?: boolean;
 }) {
   const [author, setAuthor] = useState('Chris');
   const [comment, setComment] = useState('');
+  const revisions = project.revisions ?? [];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -472,7 +485,7 @@ export function PresentFeedbackPanel({
       <div>
         <h2 className="font-display text-lg font-bold text-[#171816] flex items-center gap-2">
           <MessageSquare className="w-4 h-4 text-[#18A94E]" />
-          10. Presentation &amp; Timestamped Feedback
+          11. Presentation, Feedback &amp; Revisions
         </h2>
         <p className="text-xs text-[#5F5E58] mt-0.5">
           Pin feedback directly to the current timecode ({formatTimecode(currentTime)}). Click any note to jump right to that frame.
@@ -504,7 +517,63 @@ export function PresentFeedbackPanel({
         </button>
       </form>
 
-      {refineSuggestion && (
+      {pendingPlan && (
+        <div
+          role="region"
+          aria-label="Proposed modification plan"
+          className="p-4 rounded-xl bg-[#FAF9F7] border border-[#18A94E]/45 space-y-3 text-xs"
+        >
+          <div className="flex items-start justify-between gap-3 flex-wrap">
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-2">
+                <span className="px-2 py-0.5 rounded-md bg-[#171816] text-white font-mono text-[10px] uppercase">
+                  {pendingPlan.strategy}
+                </span>
+                <span className="font-bold text-[#171816]">{pendingPlan.summary}</span>
+              </div>
+              {pendingPlan.rationale && (
+                <p className="text-[#5F5E58]">{pendingPlan.rationale}</p>
+              )}
+            </div>
+            <span className="font-mono text-[11px] text-[#5F5E58]">
+              Stages: {pendingPlan.affectedStages.join(', ')}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap gap-2 text-[11px] text-[#5F5E58]">
+            <span>{pendingPlan.ops.length} op{pendingPlan.ops.length === 1 ? '' : 's'}</span>
+            {pendingPlan.requiresTts && <span>· Re-TTS required</span>}
+            {pendingPlan.requiresResync && <span>· Re-sync required</span>}
+            {pendingPlan.restageFromStage !== undefined && (
+              <span>· Restage from Stage {pendingPlan.restageFromStage}</span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            {onApplyPlan && (
+              <button
+                type="button"
+                disabled={isApplyingPlan || pendingPlan.ops.length === 0}
+                onClick={() => onApplyPlan(pendingPlan)}
+                className="px-3.5 py-1.5 rounded-lg bg-[#18A94E] text-white font-semibold hover:bg-[#148F41] disabled:opacity-50 cursor-pointer"
+              >
+                {isApplyingPlan ? 'Applying...' : 'Apply Plan'}
+              </button>
+            )}
+            {onDiscardPlan && (
+              <button
+                type="button"
+                onClick={onDiscardPlan}
+                className="px-3 py-1.5 rounded-lg border border-[#E5E2DA] bg-white text-[#171816] font-medium hover:bg-[#F1EFEA] cursor-pointer"
+              >
+                Discard
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {refineSuggestion && !pendingPlan && (
         <div className="p-3.5 rounded-lg bg-[#18A94E]/8 border border-[#18A94E]/30 text-xs text-[#171816]">
           <span className="font-semibold text-[#117A37]">Suggested Edit: </span>
           {refineSuggestion}
@@ -535,7 +604,7 @@ export function PresentFeedbackPanel({
               <button
                 type="button"
                 disabled={isRefining}
-                onClick={() => onRefineFeedback(note.comment)}
+                onClick={() => onRefineFeedback(note.comment, note.id, note.timestampSec)}
                 className="px-2.5 py-1 rounded-md border border-[#E5E2DA] text-[#171816] hover:bg-[#F8F7F4] cursor-pointer"
               >
                 {isRefining ? '...' : 'Turn Into Edit'}
@@ -551,6 +620,48 @@ export function PresentFeedbackPanel({
           </div>
         ))}
       </div>
+
+      {revisions.length > 0 && (
+        <div className="pt-4 border-t border-[#E5E2DA] space-y-2.5">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-bold text-[#171816]">Revision History</h3>
+            <span className="font-mono text-[11px] tabular-nums text-[#5F5E58]">
+              {revisions.length} revision{revisions.length === 1 ? '' : 's'}
+            </span>
+          </div>
+          <div className="divide-y divide-[#EFEDE7]">
+            {[...revisions].reverse().map((rev) => (
+              <div key={rev.id} className="py-2.5 flex items-start justify-between gap-3 text-xs">
+                <div className="space-y-0.5 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-mono text-[11px] font-semibold text-[#171816]">
+                      Turn {rev.turn}
+                    </span>
+                    <span className="font-mono text-[10px] uppercase text-[#5F5E58]">
+                      {rev.strategy}
+                    </span>
+                    <span className="font-semibold text-[#171816] truncate">{rev.summary}</span>
+                  </div>
+                  <div className="font-mono text-[10px] text-[#5F5E58]">
+                    {rev.checksumBefore.slice(0, 8)} → {rev.checksumAfter.slice(0, 8)} · {rev.appliedOps.length} applied
+                    {rev.skippedOps.length > 0 ? `, ${rev.skippedOps.length} skipped` : ''}
+                  </div>
+                </div>
+                {onRollbackRevision && (
+                  <button
+                    type="button"
+                    onClick={() => onRollbackRevision(rev.id)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#E5E2DA] text-[#171816] hover:bg-[#F8F7F4] shrink-0 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    Rollback
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

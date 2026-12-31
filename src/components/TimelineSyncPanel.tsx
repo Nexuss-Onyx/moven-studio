@@ -27,7 +27,7 @@ export function TimelineSyncPanel({
     <div className="bg-white border border-[#E5E2DA] rounded-xl p-5 space-y-5">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h2 className="font-display text-lg font-bold text-[#171816]">7. Integrate &amp; Sync Timeline</h2>
+          <h2 className="font-display text-lg font-bold text-[#171816]">8. Integrate &amp; Sync Timeline</h2>
           <p className="text-xs text-[#5F5E58] mt-0.5">
             Visual clips, transitions, continuous voice movements, and {scoreCount} beat-grid score events aligned on one master clock.
           </p>

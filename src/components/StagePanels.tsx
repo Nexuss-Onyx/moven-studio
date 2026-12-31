@@ -224,7 +224,7 @@ export function DecideStagePanel({
           onClick={onNext}
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#171816] text-white text-xs font-semibold hover:bg-[#2A2C29] whitespace-nowrap shrink-0 cursor-pointer"
         >
-          View Plan
+          View Research
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
@@ -411,7 +411,7 @@ export function PlanStagePanel({
     <div className="bg-white border border-[#E5E2DA] rounded-xl p-5 space-y-4">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h2 className="font-display text-lg font-bold text-[#171816]">3. End-to-End Production Plan</h2>
+          <h2 className="font-display text-lg font-bold text-[#171816]">4. End-to-End Production Plan</h2>
           <p className="text-xs text-[#5F5E58] mt-0.5">
             Beat-by-beat blueprint aligning visual action, transition, voice cadence, and score cues. Click any row to preview.
           </p>
@@ -489,7 +489,7 @@ export function ScriptStagePanel({
       <div className="bg-white border border-[#E5E2DA] rounded-xl p-5 space-y-4">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <h2 className="font-display text-lg font-bold text-[#171816]">4. Continuous-Flow Script</h2>
+            <h2 className="font-display text-lg font-bold text-[#171816]">5. Continuous-Flow Script</h2>
             <p className="text-xs text-[#5F5E58] mt-0.5">
               {RHETORICAL_SKILLS[project.decision.method].name} · {PURPOSE_SKILLS[project.decision.purpose].name} · {totalWords} words · {totalBreaths} breath cues · {audit.totalDurationSec.toFixed(1)}s est. · Continuity {audit.continuityScore}/100
             </p>
@@ -509,7 +509,7 @@ export function ScriptStagePanel({
               onClick={onNext}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#171816] text-white text-xs font-semibold hover:bg-[#2A2C29] whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Edit Clips
+              Voice &amp; Mastering
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -639,7 +639,7 @@ export function ClipsStagePanel({
     <div className="bg-white border border-[#E5E2DA] rounded-xl p-5 space-y-4">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h2 className="font-display text-lg font-bold text-[#171816]">5. Clips, Scenes &amp; Motion Editing</h2>
+          <h2 className="font-display text-lg font-bold text-[#171816]">7. Clips, Scenes &amp; Motion Editing</h2>
           <p className="text-xs text-[#5F5E58] mt-0.5">
             Every edit immediately updates the deterministic live canvas film and re-compiles the `.mvn` bundle.
           </p>
@@ -649,7 +649,7 @@ export function ClipsStagePanel({
           onClick={onNext}
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#171816] text-white text-xs font-semibold hover:bg-[#2A2C29] whitespace-nowrap shrink-0 cursor-pointer"
         >
-          Voice &amp; Mastering
+          Integrate &amp; Sync
           <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>

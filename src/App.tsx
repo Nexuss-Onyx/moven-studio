@@ -12,6 +12,11 @@ import {
   syncScriptToMvnProgram,
 } from './engine/studio/sync';
 import type {
+  ModifyPlan,
+  QuestionAnswerItem,
+  QuestionRequest,
+} from './engine/studio/modifyTypes';
+import type {
   PipelineStageId,
   StudioProject,
   VideoReviewFinding,
@@ -20,10 +25,14 @@ import { analyzeContinuity } from './engine/voice/prosody';
 import type { MasteringSettings, ProsodicMovement, VoiceScriptPlan } from './engine/voice/types';
 import {
   analyzeBriefApi,
+  answerQuestionApi,
+  applyModificationApi,
   assembleShotKitBundleApi,
   generateScriptApi,
+  getPendingQuestionApi,
   refineFeedbackApi,
   reviewVideoApi,
+  rollbackModificationApi,
   synthesizeVoiceApi,
 } from './services/api';
 import { buildProjectAssetQuery } from './engine/studio/assetSync';
@@ -44,10 +53,27 @@ import {
   ReviewStagePanel,
 } from './components/ReviewAndExportPanels';
 import { PresetsGallery } from './components/PresetsGallery';
+import { ResearchStagePanel } from './components/ResearchStagePanel';
+import { QuestionCard } from './components/QuestionCard';
 
 type TopView = 'pipeline' | 'stage' | 'audio' | 'presets' | 'review';
 
 const STORAGE_KEY = 'moven_studio_project_v2';
+const SESSION_STORAGE_KEY = 'moven_studio_session_id_v1';
+
+function loadOrCreateSessionId(): string {
+  try {
+    const existing = localStorage.getItem(SESSION_STORAGE_KEY);
+    if (existing && /^[A-Za-z0-9_-]{1,80}$/.test(existing)) {
+      return existing;
+    }
+    const created = `session-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    localStorage.setItem(SESSION_STORAGE_KEY, created);
+    return created;
+  } catch {
+    return 'default-session';
+  }
+}
 
 function loadInitialProject(): StudioProject {
   try {
@@ -66,6 +92,7 @@ function loadInitialProject(): StudioProject {
 
 export default function App() {
   const [project, setProject] = useState<StudioProject>(loadInitialProject);
+  const [sessionId] = useState<string>(loadOrCreateSessionId);
   const [topView, setTopView] = useState<TopView>('pipeline');
   const [currentTime, setCurrentTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -88,6 +115,11 @@ export default function App() {
   const [reviewError, setReviewError] = useState<string | null>(null);
   const [isRefining, setIsRefining] = useState(false);
   const [refineSuggestion, setRefineSuggestion] = useState<string | null>(null);
+  const [pendingPlan, setPendingPlan] = useState<ModifyPlan | null>(null);
+  const [pendingPlanFeedback, setPendingPlanFeedback] = useState<{ comment: string; feedbackId?: string } | null>(null);
+  const [isApplyingPlan, setIsApplyingPlan] = useState(false);
+  const [pendingQuestion, setPendingQuestion] = useState<QuestionRequest | null>(null);
+  const [isAnsweringQuestion, setIsAnsweringQuestion] = useState(false);
 
   useEffect(() => {
     const engine = new ContinuousAudioEngine();
@@ -135,6 +167,36 @@ export default function App() {
       cancelled = true;
     };
   }, [project.id, project.decision.motionStyle, project.decision.durationTarget, project.decision.aspect, project.brief.brandName, project.brief.tagline, project.brief.idea, project.mvnProgram.duration]);
+
+  // Check for pending agent clarification questions for this session
+  useEffect(() => {
+    let cancelled = false;
+    void getPendingQuestionApi(sessionId)
+      .then((res) => {
+        if (!cancelled) setPendingQuestion(res.pending);
+      })
+      .catch(() => {
+        // Non-fatal
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionId]);
+
+  const handleAnswerQuestion = async (answers: QuestionAnswerItem[]) => {
+    if (!pendingQuestion) return;
+    setIsAnsweringQuestion(true);
+    try {
+      await answerQuestionApi({
+        sessionId,
+        questionRequestId: pendingQuestion.questionRequestId,
+        answers,
+      });
+      setPendingQuestion(null);
+    } finally {
+      setIsAnsweringQuestion(false);
+    }
+  };
 
   const markComplete = useCallback((stage: PipelineStageId, next?: PipelineStageId) => {
     setProject((prev) => {
@@ -537,18 +599,83 @@ export default function App() {
     }));
   };
 
-  const handleRefineFeedback = async (comment: string) => {
+  const handleRefineFeedback = async (comment: string, feedbackId?: string, timestampSec?: number) => {
     setIsRefining(true);
+    setPendingPlan(null);
+    setRefineSuggestion(null);
     try {
-      const { suggestion } = await refineFeedbackApi({
+      const { suggestion, plan } = await refineFeedbackApi({
         feedback: comment,
+        feedbackId,
+        timestampSec,
         projectTitle: project.mvnProgram.title,
+        project: { ...project, audioAsset: null },
       });
+      if (plan) {
+        setPendingPlan(plan);
+        setPendingPlanFeedback({ comment, feedbackId });
+        if (plan.questions && plan.questions.length > 0) {
+          setPendingQuestion({
+            questionRequestId: `plan-q-${Date.now()}`,
+            sessionId,
+            context: plan.rationale || plan.summary,
+            questions: plan.questions,
+            status: 'pending',
+            createdAt: new Date().toISOString(),
+          });
+        }
+      }
       setRefineSuggestion(suggestion);
     } catch (err) {
       setRefineSuggestion(err instanceof Error ? err.message : 'Unable to refine note right now.');
     } finally {
       setIsRefining(false);
+    }
+  };
+
+  const handleApplyPlan = async (plan: ModifyPlan) => {
+    setIsApplyingPlan(true);
+    try {
+      const { project: updated } = await applyModificationApi({
+        project: { ...project, audioAsset: null },
+        plan,
+        feedback: pendingPlanFeedback?.comment || plan.summary,
+        feedbackId: pendingPlanFeedback?.feedbackId,
+        sessionId,
+      });
+      setProject((prev) => ({
+        ...updated,
+        audioAsset: prev.audioAsset,
+      }));
+      setPendingPlan(null);
+      setPendingPlanFeedback(null);
+      setRefineSuggestion(`Applied revision: ${plan.summary}`);
+    } catch (err) {
+      setRefineSuggestion(err instanceof Error ? err.message : 'Unable to apply plan.');
+    } finally {
+      setIsApplyingPlan(false);
+    }
+  };
+
+  const handleDiscardPlan = () => {
+    setPendingPlan(null);
+    setPendingPlanFeedback(null);
+  };
+
+  const handleRollbackRevision = async (revisionId: string) => {
+    try {
+      const { project: restored } = await rollbackModificationApi({
+        project: { ...project, audioAsset: null },
+        revisionId,
+        sessionId,
+      });
+      setProject((prev) => ({
+        ...restored,
+        audioAsset: prev.audioAsset,
+      }));
+      setRefineSuggestion('Restored snapshot and recorded rollback revision.');
+    } catch (err) {
+      setRefineSuggestion(err instanceof Error ? err.message : 'Unable to rollback revision.');
     }
   };
 
@@ -642,7 +769,15 @@ export default function App() {
           <DecideStagePanel
             project={project}
             onUpdateDecision={handleUpdateDecision}
-            onNext={() => markComplete('decide', 'plan')}
+            onNext={() => markComplete('decide', 'research')}
+          />
+        );
+      case 'research':
+        return (
+          <ResearchStagePanel
+            sessionId={sessionId}
+            project={project}
+            onNext={() => markComplete('research', 'plan')}
           />
         );
       case 'plan':
@@ -663,7 +798,7 @@ export default function App() {
             onGenerateAiScript={handleGenerateAiScript}
             isBusy={isScripting}
             error={scriptError}
-            onNext={() => markComplete('script', 'clips')}
+            onNext={() => markComplete('script', 'voice')}
           />
         );
       case 'clips':
@@ -672,7 +807,7 @@ export default function App() {
             project={project}
             onUpdateAct={handleUpdateAct}
             onSeek={(t) => handleSeek(t)}
-            onNext={() => markComplete('clips', 'voice')}
+            onNext={() => markComplete('clips', 'integrate')}
           />
         );
       case 'voice':
@@ -739,6 +874,11 @@ export default function App() {
             onRefineFeedback={handleRefineFeedback}
             refineSuggestion={refineSuggestion}
             isRefining={isRefining}
+            pendingPlan={pendingPlan}
+            onApplyPlan={handleApplyPlan}
+            onDiscardPlan={handleDiscardPlan}
+            onRollbackRevision={handleRollbackRevision}
+            isApplyingPlan={isApplyingPlan}
           />
         );
     }
@@ -935,6 +1075,11 @@ export default function App() {
                 onRefineFeedback={handleRefineFeedback}
                 refineSuggestion={refineSuggestion}
                 isRefining={isRefining}
+                pendingPlan={pendingPlan}
+                onApplyPlan={handleApplyPlan}
+                onDiscardPlan={handleDiscardPlan}
+                onRollbackRevision={handleRollbackRevision}
+                isApplyingPlan={isApplyingPlan}
               />
             </div>
             <div className="xl:col-span-7">
@@ -978,6 +1123,13 @@ export default function App() {
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
               {/* Left primary stage workbench */}
               <div className="xl:col-span-7 space-y-5">
+                {pendingQuestion && (
+                  <QuestionCard
+                    request={pendingQuestion}
+                    onSubmitAnswers={handleAnswerQuestion}
+                    isSubmitting={isAnsweringQuestion}
+                  />
+                )}
                 {renderActiveStageEditor()}
               </div>
 

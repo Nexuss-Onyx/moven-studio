@@ -51,6 +51,13 @@ import {
   getMovenAssetsCatalogSummary,
   type MovenAssetMood,
 } from './server/movenAssets/router.ts';
+import { createToolsRouter } from './server/tools/router.ts';
+import { planModification } from './server/tools/modifyPlanner.ts';
+import { recordSessionRevision } from './server/tools/registry.ts';
+import { runStage3Research } from './server/tools/research.ts';
+import { applyModifyPlan, rollbackToRevision } from './src/engine/studio/modify.ts';
+import type { ModifyPlan } from './src/engine/studio/modifyTypes.ts';
+import type { StudioProject } from './src/engine/studio/types.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -89,6 +96,10 @@ if (fs.existsSync(publicAssetsDir)) {
 
 // Live Moven Assets API (/api/v1/* + /llms.txt) backed by local engine + moven-assets.wasmer.app
 app.use(createMovenAssetsRouter());
+
+// Moven Studio runtime tools router (/api/tools/*) — single source of truth registry + stores + Modify engine
+const toolDeps = { ai, ensureKeyConfigured, withRetry };
+app.use('/api/tools', createToolsRouter(toolDeps));
 
 const VALID_METHODS: RhetoricalMethod[] = ['narrative', 'descriptive', 'expository', 'persuasive'];
 const VALID_PURPOSES: ScriptPurpose[] = ['product_ad', 'lesson_lecture', 'documentary', 'informative_formal'];
@@ -375,6 +386,7 @@ app.post('/api/studio/analyze', async (req, res) => {
       durationTarget: VALID_DURATIONS.includes(parsed.decision.durationTarget)
         ? parsed.decision.durationTarget
         : 'short_45s',
+      videoArchetype: parsed.analysis.recommendedVideoType || 'storytelling',
       voiceName: VALID_VOICES.includes(parsed.decision.voiceName) ? parsed.decision.voiceName : 'Charon',
       ttsModel: 'gemini-3.8-flash-tts',
       motionStyle: parsed.decision.motionStyle || 'optimistic_daylight',
@@ -761,7 +773,7 @@ app.post('/api/review/video', async (req, res) => {
   }
 });
 
-// 6. Stage 10: Turn presentation feedback into actionable edits
+// 6. Stage 11: Turn presentation feedback into structured ModifyPlan (+ back-compat suggestion summary)
 app.post('/api/studio/refine-feedback', async (req, res) => {
   const keyErr = ensureKeyConfigured();
   if (keyErr) {
@@ -769,16 +781,32 @@ app.post('/api/studio/refine-feedback', async (req, res) => {
     return;
   }
 
-  const { feedback, projectTitle } = req.body as {
+  const { feedback, feedbackId, timestampSec, selectedVariantId, projectTitle, project } = req.body as {
     feedback: string;
+    feedbackId?: string;
+    timestampSec?: number;
+    selectedVariantId?: string;
     projectTitle?: string;
+    project?: StudioProject;
   };
   if (!feedback?.trim()) {
-    res.status(400).json({ error: 'Enter a feedback note to translate into an upgrade.' });
+    res.status(400).json({ error: 'Enter a feedback note to translate into a modification plan.' });
     return;
   }
 
   try {
+    if (project && typeof project === 'object' && Array.isArray(project.mvnProgram?.acts)) {
+      const result = await planModification(toolDeps, {
+        feedback,
+        feedbackId,
+        timestampSec,
+        selectedVariantId,
+        project,
+      });
+      res.json(result);
+      return;
+    }
+
     const interaction = await withRetry(() =>
       ai.interactions.create({
         model: 'gemini-3.5-flash-lite',
@@ -788,7 +816,94 @@ app.post('/api/studio/refine-feedback', async (req, res) => {
         store: false,
       })
     );
-    res.json({ suggestion: interaction.output_text?.trim() || '' });
+    res.json({ suggestion: interaction.output_text?.trim() || '', plan: null });
+  } catch (err) {
+    const formatted = formatApiError(err);
+    res.status(formatted.status).json({ error: formatted.message });
+  }
+});
+
+// 7. Unified Studio Modify endpoint (plan / apply / rollback / revisions)
+app.post('/api/studio/modify', async (req, res) => {
+  try {
+    const { action, project, plan, feedback, feedbackId, timestampSec, selectedVariantId, revisionId, sessionId } =
+      req.body as {
+        action: 'plan' | 'apply' | 'rollback' | 'revisions';
+        project?: StudioProject;
+        plan?: ModifyPlan;
+        feedback?: string;
+        feedbackId?: string;
+        timestampSec?: number;
+        selectedVariantId?: string;
+        revisionId?: string;
+        sessionId?: string;
+      };
+
+    if (!project || typeof project !== 'object') {
+      res.status(400).json({ error: 'A valid StudioProject object is required.' });
+      return;
+    }
+
+    if (action === 'plan') {
+      const result = await planModification(toolDeps, {
+        feedback: String(feedback ?? ''),
+        feedbackId,
+        timestampSec,
+        selectedVariantId,
+        project,
+      });
+      res.json(result);
+      return;
+    }
+    if (action === 'apply') {
+      if (!plan) {
+        res.status(400).json({ error: 'A ModifyPlan object is required for action "apply".' });
+        return;
+      }
+      const result = applyModifyPlan(project, plan, feedback, feedbackId);
+      recordSessionRevision(sessionId || result.project.id, result.project.revisions);
+      res.json(result);
+      return;
+    }
+    if (action === 'rollback') {
+      if (!revisionId) {
+        res.status(400).json({ error: 'revisionId is required for action "rollback".' });
+        return;
+      }
+      const result = rollbackToRevision(project, revisionId);
+      recordSessionRevision(sessionId || result.project.id, result.project.revisions);
+      res.json(result);
+      return;
+    }
+    if (action === 'revisions') {
+      res.json({ revisions: project.revisions ?? [] });
+      return;
+    }
+    res.status(400).json({ error: 'action must be one of: plan, apply, rollback, revisions.' });
+  } catch (err) {
+    const formatted = formatApiError(err);
+    res.status(formatted.status).json({ error: formatted.message });
+  }
+});
+
+// 8. Stage 3: Grounded Research runner (web search + SSRF-safe URL fetch + cumulative append_report)
+app.post('/api/studio/research', async (req, res) => {
+  try {
+    const { sessionId, topic, sources, notes, purpose } = req.body as {
+      sessionId?: string;
+      topic?: string;
+      sources?: string[];
+      notes?: string;
+      purpose?: string;
+    };
+    const result = await runStage3Research(toolDeps, {
+      sessionId: String(sessionId || 'default-session'),
+      topic: String(topic ?? ''),
+      sources,
+      notes,
+      purpose,
+    });
+    res.json(result);
   } catch (err) {
     const formatted = formatApiError(err);
     res.status(formatted.status).json({ error: formatted.message });

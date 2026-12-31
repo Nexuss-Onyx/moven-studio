@@ -24,7 +24,9 @@ CORE INVARIANTS
 5. ONE SUBJECT, CLOSE FRAMING: Zoom in more than feels comfortable (people watch on phones). Body UI text >= 26px on screen (zoom >= 1.9× on dense layouts). Never hold a whole static window > 1.2s. Give every hold a slow perceptual log-space camera drift.
 6. BEAT-LOCKED ORIGINAL SCORE: Choose BPM from the cut cadence (e.g. 95.24 BPM ≈ 0.63s/beat). Phase \`t0\` so downbeats hit major visual transitions. Grid music uses beats; UI foley (typist ticks, clicks, pops, rolls, chimes, revswell) locks to exact event seconds. Always write original melodies — never imitate existing songs.
 7. SAFETY & ORIGINALITY: Zero flashing or cuts > 3/s (WCAG 2.3.1). No act shorter than 1.0s. Hold closing cards >= 3.0s. Never reproduce third-party copyrighted characters, proprietary brand chrome, or deceptive factual claims.
-8. AUTOMATED AUDIT GATE: Before finishing, pass \`auditMvnProgram()\`, verify forward/reverse re-seek determinism, inspect RMS loudness-per-second (no dead silent mid-film gaps below -38 dBFS unless intentional stop-time), and verify rendered stills across opening, tension, climax, and resolve.`;
+8. ANTI-SLOP CONSTITUTION: Every frame must carry specific visual meaning tied to the narration and verified research facts. Zero filler stat cards, zero decorative fake telemetry, zero generic neon-on-dark gradients, zero rigid role-to-transition boilerplate. Choose transitions semantically from narrative contrast and pause intent.
+9. CONTENT-DRIVEN EXTENT: Film duration is decided solely by the material and dramatic necessity — zero runtime caps, zero clock targets, zero word-count quotas, zero padding or compression.
+10. AUTOMATED AUDIT GATE: Before finishing, pass \`auditMvnProgram()\`, verify forward/reverse re-seek determinism, inspect RMS loudness-per-second (no dead silent mid-film gaps below -38 dBFS unless intentional stop-time), and verify rendered stills across opening, tension, climax, and resolve.`;
 
 export const MOVEN_SKILL_DOCS: MovenSkillDoc[] = [
   {
@@ -41,7 +43,7 @@ export const MOVEN_SKILL_DOCS: MovenSkillDoc[] = [
     summary: 'Cinematography timing constants, camera drift, cursor physics, and type rules.',
     content: `# Moven Motion Craft & House Numbers
 
-## Pacing & Rhythm (Teaser / Storytelling, 15–58s @ 60fps)
+## Pacing & Rhythm (Content-Driven Extent @ 30/60fps)
 - Frame 0 thumbnail: pre-roll opening line by -0.45s to -0.60s so render(0) reads immediately.
 - Opening calm: hold title ~2.5s before ONE measured 1.2–1.5s camera push.
 - Hard-cut montage run: ~0.60–0.65s (1 beat @ ~95 BPM).
@@ -100,7 +102,8 @@ export const MOVEN_SKILL_DOCS: MovenSkillDoc[] = [
 - [ ] Frame 0 Thumbnail: render(0) displays legible title or hero subject (preRollSec >= 0.25s).
 - [ ] Anti-Flash Safety: zero acts < 1.0s; cut density <= 3 cuts/sec (WCAG 2.3.1).
 - [ ] Closing Hold: last act duration >= 3.0s for brand retention.
-- [ ] Short-Form Envelope: total duration <= 60s (unless documentary mode requested).
+- [ ] Content-Driven Extent: total duration matches the material genuinely (no artificial clock cap).
+- [ ] Anti-Slop Direction: zero decorative filler chrome; transitions chosen semantically from contrast and pause intent.
 - [ ] Determinism: render(t) matches identically seeking forward vs backward.
 - [ ] Score Integrity: zero unknown patches/drums/foley; no accidental silent gaps mid-film.
 - [ ] Safe Margins: keep typography and logos inside aspect safe zones (16:9, Reels/TikTok, Shorts).

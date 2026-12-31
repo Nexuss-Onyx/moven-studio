@@ -48,13 +48,6 @@ export function validateSourceProgram(program: MvnSourceProgram): MvnDiagnostic[
   if (!Number.isFinite(program.duration) || program.duration <= 0) {
     diags.push({ level: 'error', code: 'MVN_E002', message: 'Duration must be a positive finite number.' });
   }
-  if (program.duration > 60) {
-    diags.push({
-      level: 'warning',
-      code: 'MVN_W001',
-      message: `Duration (${program.duration.toFixed(1)}s) exceeds current 60s short-form target envelope.`,
-    });
-  }
   if (!Array.isArray(program.acts) || program.acts.length === 0) {
     diags.push({ level: 'error', code: 'MVN_E003', message: 'Program must contain at least one scene act.' });
     return diags;

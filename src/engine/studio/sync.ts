@@ -1,5 +1,6 @@
 import { MovenScoreBuilder } from '../audio/score';
-import type { MvnSceneAct, MvnSourceProgram, TransitionType, VoiceCue } from '../mvn/schema';
+import type { MvnSceneAct, MvnSourceProgram, TransitionType, VideoType, VoiceCue } from '../mvn/schema';
+import { VIDEO_TAXONOMY } from '../mvn/taxonomy';
 import {
   analyzeContinuity,
   estimateMovementSpeakingSec,
@@ -95,15 +96,49 @@ const ROLE_SEQUENCE: MvnSceneAct['role'][] = [
   'resolve',
 ];
 
-const TRANSITION_BY_ROLE: Record<MvnSceneAct['role'], TransitionType> = {
-  hook: 'cut',
-  build: 'emerald_wipe',
-  tension: 'cross_morph',
-  turn: 'iris_zoom_out',
-  proof: 'camera_pull',
-  climax: 'hard_obsidian',
-  resolve: 'iris_cream_clear',
-};
+const VALID_ROLE_SET = new Set<MvnSceneAct['role']>(ROLE_SEQUENCE);
+
+/**
+ * Semantic transition grammar: chooses transition language from dramatic contrast,
+ * pause intent, emotional intensity jump, and video archetype rather than a rigid role table.
+ */
+export function selectSemanticTransition(
+  role: MvnSceneAct['role'],
+  prevRole: MvnSceneAct['role'] | null,
+  movement?: ProsodicMovement,
+  videoArchetype: VideoType = 'storytelling',
+): TransitionType {
+  if (!prevRole || role === 'hook') return 'cut';
+  if (role === 'resolve') {
+    return videoArchetype === 'kinetic_typography' || videoArchetype === 'logo_ident'
+      ? 'cross_morph'
+      : 'iris_cream_clear';
+  }
+  if (movement?.pauseIntent === 'dramatic_turn') {
+    return role === 'climax' ? 'hard_obsidian' : 'iris_zoom_out';
+  }
+  if (movement?.pauseIntent === 'scene_drift') {
+    return 'camera_pull';
+  }
+  if (role === 'climax') {
+    return prevRole === 'tension' || prevRole === 'turn' ? 'hard_obsidian' : 'sunrise_bloom';
+  }
+  if (role === 'turn') {
+    return videoArchetype === 'descriptive' || videoArchetype === 'data_narrative'
+      ? 'cross_morph'
+      : 'iris_zoom_out';
+  }
+  if (role === 'proof') {
+    return videoArchetype === 'product_launch' ? 'emerald_wipe' : 'camera_pull';
+  }
+  if (role === 'tension') {
+    return (movement?.emotionalIntensity ?? 0.5) >= 0.65 ? 'hard_obsidian' : 'cross_morph';
+  }
+  if (role === 'build') {
+    return videoArchetype === 'descriptive' ? 'cross_morph' : 'emerald_wipe';
+  }
+  return 'cross_morph';
+}
 
 /**
  * Deterministic baseline analyzer & method selector (instant offline UX & unit-testable;
@@ -153,6 +188,9 @@ export function recommendProductionDecision(brief: RequestBrief): {
     mastering.bedLevel = 0.12;
   }
 
+  const recommendedVideoType: VideoType =
+    purpose === 'product_ad' ? 'product_launch' : purpose === 'documentary' ? 'storytelling' : 'descriptive';
+
   const analysis: RequestAnalysis = {
     corePromise: brief.tagline || 'Turn a quiet intention into shared daily momentum.',
     emotionalArc: 'Familiar friction -> playful spark -> calm focus -> shared glow -> radiant payoff.',
@@ -166,13 +204,14 @@ export function recommendProductionDecision(brief: RequestBrief): {
     ],
     pacingRationale: `${bpm} BPM matches playful human typing (~22 cps) and upbeat chime cadences without triggering visual fatigue.`,
     toneKeywords: ['optimistic', 'warm', 'tactile', 'human', 'uncluttered'],
-    recommendedVideoType: purpose === 'product_ad' ? 'product_launch' : purpose === 'documentary' ? 'storytelling' : 'descriptive',
+    recommendedVideoType,
   };
 
   const decision: ProductionDecision = {
     method,
     purpose,
     durationTarget,
+    videoArchetype: recommendedVideoType,
     voiceName,
     ttsModel: 'gemini-3.8-flash-tts',
     motionStyle: 'optimistic_daylight',
@@ -295,18 +334,23 @@ export function buildOptimisticScore(
   return S.build(totalDuration);
 }
 
-function chooseRolesForCount(count: number): MvnSceneAct['role'][] {
+function chooseRolesForCount(
+  count: number,
+  videoArchetype: VideoType = 'storytelling',
+): MvnSceneAct['role'][] {
   if (count <= 1) return ['hook'];
   if (count === 2) return ['hook', 'resolve'];
-  if (count === 3) return ['hook', 'build', 'resolve'];
-  if (count === 4) return ['hook', 'build', 'climax', 'resolve'];
-  if (count === 5) return ['hook', 'build', 'turn', 'climax', 'resolve'];
-  if (count === 6) return ['hook', 'build', 'turn', 'proof', 'climax', 'resolve'];
+  const taxonomyArc = (VIDEO_TAXONOMY[videoArchetype]?.arcPattern ?? ROLE_SEQUENCE).filter(
+    (r): r is MvnSceneAct['role'] => VALID_ROLE_SET.has(r as MvnSceneAct['role']),
+  );
+  const arc = taxonomyArc.length >= 2 ? taxonomyArc : ROLE_SEQUENCE;
+  if (count === arc.length) return [...arc];
+  const interiorPool = arc.slice(1, -1).length > 0 ? arc.slice(1, -1) : ROLE_SEQUENCE.slice(1, -1);
   const roles: MvnSceneAct['role'][] = [];
   for (let i = 0; i < count; i++) {
     if (i === 0) roles.push('hook');
     else if (i === count - 1) roles.push('resolve');
-    else roles.push(ROLE_SEQUENCE[1 + ((i - 1) % (ROLE_SEQUENCE.length - 2))]);
+    else roles.push(interiorPool[(i - 1) % interiorPool.length]);
   }
   return roles;
 }
@@ -328,13 +372,15 @@ export function syncScriptToMvnProgram(
     brandName?: string;
     collaboratorName?: string;
     tagline?: string;
+    videoArchetype?: VideoType;
   } = {}
 ): MvnSourceProgram {
   const bpm = options.bpm ?? baseProgram.bpm ?? 104;
   const aspect = options.aspect ?? baseProgram.aspect ?? '16:9';
   const palette = options.paletteKey ? OPTIMISTIC_PALETTES[options.paletteKey] : baseProgram.palette;
+  const archetype = options.videoArchetype ?? baseProgram.type ?? 'storytelling';
   const movements = script.movements;
-  const roles = chooseRolesForCount(movements.length);
+  const roles = chooseRolesForCount(movements.length, archetype);
 
   let cursor = 0;
   const acts: MvnSceneAct[] = [];
@@ -352,6 +398,7 @@ export function syncScriptToMvnProgram(
     cursor = end;
 
     const role = baseProgram.acts[idx]?.role ?? roles[idx];
+    const prevRole = idx > 0 ? acts[idx - 1].role : null;
     const cleanCopy = stripVocalTags(m.displayText || m.spokenText);
     const shortSubtitle =
       cleanCopy.length <= 68
@@ -365,7 +412,9 @@ export function syncScriptToMvnProgram(
       start,
       end,
       preRollSec: idx === 0 ? 0.5 : undefined,
-      transitionIn: baseProgram.acts[idx]?.transitionIn ?? TRANSITION_BY_ROLE[role],
+      transitionIn:
+        baseProgram.acts[idx]?.transitionIn ??
+        selectSemanticTransition(role, prevRole, m, archetype),
       subtitle: shortSubtitle,
       palette: {
         bg: role === 'turn' ? palette.indigo : role === 'climax' ? palette.obsidian : palette.cream,
@@ -472,7 +521,7 @@ export function applyReviewUpgradeToProject(
   next.script.masteringPreset = { ...next.decision.mastering };
 
   if (typeof p.bpmDelta === 'number') {
-    next.decision.bpm = Math.max(76, Math.min(140, Math.round(next.decision.bpm + p.bpmDelta)));
+    next.decision.bpm = Math.max(82, Math.min(130, Math.round(next.decision.bpm + p.bpmDelta)));
     next.mvnProgram.bpm = next.decision.bpm;
   }
 

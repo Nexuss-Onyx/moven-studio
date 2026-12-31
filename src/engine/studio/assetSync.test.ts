@@ -15,8 +15,17 @@ test('buildProjectAssetQuery maps StudioProject into valid Moven Assets bundle q
   assert.ok(query.prompt.length <= 240);
   assert.ok(['cinematic', 'clean', 'energetic', 'minimal', 'editorial', 'dark'].includes(query.mood));
   assert.ok(/^[0-9a-f]{6}$/i.test(query.hex));
-  assert.ok(query.durationSec >= 5 && query.durationSec <= 300);
+  assert.ok(query.durationSec >= 5);
   assert.equal(query.includeLive, false);
+
+  const longQuery = buildProjectAssetQuery(
+    {
+      ...project,
+      mvnProgram: { ...project.mvnProgram, duration: 480 },
+    },
+    false,
+  );
+  assert.equal(longQuery.durationSec, 480);
 });
 
 test('buildProjectGeneratorUrls resolves all /api/v1/generators/* endpoints cleanly', () => {

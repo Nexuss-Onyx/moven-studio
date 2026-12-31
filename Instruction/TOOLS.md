@@ -3,7 +3,7 @@
 > **Load this with `Instruction/README.md` before any stage instruction.** Applies to all 11 agents and every runtime session.
 > Stage instructions define **what to think and produce**; this file defines **how to interact, clarify, write artifacts, and obtain approval**.
 >
-> **Implementation status (2026-12-30):** this file is the **contract-first target**. The runtime tool registry, report/question stores, HTTP exposure, and the full multi-turn Modify engine (patch / rewrite / restage + revisions + rollback) are **not yet implemented**; the complete build spec, schemas, endpoints, file plan, and tests live in **`TODO.md` §1–§2**. When built, `server/tools/registry.ts` is the single source of truth and the schemas in this file must match it exactly — every tool listed here must be real and exposed, and every exposed tool must be documented here.
+> **Implementation status (live):** `server/tools/registry.ts` is the single source of truth for all 10 runtime tools exposed under `/api/tools/*` (discovery at `GET /api/tools/schemas`, generic invoke at `POST /api/tools/invoke/:name`). Every tool schema in §8 below matches `registry.ts` verbatim and is enforced by automated parity tests in `src/engine/studio/modify.test.ts`.
 
 ---
 
@@ -144,3 +144,504 @@ An artifact with `Status: Pending review` is **never** handed off as a binding i
 - Never write a JSON sidecar that disagrees with its markdown artifact.
 - Never advance with `Status: Pending review`.
 - Never use tools to recommend, enforce, pad, or compress toward any runtime, minute limit, word count, or duration target.
+
+---
+
+## 8. Runtime Tool Registry & Exact JSON Schemas (`GET /api/tools/schemas`)
+
+Single source of truth: `server/tools/registry.ts` mounted at `/api/tools` via `server/tools/router.ts`.
+
+| Tool | Alias | HTTP Route | Purpose |
+|---|---|---|---|
+| `question` | — | `POST /api/tools/question` (plus `GET /question/pending`, `POST /question/answer`) | Ask genuine blocker clarification question(s) |
+| `read_report` | `READ` | `GET /api/tools/reports/read` | Read session-scoped report + optional JSON sidecar + approval check |
+| `write_report` | — | `POST /api/tools/reports/write` | Atomic write of stage markdown + optional JSON sidecar |
+| `append_report` | — | `POST /api/tools/reports/append` | Cumulative append (Stage 3 research ledger + turn log) |
+| `approve_report` | — | `POST /api/tools/reports/approve` | Flip `Status: Pending review` to `Status: Approved` with timestamp |
+| `list_reports` | — | `GET /api/tools/reports/list` | Discover session artifacts, stages, status, and sidecars |
+| `plan_modification` | — | `POST /api/tools/modify/plan` | Gemini structured `ModifyPlan` (patch / rewrite / restage) |
+| `apply_modification` | — | `POST /api/tools/modify/apply` | Deterministic op execution, clamps, resync, checksums, revision |
+| `rollback_modification` | — | `POST /api/tools/modify/rollback` | Restore creative snapshot and append reversible rollback revision |
+| `list_revisions` | — | `GET /api/tools/modify/revisions` (or `POST`) | Inspect multi-turn revision history |
+
+Schema discovery: `GET /api/tools/schemas` returns `{ "tools": [...] }` matching the exact definitions below.
+
+<!-- MOVEN_TOOL_SCHEMAS_START -->
+```json
+{
+  "tools": [
+    {
+      "name": "question",
+      "description": "Ask the user one or more genuine blocker clarification questions (or the Stage 1 niche grounding-source question). Never ask about director-owned settings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "description": "Runtime-generated session identifier."
+          },
+          "context": {
+            "type": "string",
+            "description": "Optional brief context explaining why the blocker exists."
+          },
+          "questions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "question": {
+                  "type": "string",
+                  "description": "Complete, plain-language question."
+                },
+                "header": {
+                  "type": "string",
+                  "maxLength": 30,
+                  "description": "Very short label (max 30 chars)."
+                },
+                "options": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "description": "Concise option label. Optional single (Recommended) suffix on the first option only."
+                      },
+                      "description": {
+                        "type": "string",
+                        "description": "One-line explanation of this option."
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "description"
+                    ]
+                  }
+                },
+                "multiple": {
+                  "type": "boolean",
+                  "description": "True only when non-exclusive multi-select is valid."
+                }
+              },
+              "required": [
+                "question",
+                "header",
+                "options",
+                "multiple"
+              ]
+            }
+          }
+        },
+        "required": [
+          "sessionId",
+          "questions"
+        ]
+      }
+    },
+    {
+      "name": "read_report",
+      "alias": "READ",
+      "description": "Read a session-scoped markdown report (and companion JSON sidecar if present) from <sessionId>/REPORT/. Supports enforcing Status: Approved before downstream consumption.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "description": "Runtime-generated session identifier."
+          },
+          "name": {
+            "type": "string",
+            "description": "REPORT-relative path (e.g. STAGE-1-Analyze-Request.md or STAGE-4-End-to-End-Plan/Plan.json)."
+          },
+          "requireApproved": {
+            "type": "boolean",
+            "description": "When true, throws if the markdown artifact does not carry Status: Approved."
+          }
+        },
+        "required": [
+          "sessionId",
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "write_report",
+      "description": "Atomically write a visible stage markdown artifact (and optional .md.json or bundle .json sidecar) under <sessionId>/REPORT/.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "description": "Runtime-generated session identifier."
+          },
+          "name": {
+            "type": "string",
+            "description": "REPORT-relative path matching STAGE-N-<slug>.md(.json), STAGE-N-<slug>/<file>.(md|json), or MODIFY-<slug>.md(.json)."
+          },
+          "markdown": {
+            "type": "string",
+            "description": "Complete markdown artifact content carrying Status: Pending review or Approved."
+          },
+          "json": {
+            "type": "object",
+            "description": "Optional structured sidecar matching the markdown artifact."
+          }
+        },
+        "required": [
+          "sessionId",
+          "name",
+          "markdown"
+        ]
+      }
+    },
+    {
+      "name": "append_report",
+      "description": "Append verified findings and optional turn log rows to a cumulative markdown report (such as Stage 3 research) without losing earlier content.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "description": "Runtime-generated session identifier."
+          },
+          "name": {
+            "type": "string",
+            "description": "REPORT-relative markdown path to append to."
+          },
+          "markdown": {
+            "type": "string",
+            "description": "New markdown section or findings to append."
+          },
+          "turnLogRow": {
+            "type": "string",
+            "description": "Optional markdown row appended under ## Research Turn Log."
+          }
+        },
+        "required": [
+          "sessionId",
+          "name",
+          "markdown"
+        ]
+      }
+    },
+    {
+      "name": "approve_report",
+      "description": "Flip an artifact status line from Status: Pending review to Status: Approved and record approver and ISO timestamp.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "description": "Runtime-generated session identifier."
+          },
+          "name": {
+            "type": "string",
+            "description": "REPORT-relative primary markdown path to approve."
+          },
+          "approver": {
+            "type": "string",
+            "description": "Approver identifier (defaults to \"user\")."
+          }
+        },
+        "required": [
+          "sessionId",
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "list_reports",
+      "description": "List all markdown stage artifacts inside <sessionId>/REPORT/ with stage index, approval status, JSON sidecar availability, and updatedAt timestamp.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "description": "Runtime-generated session identifier."
+          }
+        },
+        "required": [
+          "sessionId"
+        ]
+      }
+    },
+    {
+      "name": "plan_modification",
+      "description": "Classify multi-turn user/viewer feedback into a structured ModifyPlan (patch, rewrite, or restage) with whitelisted ops or blocker clarification questions using Gemini high thinking.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "feedback": {
+            "type": "string",
+            "description": "User or viewer feedback note to translate into a ModifyPlan."
+          },
+          "feedbackId": {
+            "type": "string",
+            "description": "Optional feedback note identifier."
+          },
+          "timestampSec": {
+            "type": "number",
+            "description": "Optional pinned film timestamp in seconds."
+          },
+          "selectedVariantId": {
+            "type": "string",
+            "description": "Optional selected delivery variant identifier."
+          },
+          "project": {
+            "type": "object",
+            "description": "Current StudioProject payload (base64 audio omitted by planner)."
+          }
+        },
+        "required": [
+          "feedback",
+          "project"
+        ]
+      }
+    },
+    {
+      "name": "apply_modification",
+      "description": "Deterministically apply a ModifyPlan to a StudioProject with strict numeric/enum clamps, skippedOps reporting, score/timeline resync, checksums, and an immutable RevisionRecord snapshot.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "object",
+            "description": "Current StudioProject to modify without mutating in place."
+          },
+          "plan": {
+            "type": "object",
+            "properties": {
+              "strategy": {
+                "type": "string",
+                "enum": [
+                  "patch",
+                  "rewrite",
+                  "restage"
+                ]
+              },
+              "summary": {
+                "type": "string"
+              },
+              "rationale": {
+                "type": "string"
+              },
+              "affectedStages": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "requiresTts": {
+                "type": "boolean"
+              },
+              "requiresResync": {
+                "type": "boolean"
+              },
+              "requiresRender": {
+                "type": "boolean"
+              },
+              "restageFromStage": {
+                "type": "integer"
+              },
+              "ops": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        "mastering_set",
+                        "mastering_adjust",
+                        "bpm_set",
+                        "bpm_adjust",
+                        "aspect_set",
+                        "voice_set",
+                        "style_set",
+                        "program_meta_set",
+                        "act_set",
+                        "closing_extend",
+                        "movement_set",
+                        "movements_replace",
+                        "script_meta_set",
+                        "decision_set",
+                        "feedback_resolve"
+                      ]
+                    },
+                    "value": {
+                      "type": "object"
+                    },
+                    "deltas": {
+                      "type": "object"
+                    },
+                    "delta": {
+                      "type": "number"
+                    },
+                    "seconds": {
+                      "type": "number"
+                    },
+                    "voiceName": {
+                      "type": "string"
+                    },
+                    "ttsModel": {
+                      "type": "string"
+                    },
+                    "motionStyle": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "subtitle": {
+                      "type": "string"
+                    },
+                    "actIndex": {
+                      "type": "integer"
+                    },
+                    "actId": {
+                      "type": "string"
+                    },
+                    "movementIndex": {
+                      "type": "integer"
+                    },
+                    "movementId": {
+                      "type": "string"
+                    },
+                    "patch": {
+                      "type": "object"
+                    },
+                    "movements": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "creativeDirection": {
+                      "type": "object"
+                    },
+                    "feedbackId": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "resolved"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "op"
+                  ]
+                }
+              },
+              "questions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "question": {
+                      "type": "string"
+                    },
+                    "header": {
+                      "type": "string"
+                    },
+                    "options": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "description"
+                        ]
+                      }
+                    },
+                    "multiple": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "question",
+                    "header",
+                    "options",
+                    "multiple"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "strategy",
+              "summary",
+              "rationale",
+              "affectedStages",
+              "ops"
+            ]
+          },
+          "feedback": {
+            "type": "string",
+            "description": "Optional human feedback string recorded on the revision."
+          },
+          "feedbackId": {
+            "type": "string",
+            "description": "Optional feedback note ID linked to the revision."
+          }
+        },
+        "required": [
+          "project",
+          "plan"
+        ]
+      }
+    },
+    {
+      "name": "rollback_modification",
+      "description": "Restore decision, script, mvnProgram, planBeats, reviewFindings, and feedback from a stored RevisionRecord snapshot and append a reversible rollback revision.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "object",
+            "description": "Current StudioProject containing revision history."
+          },
+          "revisionId": {
+            "type": "string",
+            "description": "ID of the RevisionRecord whose pre-change snapshot will be restored."
+          }
+        },
+        "required": [
+          "project",
+          "revisionId"
+        ]
+      }
+    },
+    {
+      "name": "list_revisions",
+      "description": "Return the multi-turn revision history log for a StudioProject (from the supplied project object or the active sessionId cache).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "object",
+            "description": "Optional StudioProject carrying revisions[]."
+          },
+          "sessionId": {
+            "type": "string",
+            "description": "Optional session or project ID to inspect cached server revisions."
+          }
+        }
+      }
+    }
+  ]
+}
+```
+<!-- MOVEN_TOOL_SCHEMAS_END -->

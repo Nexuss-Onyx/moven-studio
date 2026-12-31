@@ -16,3 +16,4 @@ Public/
 .playwright-cli/
 .cache/
 data/
+.moven-sessions/

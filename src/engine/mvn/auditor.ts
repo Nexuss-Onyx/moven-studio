@@ -62,12 +62,12 @@ export function auditMvnProgram(program: MvnSourceProgram): FilmAuditReport {
     detail: `Closing act "${lastAct?.title ?? 'none'}" holds for ${endHold.toFixed(1)}s.`,
   });
 
-  // 4. Short-Form Duration Envelope (<= 60s target)
+  // 4. Content-Driven Film Extent (no artificial runtime ceiling)
   checks.push({
     id: 'duration-envelope',
-    label: 'Duration Target (<= 60s)',
-    status: program.duration <= 60 ? 'pass' : 'warn',
-    detail: `${program.duration.toFixed(1)}s (${program.type}).`,
+    label: 'Content-Driven Extent',
+    status: Number.isFinite(program.duration) && program.duration > 0 ? 'pass' : 'fail',
+    detail: `${program.duration.toFixed(1)}s (${program.type}) · determined by material, no clock cap.`,
   });
 
   // 5. Musical Score Grid & Loudness Arc Check

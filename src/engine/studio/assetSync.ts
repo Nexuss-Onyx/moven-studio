@@ -112,7 +112,7 @@ export function buildProjectAssetQuery(
     project.mvnProgram?.duration ||
     DURATION_SEC_BY_TARGET[project.decision.durationTarget] ||
     45;
-  const durationSec = Math.max(5, Math.min(300, Math.round(rawDuration)));
+  const durationSec = Math.max(5, Math.round(rawDuration));
 
   return {
     prompt,
