@@ -242,6 +242,7 @@ Each `*_Reason` field is **one precise sentence** connecting the choice to `core
 - **Never** recommend a higher export quality up front; 480p / 30 fps / `normal` is the client-recommended baseline.
 - **Never** copy `profile.defaultSpace`, `TRANSITION_BY_ROLE`, `ROLE_SEQUENCE`, or `recommendVoice()` list order blindly.
 - **Never** let INFERRED seeds contradict DECIDED fields or the approved Stage 1 intent.
+- **Never** hand off with `Status: Pending review`, or write a JSON sidecar that disagrees with the markdown report.
 
 ---
 

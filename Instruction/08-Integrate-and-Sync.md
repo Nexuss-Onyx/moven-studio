@@ -103,15 +103,21 @@ Compile all `decision.variantCount` variants from the same locked voice and scor
 
 ## 4. Procedure
 
-1. **Map** rendered `movementTimings` onto visual acts; resolve every overlap or mid-phrase cut in favor of the voice; preserve Stage 7's phrase-anchored transition intent and `timingReference` absorption plans wherever they still fit the audio.
-2. **Set** opening pre-roll and closing absorption hold.
-3. **Verify** every transition's semantic family and velocity handoff; fix any cut on rest.
-4. **Phase** `t0` against major reveals; confirm beat downbeats strike them.
-5. **Compose** the original beat-grid score following the dynamic arc.
-6. **Place** causal foley at exact event seconds.
-7. **Compile** chapters, voice cues, sound cues, asset bindings, bytecode, and spline tables into `.mvn` v2.0.
-8. **Repeat** for every Composer variant from the shared spine.
-9. **Run** all audit gates and determinism verification before emitting output.
+1. **Read & verify** all approved upstream artifacts (§1), including Stage 4/5 bundles and Stage 6/7 reports+JSON. Confirm every required artifact is `Status: Approved`; stop if pending/missing/unreadable.
+2. **Map** rendered `movementTimings` onto visual acts; resolve every overlap or mid-phrase cut in favor of the voice; preserve Stage 7's phrase-anchored transition intent and `timingReference` absorption plans wherever they still fit the audio.
+3. **Set** opening pre-roll and closing absorption hold.
+4. **Verify** every transition's semantic family and velocity handoff; fix any cut on rest.
+5. **Phase** `t0` against major reveals; confirm beat downbeats strike them.
+6. **Compose** the original beat-grid score following the dynamic arc.
+7. **Place** causal foley at exact event seconds.
+8. **Compile** chapters, voice cues, sound cues, asset bindings, bytecode, and spline tables into `.mvn` v2.0.
+9. **Repeat** for every Composer variant from the shared spine.
+10. **Run** all audit gates and determinism verification before writing artifacts.
+11. **Write both artifacts** per `Instruction/TOOLS.md`:
+    - `<session-id>/REPORT/STAGE-8-Integrate-and-Sync.md` (human review, `Status: Pending review`)
+    - `<session-id>/REPORT/STAGE-8-Integrate-and-Sync.md.json` (machine-readable binding, identical values)
+12. **Self-audit** against §6, including exact markdown↔JSON parity.
+13. **Restate & obtain approval** per `Instruction/TOOLS.md` §5: give a brief visible restatement of the integrated program (master clock, beat phase, pre-roll/closing, variants compiled, audit status), point to the artifact, and wait for approval. On rejection, revise and repeat until `Status: Approved`.
 
 ---
 
@@ -125,13 +131,16 @@ Compile all `decision.variantCount` variants from the same locked voice and scor
 - **Never** imitate existing music or scatter decorative foley without a visible/spoken cause.
 - **Never** let a mid-film gap fall dead silent unless the drama explicitly demands stop-time.
 - **Never** submit a program that fails forward/reverse seek determinism.
+- **Never** consume a `Pending review` upstream artifact or proceed without mandatory reads.
+- **Never** hand off with `Status: Pending review`, or write a JSON sidecar that disagrees with the markdown report.
 
 ---
 
-## 6. Quality Gates (Self-Audit Before Output)
+## 6. Quality Gates (Self-Audit Before Approval)
 
 | Gate | Pass condition |
 |---|---|
+| Mandatory reads | Approved Stage 2/4/5/6/7 artifacts read (all named bundle files + JSON sidecars) |
 | Voice-lock | Every act boundary aligns to rendered movement timings and pause boundaries |
 | Frame 0 | Pre-rolled opening act is legible and iconic at `t = 0` |
 | Closing | Final lockup settles fully and score resolves before end |
@@ -143,6 +152,8 @@ Compile all `decision.variantCount` variants from the same locked voice and scor
 | Complexity | No O(n²) loops in render or compile |
 | Safety | No photosensitive flashing; WCAG 2.3.1 respected |
 | Variants | All compiled from one spine, execution-only differences |
+| Dual-artifact parity | `.md` and `.md.json` exist at the known path and agree on every field/value |
+| Approval gate | `Status: Pending review` until approved per `TOOLS.md`; no handoff while pending |
 | Non-time-centric | Zero runtime, minute, or duration-envelope caps |
 | Autonomy | Zero questions or user selections |
 
@@ -150,7 +161,39 @@ Compile all `decision.variantCount` variants from the same locked voice and scor
 
 ## 7. Output Contract
 
-Return **strict JSON** summarizing the integrated program(s). No markdown fence, no commentary.
+Write **two files** in `<session-id>/REPORT/` (path and lifecycle in `Instruction/TOOLS.md`):
+
+1. **`<session-id>/REPORT/STAGE-8-Integrate-and-Sync.md`** — human-readable report with `Status: Pending review | Approved`, a short second-person restatement, master clock/beat phase, pre-roll/closing, per-variant act map (movement binding, transition, velocity handoff, score/foley), audit findings.
+2. **`<session-id>/REPORT/STAGE-8-Integrate-and-Sync.md.json`** — strict JSON with the **identical** values, no markdown fence, no commentary.
+
+### 7.1 `STAGE-8-Integrate-and-Sync.md` template
+
+```markdown
+# STAGE 8 — Integrate & Sync
+
+**Status:** Pending review | Approved
+**Session:** <session-id>
+**Inputs:** Stage 2/4/5/6/7 approved
+
+---
+
+## 1. Integration Restatement (Visible)
+
+> Brief, second-person restatement: "Here's how your film is locked to the real voice and score…"
+- **Master clock:** mastered_voice (Stage 6 movementTimings)
+- **Beat phase:** BPM / t0 / major-reveal alignment
+- **Frame 0 / closing:** …
+- **Variants compiled:** …
+
+## 2. Per-Variant Act Map
+| Variant | Act | Movement | Transition | Velocity handoff | Score motif | Foley |
+|---|---|---|---|---|---|---|
+
+## 3. Audit Findings
+- …
+```
+
+### 7.2 `STAGE-8-Integrate-and-Sync.md.json` schema
 
 ```json
 {

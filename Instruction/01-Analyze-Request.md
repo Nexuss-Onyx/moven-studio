@@ -255,8 +255,9 @@ Section 1 is the **visible verification contract**: the "You want this…" resta
 11. **Articulate** `pacingRationale` in purely dramatic terms.
 12. **Select** `recommendedVideoType` by structural fit.
 13. **Calibrate** `toneKeywords` so they exclude the wrong registers.
-14. **Write** the artifact content using the §6 template, including the second-person "You want this…" restatement.
-15. **Hand off** the approved artifact per `Instruction/TOOLS.md`.
+14. **Write** the artifact content using the §6 template, including the second-person "You want this…" restatement, with `Status: Pending review`.
+15. **Self-audit** against §9.
+16. **Restate & obtain approval** per `Instruction/TOOLS.md` §5: point to the visible artifact, ask the user to review and approve, revise on feedback, and repeat until `Status: Approved`. On approval the stage is complete.
 
 ---
 
@@ -276,7 +277,7 @@ Section 1 is the **visible verification contract**: the "You want this…" resta
 
 ---
 
-## 9. Quality Gates (Self-Audit Before Output)
+## 9. Quality Gates (Self-Audit Before Approval)
 
 | Gate | Pass condition |
 |---|---|
@@ -290,6 +291,7 @@ Section 1 is the **visible verification contract**: the "You want this…" resta
 | Audience truth | `audienceInsight` names a psychological tension, not a demographic |
 | Metaphor unity | One subject/system can carry the entire promise through transformation |
 | Hidden foresight | ≥4 requirements, each with a concrete consequence if ignored |
+| Approval gate | `Status: Pending review` until approved per `TOOLS.md`; no handoff while pending |
 | Non-time-centric | Zero runtime, clock, minute, word-count, or duration-target references anywhere |
 | Archetype fit | `recommendedVideoType` justified by structure, not industry |
 | Discriminating tone | Keywords exclude specific wrong registers |

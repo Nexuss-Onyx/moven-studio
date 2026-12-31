@@ -84,13 +84,18 @@ Because the deliverable is a code/deterministic-program asset, every exported va
 
 ## 4. Procedure
 
-1. **Verify** all blocking Stage 9 findings are applied.
-2. **Lock** the recommended export envelope (`480p`, `30 fps`, `normal`, aspect from decision).
-3. **Validate** determinism, checksum, asset fallbacks, and audio/video sync.
-4. **Render** every variant in one pass from the shared locked spine.
-5. **Export** video, `.mvn`, WAV, MIDI, and manifest per variant.
-6. **Verify** output integrity (playable, no blank frame 0, no truncated tail, no corrupted checksum).
-7. **Mark** stage `final` and hand off to presentation.
+1. **Read & verify** all approved upstream artifacts (§1) — Stage 2, Stage 8, Stage 9 reports+JSON. Confirm every required artifact is `Status: Approved` and Stage 9 has zero unresolved blocking/high findings; stop if not.
+2. **Verify** all blocking Stage 9 findings are applied.
+3. **Lock** the recommended export envelope (`480p`, `30 fps`, `normal`, aspect from decision).
+4. **Validate** determinism, checksum, asset fallbacks, and audio/video sync.
+5. **Render** every variant in one pass from the shared locked spine.
+6. **Export** video, `.mvn`, WAV, MIDI, and manifest per variant.
+7. **Verify** output integrity (playable, no blank frame 0, no truncated tail, no corrupted checksum).
+8. **Write both artifacts** per `Instruction/TOOLS.md`:
+   - `<session-id>/REPORT/STAGE-10-Production-Prep.md` (human review, `Status: Pending review`)
+   - `<session-id>/REPORT/STAGE-10-Production-Prep.md.json` (machine-readable binding, identical values)
+9. **Self-audit** against §6, including exact markdown↔JSON parity.
+10. **Restate & obtain approval** per `Instruction/TOOLS.md` §5: give a brief visible restatement (what was rendered, the recommended envelope applied, deliverables per variant, integrity status), point to the artifact, and wait for approval. On rejection, revise and repeat until `Status: Approved`.
 
 ---
 
@@ -103,14 +108,17 @@ Because the deliverable is a code/deterministic-program asset, every exported va
 - **Never** lock a program with unresolved high-severity motion or sync defects.
 - **Never** destroy editability by exporting only a flattened video with no `.mvn` source.
 - **Never** let a re-render at higher quality alter creative decisions.
+- **Never** consume a `Pending review` upstream artifact or proceed without mandatory reads.
+- **Never** hand off with `Status: Pending review`, or write a JSON sidecar that disagrees with the markdown report.
 
 ---
 
-## 6. Quality Gates (Self-Audit Before Output)
+## 6. Quality Gates (Self-Audit Before Approval)
 
 | Gate | Pass condition |
 |---|---|
-| Fixes applied | Zero unresolved blocking findings |
+| Mandatory reads | Approved Stage 2/8/9 artifacts read (JSON sidecars included) |
+| Fixes applied | Zero unresolved blocking/high findings |
 | Recommended envelope | 480p / 30 fps / `normal` applied autonomously |
 | Determinism | Forward/reverse seek identical; checksum valid |
 | Frame 0 & tail | First frame legible; final score decay intact, no truncation |
@@ -118,6 +126,8 @@ Because the deliverable is a code/deterministic-program asset, every exported va
 | Bundle completeness | Video, `.mvn`, WAV, MIDI, manifest per variant |
 | Offline resilience | Procedural fallbacks for all external assets |
 | Editability | Acts, cues, transitions, and DSP remain addressable |
+| Dual-artifact parity | `.md` and `.md.json` exist at the known path and agree on every field/value |
+| Approval gate | `Status: Pending review` until approved per `TOOLS.md`; no handoff while pending |
 | Non-time-centric | Zero runtime caps, minute limits, or duration-target language |
 | Autonomy | Zero questions or user selections |
 
@@ -125,7 +135,38 @@ Because the deliverable is a code/deterministic-program asset, every exported va
 
 ## 7. Output Contract
 
-Return **strict JSON**. No markdown fence, no commentary.
+Write **two files** in `<session-id>/REPORT/` (path and lifecycle in `Instruction/TOOLS.md`):
+
+1. **`<session-id>/REPORT/STAGE-10-Production-Prep.md`** — human-readable report with `Status: Pending review | Approved`, a short second-person restatement, the recommended envelope, per-variant deliverables and integrity, and the upgrade path.
+2. **`<session-id>/REPORT/STAGE-10-Production-Prep.md.json`** — strict JSON with the **identical** values, no markdown fence, no commentary.
+
+### 7.1 `STAGE-10-Production-Prep.md` template
+
+```markdown
+# STAGE 10 — Production Prep
+
+**Status:** Pending review | Approved
+**Session:** <session-id>
+**Inputs:** Stage 2/8/9 approved
+
+---
+
+## 1. Delivery Restatement (Visible)
+
+> Brief, second-person restatement: "Your film is rendered and ready…"
+- **Recommended export (applied):** 480p / 30 fps / normal / aspect
+- **Variants rendered:** …
+- **Upgrade path:** higher quality = re-render the same locked deterministic program
+
+## 2. Deliverables
+| Variant | Video | .mvn | WAV | MIDI | Manifest | Checksum |
+|---|---|---|---|---|---|---|
+
+## 3. Integrity
+- Determinism / Frame 0 / tail / audio-video sync / unresolved high-severity: …
+```
+
+### 7.2 `STAGE-10-Production-Prep.md.json` schema
 
 ```json
 {

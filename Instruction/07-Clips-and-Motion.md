@@ -211,26 +211,32 @@ These are correctness laws, not creative constraints:
 
 ## 12. Procedure
 
-1. **Map** every Stage 5 clip (`Clips.md` cards + `clipScript` JSON) to one motion act, preserving clip IDs, voice anchors, and the transition chain; cross-check against Stage 4 scenes/beats. Resolve any mismatch in favor of the voice's dramatic intent and the approved clip blueprint. Attach the matching Stage 6 `movementTimings` window to each act and write its pacing/transition intent against the real phrase and pause (§9 item 7).
-2. **Design** the opening thumbnail state with pre-roll entrances.
-3. **For each act**, author: composition, focal hierarchy, depth planes, camera behavior, motion physics, easing intent, typography choreography, palette/lighting/material, and the semantic justification tying it to the spoken phrase or pause.
-4. **Design every transition** by semantic family and verify exit velocity of N equals entry velocity of N+1.
-5. **Verify** the governing metaphor transforms continuously without breaking identity.
-6. **Run** the anti-slop constitution line by line; rewrite any act that reads as a card.
-7. **Generate** each Composer variant's execution delta set against the shared spine.
-8. **Verify** deterministic invariants and safety gates.
-9. **Run** the self-audit before emitting output.
+1. **Read & verify** all approved upstream artifacts (§1), including all Stage 4 and Stage 5 bundle files and the Stage 6 voice report/JSON when present. Stop if any required artifact is `Pending review`, missing, or unreadable.
+2. **Map** every Stage 5 clip (`Clips.md` cards + `clipScript` JSON) to one motion act, preserving clip IDs, voice anchors, and the transition chain; cross-check against Stage 4 scenes/beats. Resolve any mismatch in favor of the voice's dramatic intent and the approved clip blueprint. Attach the matching Stage 6 `movementTimings` window to each act and write its pacing/transition intent against the real phrase and pause (§9 item 7).
+3. **Design** the opening thumbnail state with pre-roll entrances.
+4. **For each act**, author: composition, focal hierarchy, depth planes, camera behavior, motion physics, easing intent, typography choreography, palette/lighting/material, and the semantic justification tying it to the spoken phrase or pause.
+5. **Design every transition** by semantic family and verify exit velocity of N equals entry velocity of N+1.
+6. **Verify** the governing metaphor transforms continuously without breaking identity.
+7. **Run** the anti-slop constitution line by line; rewrite any act that reads as a card.
+8. **Generate** each Composer variant's execution delta set against the shared spine.
+9. **Verify** deterministic invariants and safety gates.
+10. **Write both artifacts** per `Instruction/TOOLS.md`:
+    - `<session-id>/REPORT/STAGE-7-Clips-and-Motion.md` (human review, `Status: Pending review`)
+    - `<session-id>/REPORT/STAGE-7-Clips-and-Motion.md.json` (machine-readable binding, identical values)
+11. **Self-audit** against §13, including exact markdown↔JSON parity.
+12. **Restate & obtain approval** per `Instruction/TOOLS.md` §5: give a brief visible restatement of the visual direction (continuity thread, act/variant count, how voice timing informed pacing, and the key transition logic), point to the artifact, and wait for approval. On rejection, revise and repeat until `Status: Approved`.
 
 ---
 
-## 13. Quality Gates (Self-Audit Before Output)
+## 13. Quality Gates (Self-Audit Before Approval)
 
 | Gate | Pass condition |
 |---|---|
+| Mandatory reads | Approved Stage 1–5 artifacts (all named bundle files) read; Stage 6 timings consumed when present |
 | Anti-slop | Zero forbidden patterns from §3 |
 | Velocity continuity | Every cut carries motion; no cut between two resting frames |
 | Transition semantics | Every `transitionIn` justified by meaning, not availability |
-| Voice binding | Every act traceable to a specific phrase/pause, with its motion arc and transition intent considered against the real Stage 6 timing window |
+| Voice binding | Every act traceable to a specific phrase/pause, with motion arc + transition intent considered against real Stage 6 timing windows |
 | Metaphor unity | One evolving continuity thread across the entire film |
 | Frame 0 | Opening frame is immediately legible and iconic |
 | Closing settle | Final lockup holds until absorbed and score-resolved |
@@ -239,6 +245,8 @@ These are correctness laws, not creative constraints:
 | Material depth | OkLab ramps, layered texture, intentional light/shadow separation |
 | Variant integrity | All variants on-brief, varied by execution only |
 | Determinism & safety | Pure `render(t)`, bounded complexity, WCAG safe |
+| Dual-artifact parity | `.md` and `.md.json` exist at the known path and agree on every field/value |
+| Approval gate | `Status: Pending review` until approved per `TOOLS.md`; no handoff while pending |
 | Non-time-centric | Zero runtime/length targets or caps; real voice timing windows are sync references, never quotas |
 | Autonomy | Zero questions or manual selections |
 
@@ -246,7 +254,42 @@ These are correctness laws, not creative constraints:
 
 ## 14. Output Contract
 
-Return **strict JSON**. No markdown fence, no commentary.
+Write **two files** in `<session-id>/REPORT/` (path and lifecycle in `Instruction/TOOLS.md`):
+
+1. **`<session-id>/REPORT/STAGE-7-Clips-and-Motion.md`** — human-readable report with `Status: Pending review | Approved`, a short second-person restatement of the motion direction, the continuity thread, an act-by-act table (voice binding, timingReference, transition motivation, camera/motion/typography), variants, and determinism notes.
+2. **`<session-id>/REPORT/STAGE-7-Clips-and-Motion.md.json`** — strict JSON with the **identical** values, no markdown fence, no commentary.
+
+### 14.1 `STAGE-7-Clips-and-Motion.md` template
+
+```markdown
+# STAGE 7 — Clips & Motion
+
+**Status:** Pending review | Approved
+**Session:** <session-id>
+**Inputs:** Stage 1–5 approved · Stage 6 approved (movementTimings consumed when present)
+
+---
+
+## 1. Motion Direction Restatement (Visible)
+
+> Brief, second-person restatement: "Here's how your film will move and transition…"
+- **Continuity thread:** …
+- **Acts / variants:** N acts · M variants
+- **Voice timing:** considered from Stage 6 movementTimings (reference only; Stage 8 locks)
+
+## 2. Act Table
+| Act | Beat/Movement | Role | Voice binding | Timing reference (start/end/pause) | Transition in + motivation | Camera / motion / type |
+|---|---|---|---|---|---|---|
+| act-1 | beat-1 / m-1 | hook | ... | ... | ... | ... |
+
+## 3. Variants
+- **variant-1 (name):** execution signature; key overrides
+
+## 4. Determinism & Safety Notes
+- …
+```
+
+### 14.2 `STAGE-7-Clips-and-Motion.md.json` schema
 
 ```json
 {

@@ -89,13 +89,18 @@ Verify silently:
 
 ## 4. Procedure
 
-1. **Validate** `spokenText`/`displayText` parity (identical wording minus tags).
-2. **Build** expression blocks with `annotations[].style` from `voiceStyle`, `pace`, and `pauseIntent`.
-3. **Synthesize** in one unified continuous pass where feasible; record `synthesisMode` and movement timings mapped onto actual rendered audio.
-4. **Apply** the DSP chain from `decision.mastering`, refined by the audit in §3.4.
-5. **Verify** loudness metrics (peak, RMS, estimated LUFS, crest factor, sample rate, channels) and headroom.
-6. **Run** the continuity audit; fix any robotic or breathless defect before handoff.
-7. **Emit** the mastered asset metadata and continuity audit.
+1. **Read & verify** all approved upstream artifacts (§1). Confirm Stage 1/2/3 and the Stage 5 bundle (especially `voice.md` + `Script.json`) are `Status: Approved`; stop if any is pending, missing, or unreadable.
+2. **Validate** `spokenText`/`displayText` parity (identical wording minus tags) for every movement; confirm no prose was altered.
+3. **Build** expression blocks with `annotations[].style` from `voiceStyle`, `pace`, and `pauseIntent`.
+4. **Synthesize** in one unified continuous pass where feasible; record `synthesisMode` and real `movementTimings` mapped onto the rendered audio.
+5. **Apply** the DSP chain from `decision.mastering`, refined by the audit in §3.4.
+6. **Verify** loudness metrics (peak, RMS, estimated LUFS, crest factor, sample rate, channels) and headroom.
+7. **Run** the continuity audit; fix any robotic or breathless defect before handoff.
+8. **Write both artifacts** per `Instruction/TOOLS.md`:
+   - `<session-id>/REPORT/STAGE-6-Voice-and-Mastering.md` (human review, `Status: Pending review`)
+   - `<session-id>/REPORT/STAGE-6-Voice-and-Mastering.md.json` (machine-readable binding, identical values)
+9. **Self-audit** against §6, including exact markdown↔JSON parity.
+10. **Restate & obtain approval** per `Instruction/TOOLS.md` §5: give a brief visible restatement of the performance (persona, pass mode, mastering character, total movement count, and that real timings are recorded), point to the artifact, and wait for approval. On rejection, revise and repeat until `Status: Approved`.
 
 ---
 
@@ -108,13 +113,16 @@ Verify silently:
 - **Never** inject breath tags mechanically or strip all of them out.
 - **Never** use exclamation-driven delivery or announcer gravitas unless the persona genuinely calls for it.
 - **Never** invent claims or alter the Stage 5 prose during synthesis preparation.
+- **Never** consume a `Pending review` upstream artifact or proceed without the mandatory reads.
+- **Never** hand off with `Status: Pending review`, or write a JSON sidecar that disagrees with the markdown report.
 
 ---
 
-## 6. Quality Gates (Self-Audit Before Output)
+## 6. Quality Gates (Self-Audit Before Approval)
 
 | Gate | Pass condition |
 |---|---|
+| Mandatory reads | Approved Stage 1/2/3 + Stage 5 bundle (`voice.md`, `Script.json`) read and honored |
 | Text parity | `displayText` == `spokenText` minus vocal tags |
 | Acting direction | Every `style` note is human, plain-language, persona-consistent |
 | Breath realism | Tags at natural inhale points; zero mechanical rhythm |
@@ -123,17 +131,74 @@ Verify silently:
 | Dynamic arc | Loudness follows `emotionalCurve`; no flat crush |
 | Headroom | No clipping; clean peak and crest factor |
 | Continuity | No robotic chop patterns; silence ratio natural |
-| Non-time-centric | Zero runtime, duration, or length references |
+| Timing integrity | `movementTimings` cover every movement with real rendered start/pause/end values |
+| Dual-artifact parity | `.md` and `.md.json` exist at the known path and agree on every field/value |
+| Approval gate | `Status: Pending review` until approved per `TOOLS.md`; no handoff while pending |
+| Non-time-centric | Zero runtime, duration, or length references (real timings are sync data, not targets) |
 | Autonomy | Zero questions or user selections |
 
 ---
 
 ## 7. Output Contract
 
-Return **strict JSON** describing the mastered asset and continuity verdict. No markdown fence, no commentary.
+Write **two files** in `<session-id>/REPORT/` (path and lifecycle in `Instruction/TOOLS.md`):
+
+1. **`<session-id>/REPORT/STAGE-6-Voice-and-Mastering.md`** — human-readable report with `Status: Pending review | Approved`, a short second-person restatement of the performance, the expression-block plan, movement timings, mastering/metrics, continuity audit, and handoff note.
+2. **`<session-id>/REPORT/STAGE-6-Voice-and-Mastering.md.json`** — strict JSON with the **identical** values, no markdown fence, no commentary.
+
+### 7.1 `STAGE-6-Voice-and-Mastering.md` template
+
+```markdown
+# STAGE 6 — Voice & Mastering
+
+**Status:** Pending review | Approved
+**Session:** <session-id>
+**Inputs:** Stage 1/2/3 approved · Stage 5 bundle approved (`voice.md`, `Script.json`)
+
+---
+
+## 1. Performance Restatement (Visible)
+
+> Brief, second-person restatement: "Here's the voice performance we recorded for your film…"
+- **Voice/persona:** …
+- **Synthesis mode:** …
+- **Mastering character:** …
+- **Movements timed:** N (real rendered timings recorded)
+
+## 2. Expression Blocks
+| Movement | Pace / pause intent | Acting direction (plain language) |
+|---|---|---|
+| m-1 | measured · thought_settle | ... |
+
+## 3. Real Movement Timings (Master Clock Source)
+| Movement | startSec | pauseStartSec | endSec | pauseIntent |
+|---|---|---|---|---|
+| m-1 | 0.0 | 0.0 | 0.0 | ... |
+
+## 4. Mastering & Metrics
+- **Space / bed:** …
+- **Warmth / presence / air:** …
+- **Metrics:** peak / RMS / estimated LUFS / crest / sampleRate / channels
+- **Mastering note:** …
+
+## 5. Continuity Audit
+- **Breath cue count:** …
+- **Robotic chop patterns:** none / flagged
+- **Pause ratio:** …
+- **Method alignment notes:** …
+- **Warnings:** …
+- **Continuity score:** …
+
+## 6. Handoff
+Stage 7 uses `movementTimings` to pace visualization and transitions (voice-considering, retimeable). Stage 8 uses them as the master clock for final lock.
+```
+
+### 7.2 `STAGE-6-Voice-and-Mastering.md.json` schema
 
 ```json
 {
+  "stage5VoicePath": "<session-id>/REPORT/STAGE-5-Continuous-Script/voice.md",
+  "stage5JsonPath": "<session-id>/REPORT/STAGE-5-Continuous-Script/Script.json",
   "voiceProduction": {
     "synthesisMode": "unified_pass | stitched_movements",
     "expressionBlocks": [
@@ -184,4 +249,4 @@ Return **strict JSON** describing the mastered asset and continuity verdict. No 
 
 ## 8. Handoff to Stages 7 & 8
 
-Ensure `movementTimings` are recorded accurately against the real rendered audio (`movementId`, `startSec`, `pauseStartSec`, `endSec`, `pauseIntent`). Stage 7 uses them to pace motion acts against real phrase/pause lengths; Stage 8 binds the final act boundaries, transitions, and score to them so visual cuts never drift from the spoken phrase or intentional pause.
+Ensure `movementTimings` are recorded accurately against the real rendered audio (`movementId`, `startSec`, `pauseStartSec`, `endSec`, `pauseIntent`). Stage 7 reads the approved Stage 6 report/JSON to pace visualization and transitions against real phrase/pause lengths (voice-considering, retimeable). Stage 8 binds the final act boundaries, transitions, and score to them as the master clock so visual cuts never drift from the spoken phrase or intentional pause.

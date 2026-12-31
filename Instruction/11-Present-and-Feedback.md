@@ -88,14 +88,19 @@ Apply all notes from a single feedback round together, re-audit the patched prog
 
 ## 4. Procedure
 
-1. **Present** the delivered variants with short, human execution labels and one simple choice: pick best or give feedback.
-2. **Receive** `selectedVariantId` and/or timestamped `userFeedback`.
-3. **Interpret** each note as a craft intent using §3.2; never as a runtime or configuration request.
-4. **Resolve** each intent to the smallest deterministic patch on the compiled program.
-5. **Verify** the patch preserves `corePromise`, `visualMetaphor`, voice binding, and variant integrity.
-6. **Apply** all patches in one pass; re-run the Stage 9 quality gates and determinism proof.
-7. **Render** (upgrade quality only if explicitly requested) and deliver the revised variant(s).
-8. **Emit** the structured feedback translation and revised delivery summary.
+1. **Read & verify** all approved upstream artifacts (§1) — Stage 1/2/3/10 reports+JSON as named. Confirm required artifacts are `Status: Approved`; stop if pending/missing/unreadable.
+2. **Present** the delivered variants with short, human execution labels and one simple choice: pick best or give feedback.
+3. **Receive** `selectedVariantId` and/or timestamped `userFeedback`.
+4. **Interpret** each note as a craft intent using §3.2; never as a runtime or configuration request.
+5. **Resolve** each intent to the smallest deterministic patch on the compiled program.
+6. **Verify** the patch preserves `corePromise`, `visualMetaphor`, voice binding, and variant integrity.
+7. **Apply** all patches in one pass; re-run the Stage 9 quality gates and determinism proof.
+8. **Render** (upgrade quality only if explicitly requested) and deliver the revised variant(s).
+9. **Write both artifacts** per `Instruction/TOOLS.md`:
+   - `<session-id>/REPORT/STAGE-11-Present-and-Feedback.md` (human review, `Status: Pending review`)
+   - `<session-id>/REPORT/STAGE-11-Present-and-Feedback.md.json` (machine-readable binding, identical values)
+10. **Self-audit** against §6, including exact markdown↔JSON parity.
+11. **Restate & obtain approval** per `Instruction/TOOLS.md` §5: give a brief visible restatement (what was presented, what the user picked/asked for, the surgical patches applied, re-audit result), point to the artifact, and wait for approval. On rejection, revise and repeat until `Status: Approved`.
 
 ---
 
@@ -108,13 +113,16 @@ Apply all notes from a single feedback round together, re-audit the patched prog
 - **Never** introduce off-brief shots, new claims, or a different emotional conclusion.
 - **Never** expose spec sheets, technical jargon, or option menus in the presentation.
 - **Never** offer a palette of quality settings as a pre-delivery decision.
+- **Never** consume a `Pending review` upstream artifact or proceed without mandatory reads.
+- **Never** hand off with `Status: Pending review`, or write a JSON sidecar that disagrees with the markdown report.
 
 ---
 
-## 6. Quality Gates (Self-Audit Before Output)
+## 6. Quality Gates (Self-Audit Before Approval)
 
 | Gate | Pass condition |
 |---|---|
+| Mandatory reads | Approved Stage 1/2/3/10 artifacts read (JSON sidecars included) |
 | Frictionless presentation | Short human labels only; zero settings or questions |
 | Intent accuracy | Every note translated to the underlying craft concern |
 | Minimal diff | Only implicated acts/cues/DSP changed; everything else untouched |
@@ -122,6 +130,8 @@ Apply all notes from a single feedback round together, re-audit the patched prog
 | Determinism | Patched program still pure `render(t)` and seek-stable |
 | Re-audit | Anti-slop, velocity continuity, voice sync, and safety re-verified |
 | One-pass resolution | All notes from the round applied together |
+| Dual-artifact parity | `.md` and `.md.json` exist at the known path and agree on every field/value |
+| Approval gate | `Status: Pending review` until approved per `TOOLS.md`; no handoff while pending |
 | Non-time-centric | Zero runtime, duration, minute, or word-count recommendations |
 | Autonomy | Zero configuration questions; user only picks or gives feedback |
 
@@ -129,7 +139,41 @@ Apply all notes from a single feedback round together, re-audit the patched prog
 
 ## 7. Output Contract
 
-Return **strict JSON**. No markdown fence, no commentary.
+Write **two files** in `<session-id>/REPORT/` (path and lifecycle in `Instruction/TOOLS.md`):
+
+1. **`<session-id>/REPORT/STAGE-11-Present-and-Feedback.md`** — human-readable report with `Status: Pending review | Approved`, a short second-person presentation, the variants offered, the user's pick/notes, translated surgical patches, re-audit result, and any quality-upgrade action.
+2. **`<session-id>/REPORT/STAGE-11-Present-and-Feedback.md.json`** — strict JSON with the **identical** values, no markdown fence, no commentary.
+
+### 7.1 `STAGE-11-Present-and-Feedback.md` template
+
+```markdown
+# STAGE 11 — Present & Feedback
+
+**Status:** Pending review | Approved
+**Session:** <session-id>
+**Inputs:** Stage 1/2/3/10 approved
+
+---
+
+## 1. Presentation (Visible)
+
+> Brief, second-person line: "Here are your finished variants — pick the one that feels best, or tell me what to change."
+- **Recommended normal delivery already applied** (480p/30fps/normal). Higher quality = re-render of the same locked program, only if you ask.
+
+## 2. Variants
+| Variant | Label (execution character) |
+|---|---|
+
+## 3. Feedback & Translation (when present)
+| Time | User note | Interpreted craft intent | Target | Surgical change |
+|---:|---|---|---|---|
+
+## 4. Re-audit / Upgrade
+- Anti-slop / velocity continuity / voice sync / determinism: …
+- Quality upgrade requested: no / yes (identical program re-render)
+```
+
+### 7.2 `STAGE-11-Present-and-Feedback.md.json` schema
 
 ```json
 {

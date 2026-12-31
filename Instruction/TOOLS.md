@@ -102,12 +102,12 @@ Every stage's authoritative output is a **visible markdown artifact** written un
 | 3 | `<session-id>/REPORT/STAGE-3-Research-and-Information-Gathering.md` | — |
 | 4 | `<session-id>/REPORT/STAGE-4-End-to-End-Plan/` bundle: `Design.md` (film/scene architecture), `Plan.md` (beat blueprint + Status), `Todo.md` (execution checklist) | `Plan.json` inside bundle |
 | 5 | `<session-id>/REPORT/STAGE-5-Continuous-Script/` bundle: `voice.md` (full voice performance + Status), `Clips.md` (voice-synchronized clip script + transitions) | `Script.json` (`voicePlan` + `clipScript`) inside bundle |
-| 6 | `<session-id>/REPORT/STAGE-6-Voice-and-Mastering.md` | — |
-| 7 | `<session-id>/REPORT/STAGE-7-Clips-and-Motion.md` | — |
-| 8 | `<session-id>/REPORT/STAGE-8-Integrate-and-Sync.md` | — |
-| 9 | `<session-id>/REPORT/STAGE-9-Review-and-Ingestion.md` | — |
-| 10 | `<session-id>/REPORT/STAGE-10-Production-Prep.md` | — |
-| 11 | `<session-id>/REPORT/STAGE-11-Present-and-Feedback.md` | — |
+| 6 | `<session-id>/REPORT/STAGE-6-Voice-and-Mastering.md` | `<session-id>/REPORT/STAGE-6-Voice-and-Mastering.md.json` (voiceProduction + movementTimings) |
+| 7 | `<session-id>/REPORT/STAGE-7-Clips-and-Motion.md` | `<session-id>/REPORT/STAGE-7-Clips-and-Motion.md.json` (clipDirection + timingReference) |
+| 8 | `<session-id>/REPORT/STAGE-8-Integrate-and-Sync.md` | `<session-id>/REPORT/STAGE-8-Integrate-and-Sync.md.json` (integration + programs) |
+| 9 | `<session-id>/REPORT/STAGE-9-Review-and-Ingestion.md` | `<session-id>/REPORT/STAGE-9-Review-and-Ingestion.md.json` (summary + findings) |
+| 10 | `<session-id>/REPORT/STAGE-10-Production-Prep.md` | `<session-id>/REPORT/STAGE-10-Production-Prep.md.json` (production + deliverables) |
+| 11 | `<session-id>/REPORT/STAGE-11-Present-and-Feedback.md` | `<session-id>/REPORT/STAGE-11-Present-and-Feedback.md.json` (presentation + feedbackTranslation) |
 
 Each markdown artifact carries a status line: `Status: Pending review` while being verified, `Status: Approved` once the user confirms.
 

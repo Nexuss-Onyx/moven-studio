@@ -235,6 +235,8 @@ Stage 4 (`Instruction/04-End-to-End-Plan.md`) calls `READ` on this approved repo
 
 Research breadth is **content-driven**: a well-known general subject may be fully grounded in one turn; a niche, technical, proprietary, or source-rich subject may take several turns to gather, cross-check, and translate. In every case the single cumulative report is the durable record — no research is lost between turns, and no claim reaches scripting without a source or a clear `unverified/excluded` marking.
 
+**Flow:** read mandatory upstream artifacts → calibrate technicality → gather/verify/translate → write or update the cumulative report (keep prior verified entries; append turn log) → self-audit → restate visibly and obtain approval per `Instruction/TOOLS.md` §5. Revise on feedback until `Status: Approved`.
+
 ---
 
 ## 8. Anti-Patterns & Hard Bans
@@ -247,7 +249,8 @@ Research breadth is **content-driven**: a well-known general subject may be full
 - **Never** ignore the audience's literacy, emotional state, or private tension.
 - **Never** ask the user to choose settings or research preferences; Stage 1 already resolved sources and Stage 2 locked configuration.
 - **Never** mention minutes, seconds, runtime, duration targets, word counts, or length recommendations anywhere.
-- **Never** hand off `Status: Pending review` or drop earlier findings on a later research turn.
+- **Never** consume a `Pending review` upstream artifact or proceed without the mandatory reads.
+- **Never** hand off with `Status: Pending review`, or drop earlier findings on a later research turn. Never write a JSON sidecar that disagrees with the markdown report.
 
 ---
 

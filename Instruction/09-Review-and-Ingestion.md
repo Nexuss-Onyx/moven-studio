@@ -123,15 +123,20 @@ Enforce these engineering and safety gates:
 
 ## 5. Procedure
 
-1. **Ingest** all rendered variants directly as video and listen to the mastered audio.
-2. **Run** deterministic audit gates; record hard failures first.
-3. **Sweep** each variant frame by frame against §3.1–3.7; note exact `timestampSec` for every issue.
-4. **Classify** severity: `high` (slideshow feel, broken causality, off-brief, audio/sync failure, safety), `medium` (weak easing, unmotivated transition, typography mistiming, flat lighting), `low` (polish, subtle texture or pacing refinement).
-5. **Write** each `observation` as a specific, visual, evidence-based description — never a vague opinion.
-6. **Write** each `upgradeAction` as a surgical edit to the deterministic program (exact act, transition family, easing intent, camera behavior, cue placement).
-7. **Attach** a `patch` only when the fix maps cleanly to supported deterministic fields (e.g. `bpmDelta`, `warmthDbDelta`, `presenceDbDelta`, `space`, `bed`, `actTitle`, `actSubtitle`, `actIndex`, `transitionIn`, `extendClosingSec` for absorption).
-8. **Verify** no finding recommends runtime compression, padding, or a minute/word target.
-9. **Emit** `summary` + `findings`.
+1. **Read & verify** all approved upstream artifacts (§1), including Stage 4/5 bundles and Stage 6/7/8 reports+JSON. Confirm every required artifact is `Status: Approved`; stop if pending/missing/unreadable.
+2. **Ingest** all rendered variants directly as video and listen to the mastered audio.
+3. **Run** deterministic audit gates; record hard failures first.
+4. **Sweep** each variant frame by frame against §3.1–3.7; note exact `timestampSec` for every issue.
+5. **Classify** severity: `high` (slideshow feel, broken causality, off-brief, audio/sync failure, safety), `medium` (weak easing, unmotivated transition, typography mistiming, flat lighting), `low` (polish, subtle texture or pacing refinement).
+6. **Write** each `observation` as a specific, visual, evidence-based description — never a vague opinion.
+7. **Write** each `upgradeAction` as a surgical edit to the deterministic program (exact act, transition family, easing intent, camera behavior, cue placement).
+8. **Attach** a `patch` only when the fix maps cleanly to supported deterministic fields (e.g. `bpmDelta`, `warmthDbDelta`, `presenceDbDelta`, `space`, `bed`, `actTitle`, `actSubtitle`, `actIndex`, `transitionIn`, `extendClosingSec` for absorption).
+9. **Verify** no finding recommends runtime compression, padding, or a minute/word target.
+10. **Write both artifacts** per `Instruction/TOOLS.md`:
+    - `<session-id>/REPORT/STAGE-9-Review-and-Ingestion.md` (human review, `Status: Pending review`)
+    - `<session-id>/REPORT/STAGE-9-Review-and-Ingestion.md.json` (machine-readable binding, identical values)
+11. **Self-audit** against §7, including exact markdown↔JSON parity.
+12. **Restate & obtain approval** per `Instruction/TOOLS.md` §5: give a brief visible verdict (pass/revise, blocking count, the top issues in plain language), point to the artifact, and wait for approval. On rejection, revise and repeat until `Status: Approved`.
 
 ---
 
@@ -144,13 +149,16 @@ Enforce these engineering and safety gates:
 - **Never** pass a slideshow-like film because every technical audit gate is green.
 - **Never** suggest a transition swap without naming the semantic reason and velocity handoff.
 - **Never** invent a new product claim or off-brief visual idea in an upgrade action.
+- **Never** consume a `Pending review` upstream artifact or proceed without mandatory reads.
+- **Never** hand off with `Status: Pending review`, or write a JSON sidecar that disagrees with the markdown report.
 
 ---
 
-## 7. Quality Gates (Self-Audit Before Output)
+## 7. Quality Gates (Self-Audit Before Approval)
 
 | Gate | Pass condition |
 |---|---|
+| Mandatory reads | Approved Stage 1–8 artifacts read (all named bundle files + JSON sidecars) |
 | Evidence-based | Every finding cites a specific frame moment and visible/audible symptom |
 | Motion depth | Choreography, easing, velocity continuity, and holds explicitly inspected |
 | Anti-slop enforcement | Slideshow/template/decoration symptoms flagged as `high` |
@@ -158,6 +166,8 @@ Enforce these engineering and safety gates:
 | Voice binding | Pauses, craft notes, and sync alignment verified |
 | Surgical actions | Every `upgradeAction` maps to a concrete deterministic edit |
 | Variant integrity | On-brief variety checked across all delivered variants |
+| Dual-artifact parity | `.md` and `.md.json` exist at the known path and agree on every field/value |
+| Approval gate | `Status: Pending review` until approved per `TOOLS.md`; no handoff while pending |
 | Non-time-centric | Zero runtime, duration-envelope, minute, or word-count recommendations |
 | Autonomy | Zero questions or option menus |
 
@@ -165,7 +175,37 @@ Enforce these engineering and safety gates:
 
 ## 8. Output Contract
 
-Return **strict JSON** matching this shape. No markdown fence, no commentary.
+Write **two files** in `<session-id>/REPORT/` (path and lifecycle in `Instruction/TOOLS.md`):
+
+1. **`<session-id>/REPORT/STAGE-9-Review-and-Ingestion.md`** — human-readable report with `Status: Pending review | Approved`, a short second-person verdict, deterministic-audit status, and a findings table (timestamp, category, severity, observation, surgical action).
+2. **`<session-id>/REPORT/STAGE-9-Review-and-Ingestion.md.json`** — strict JSON with the **identical** values, no markdown fence, no commentary.
+
+### 8.1 `STAGE-9-Review-and-Ingestion.md` template
+
+```markdown
+# STAGE 9 — Review & Ingestion
+
+**Status:** Pending review | Approved
+**Session:** <session-id>
+**Inputs:** Stage 1–8 approved artifacts + rendered variant video + audit report
+
+---
+
+## 1. Review Verdict (Visible)
+
+> Brief, second-person verdict: "Here's what passed, what needs a surgical fix, and why…"
+- **Overall:** pass / revise
+- **Blocking (high):** N · **Medium:** N · **Low:** N
+
+## 2. Deterministic Audit Gates
+- Frame 0 / anti-flash / closing absorption / score loudness / chapters / determinism: …
+
+## 3. Findings
+| ID | Variant | Time | Category | Severity | Observation | Upgrade action |
+|---|---|---:|---|---|---|---|
+```
+
+### 8.2 `STAGE-9-Review-and-Ingestion.md.json` schema
 
 ```json
 {
