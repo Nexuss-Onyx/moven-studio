@@ -173,5 +173,5 @@ export interface StudioProject {
   revisions?: RevisionRecord[];
 }
 
-export const REFERENCE_VIDEO_URL =
-  '/assets/aistudio/FINAL_-_Nuzz__It_takes_two__Chris__Sprout__360p_5f668bdd.mp4';
+/** Optional reference video URL supplied by the user brief (no built-in demo). */
+export const REFERENCE_VIDEO_URL = '';

@@ -18,7 +18,6 @@ import type {
 } from '../voice/types';
 import { buildDefaultMastering, getVoiceProfile, recommendVoice } from '../voice/voices';
 import {
-  REFERENCE_VIDEO_URL,
   type PlanBeat,
   type ProductionDecision,
   type RequestAnalysis,
@@ -27,7 +26,7 @@ import {
   type VideoReviewFinding,
 } from './types';
 
-export const OPTIMISTIC_PALETTES = {
+export const STUDIO_PALETTES = {
   optimistic_daylight: {
     cream: '#FAF8F4',
     ink: '#171816',
@@ -152,58 +151,51 @@ export function recommendProductionDecision(brief: RequestBrief): {
 
   let method: RhetoricalMethod = 'narrative';
   let purpose: ScriptPurpose = 'product_ad';
-  let durationTarget: DurationTarget = 'short_45s';
-  let bpm = 104;
+  let durationTarget: DurationTarget = 'standard_105s';
+  let bpm = 100;
 
   if (/\b(lecture|lesson|learn|teach|course|how it works|explain|guide)\b/.test(combined)) {
     method = 'expository';
     purpose = 'lesson_lecture';
-    durationTarget = 'standard_105s';
-    bpm = 96;
+    durationTarget = 'deep_330s';
+    bpm = 92;
   } else if (/\b(documentary|history|origin|humanity|essay|nature|cosmos|cinema)\b/.test(combined)) {
     method = 'descriptive';
     purpose = 'documentary';
-    durationTarget = 'standard_105s';
+    durationTarget = 'extended_240s';
     bpm = 90;
-  } else if (/\b(briefing|report|policy|formal|compliance|quarterly|announcement|standard)\b/.test(combined)) {
-    method = 'expository';
-    purpose = 'informative_formal';
-    durationTarget = 'short_45s';
-    bpm = 98;
-  } else if (/\b(convince|switch|why|stop|choose|must|manifesto|launch|campaign)\b/.test(combined)) {
-    method = 'persuasive';
+  } else if (/\b(promo|launch|product|app|saas|feature|brand|ad|commercial|startup)\b/.test(combined)) {
+    method = 'narrative';
     purpose = 'product_ad';
-    durationTarget = 'short_45s';
-    bpm = 108;
+    durationTarget = 'standard_105s';
+    bpm = 100;
+  } else if (/\b(motivation|manifesto|inspire|speech|vision|future|keynote)\b/.test(combined)) {
+    method = 'persuasive';
+    purpose = 'informative_formality';
+    durationTarget = 'standard_105s';
+    bpm = 96;
   }
 
-  const voiceName: GeminiVoiceName = recommendVoice(method, purpose);
+  const recommendedVideoType: VideoType = VIDEO_TAXONOMY[purpose]?.defaultVideoType ?? 'storytelling';
+  const decisionSeed = `${combined}|${method}|${purpose}|${durationTarget}|${bpm}`;
+  const voiceName = recommendVoice(method, purpose);
+  const voice = getVoiceProfile(voiceName);
   const mastering = buildDefaultMastering(method, purpose, voiceName);
-
-  // Subtle warmth lift for optimistic product films so voice feels intimate & human
-  if (purpose === 'product_ad') {
-    mastering.warmthDb = Math.min(4, Number((mastering.warmthDb + 0.8).toFixed(1)));
-    mastering.presenceDb = Math.min(4, Number((mastering.presenceDb + 0.4).toFixed(1)));
-    mastering.bed = 'cinema_pad';
-    mastering.bedLevel = 0.12;
-  }
-
-  const recommendedVideoType: VideoType =
-    purpose === 'product_ad' ? 'product_launch' : purpose === 'documentary' ? 'storytelling' : 'descriptive';
+  const subject = brief.brandName?.trim() || 'the subject';
 
   const analysis: RequestAnalysis = {
-    corePromise: brief.tagline || 'Turn a quiet intention into shared daily momentum.',
-    emotionalArc: 'Familiar friction -> playful spark -> calm focus -> shared glow -> radiant payoff.',
-    audienceInsight: brief.targetAudience || 'Builders and creators tired of sterile, noisy productivity tools.',
-    visualMetaphor: 'A warm daylight blank page blooming into a living studio and connected skyline.',
+    corePromise: `Make the viewer understand what matters about ${subject}.`,
+    emotionalArc: 'Open with meaning -> build understanding -> land a clear, earned ending.',
+    audienceInsight: brief.targetAudience?.trim() || 'People respond to clarity, honest detail, and a human tone.',
+    visualMetaphor: 'A clear visual through-line that carries the idea from opening to resolve.',
     hiddenRequirements: [
-      'Frame 0 must already read cleanly as a clickable thumbnail with pre-rolled kinetic text.',
-      'Vocal warmth shelf (+140 Hz) and soft breathing pauses prevent AI announcer stiffness.',
-      'Visual cuts lock to exact beat-grid bars so chimes land on character reactions.',
-      'Closing brand card holds at least 3.5 seconds for effortless recall.',
+      'Frame 0 must be legible and intentional (thumbnail-ready).',
+      'Voice must sound human, warm, and unhurried where meaning needs space.',
+      'Cuts and motion should follow meaning and beat, not decoration.',
+      'The ending must hold long enough to land cleanly.',
     ],
-    pacingRationale: `${bpm} BPM matches playful human typing (~22 cps) and upbeat chime cadences without triggering visual fatigue.`,
-    toneKeywords: ['optimistic', 'warm', 'tactile', 'human', 'uncluttered'],
+    pacingRationale: `Around ${bpm} BPM as a starting musical grid; actual pacing follows the script and meaning.`,
+    toneKeywords: ['clear', 'human', 'intentional', 'crafted'],
     recommendedVideoType,
   };
 
@@ -217,26 +209,22 @@ export function recommendProductionDecision(brief: RequestBrief): {
     motionStyle: 'optimistic_daylight',
     bpm,
     aspect: '16:9',
-    resolution: '1080p',
-    fps: 60,
-    warmthRationale: `Paired ${voiceName} with ${mastering.warmthDb > 0 ? '+' : ''}${mastering.warmthDb} dB warmth shelf (140 Hz), ${mastering.space.replace('_', ' ')} acoustics, and sidechain-ducked ${mastering.bed.replace('_', ' ')}.`,
+    resolution: '480p',
+    fps: 30,
+    warmthRationale: `Paired ${voiceName} with ${mastering.warmthDb > 0 ? '+' : ''}${mastering.warmthDb} dB warmth shelf, ${mastering.space.replace('_', ' ')} acoustics, and sidechain-ducked ${mastering.bed.replace('_', ' ')}.`,
     mastering,
     rationale: {
-      methodReason: `${method.charAt(0).toUpperCase() + method.slice(1)} keeps the viewer pulled forward through a concrete human moment rather than listing features.`,
-      purposeReason: `${purpose.replace('_', ' ')} sets vocal pacing, silence ratio, and closing signature tone.`,
-      voiceReason: `${voiceName} matches the warmth, clarity, and register required for this method and delivery.`,
-      visualReason: 'Warm cream canvas transitioning through cozy evening violet into a rainbow sunrise keeps the mood ultra-optimistic.',
+      methodReason: `${method.charAt(0).toUpperCase() + method.slice(1)} structure fits the material and gives the film a clear shape.`,
+      purposeReason: `${purpose.replace(/_/g, ' ')} framing keeps every scene serving the real goal.`,
+      durationReason: 'Film extent is content-driven; this is only an initial planning hint, not a target or cap.',
+      voiceReason: `${voiceName} (${voice.timbre}) fits a ${voice.deliveryCharacter.toLowerCase()} delivery.`,
     },
   };
 
   return { analysis, decision };
 }
 
-/**
- * Generates an upbeat, beat-grid-locked musical score & foley cue sheet dynamically
- * matched to the compiled act durations and emotional intensities.
- */
-export function buildOptimisticScore(
+export function buildProgramScore(
   acts: MvnSceneAct[],
   totalDuration: number,
   bpm: number,
@@ -367,7 +355,7 @@ export function syncScriptToMvnProgram(
   options: {
     bpm?: number;
     aspect?: '16:9' | '9:16' | '1:1';
-    paletteKey?: keyof typeof OPTIMISTIC_PALETTES;
+    paletteKey?: keyof typeof STUDIO_PALETTES;
     movementTimings?: MovementTiming[];
     brandName?: string;
     collaboratorName?: string;
@@ -377,7 +365,7 @@ export function syncScriptToMvnProgram(
 ): MvnSourceProgram {
   const bpm = options.bpm ?? baseProgram.bpm ?? 104;
   const aspect = options.aspect ?? baseProgram.aspect ?? '16:9';
-  const palette = options.paletteKey ? OPTIMISTIC_PALETTES[options.paletteKey] : baseProgram.palette;
+  const palette = options.paletteKey ? STUDIO_PALETTES[options.paletteKey] : baseProgram.palette;
   const archetype = options.videoArchetype ?? baseProgram.type ?? 'storytelling';
   const movements = script.movements;
   const roles = chooseRolesForCount(movements.length, archetype);
@@ -439,13 +427,14 @@ export function syncScriptToMvnProgram(
   });
 
   const totalDuration = Number(Math.max(6, cursor).toFixed(2));
-  const score = buildOptimisticScore(acts, totalDuration, bpm, baseProgram.seed);
+  const score = buildProgramScore(acts, totalDuration, bpm, baseProgram.seed);
   const title = options.brandName
     ? `${options.brandName} — ${script.title}`
     : baseProgram.title;
 
   return {
     ...baseProgram,
+    rendererPreset: 'generic_scene_graph',
     title,
     subtitle: options.tagline ?? script.subtitle ?? baseProgram.subtitle,
     author: options.collaboratorName ?? baseProgram.author,
@@ -472,15 +461,6 @@ export function buildPlanBeatsFromProject(
 ): PlanBeat[] {
   return program.acts.map((act, idx) => {
     const mov = script.movements[idx];
-    const visualMap: Record<MvnSceneAct['role'], string> = {
-      hook: 'Kinetic typing on warm cream canvas with collaborator cursor tag morphing into emerald Start pill button.',
-      build: 'Tactile green countdown dial opening into dusk-to-night illustrated desk with sprouting botanical vines.',
-      tension: 'Notification bubbles drift upward off the phone and gently deflect as focus locks in.',
-      turn: 'Camera zooms out over calm indigo city skyline; two companion windows connect with a glowing light bridge.',
-      proof: 'Playful emerald and amber rhythm bars expand into a live consecutive day streak counter.',
-      climax: 'Brief anticipation hold at 11:59 PM erupts into a violet-to-gold sunrise waveform celebration.',
-      resolve: 'Clean daylight canvas with animated squircle duo brand lockup, tagline, and quiet domain footer.',
-    };
     return {
       id: `beat-${idx + 1}`,
       actIndex: idx,
@@ -488,10 +468,17 @@ export function buildPlanBeatsFromProject(
       title: act.title,
       targetStartSec: act.start,
       targetEndSec: act.end,
-      visualAction: visualMap[act.role] ?? 'Smooth deterministic motion frame.',
-      voiceBeat: mov ? `${mov.pace} · ${mov.pauseIntent.replace('_', ' ')} (${mov.intentionalPauseMs} ms)` : 'Silent hold',
+      visualAction: act.subtitle || act.title || 'Scene driven by script movement.',
+      voiceBeat: mov
+        ? `${mov.pace} · ${mov.pauseIntent.replace('_', ' ')} (${mov.intentionalPauseMs} ms)`
+        : 'Silent hold',
       transitionIn: act.transitionIn,
-      soundMotif: act.role === 'climax' ? 'revswell -> chime bloom' : act.role === 'resolve' ? 'vibes major chord sustain' : 'marimba / foley beat-grid',
+      soundMotif:
+        act.role === 'climax'
+          ? 'rising swell -> resolve hit'
+          : act.role === 'resolve'
+            ? 'sustained resolve chord'
+            : 'beat-grid motif',
     };
   });
 }
@@ -538,7 +525,7 @@ export function applyReviewUpgradeToProject(
     next.mvnProgram.duration = last.end;
   }
 
-  next.mvnProgram.score = buildOptimisticScore(
+  next.mvnProgram.score = buildProgramScore(
     next.mvnProgram.acts,
     next.mvnProgram.duration,
     next.mvnProgram.bpm,
@@ -551,248 +538,194 @@ export function applyReviewUpgradeToProject(
 }
 
 /**
- * Flagship ultra-optimistic seed project modeled on the attached reference film's
- * joyful pacing, tactile warmth, kinetic typography, and duo mascot storytelling.
+ * Builds an empty, data-driven starter project. No demo story, no hardcoded brand.
  */
-export function buildOptimisticSeedProject(): StudioProject {
+export function buildEmptyStudioProject(briefInput?: Partial<RequestBrief>): StudioProject {
   const brief: RequestBrief = {
-    idea: 'An ultra-optimistic product launch film for Sprout, a cozy co-focusing app where two friends sit down together, block phone noise, grow a living desk garden, and celebrate streaks at sunrise.',
-    brandName: 'Sprout',
-    collaboratorName: 'Maya',
-    tagline: 'Focus better, together.',
-    keyDetails: 'Opens with relatable "I\'ll start tomorrow" typing cursor. Friend joins with a warm chime. 50-minute focus session deflects notification bubbles, vines grow across the desk lamp, city skyline lights up across the street, consecutive day waveform builds to 31 days together at sunrise.',
-    targetAudience: 'Creators, students, and remote builders who respond to warmth and human encouragement over stern productivity apps.',
-    referenceVideoUrl: REFERENCE_VIDEO_URL,
-    referenceNotes: 'Warm cream canvas, bold geometric sans typography, amber collaborator cursor, emerald & amber squircle duo with pill eyes, cozy dusk-to-night desk illustration, skyline connection bridge, radiant rainbow sunrise waveform, clean closing lockup.',
+    idea: briefInput?.idea?.trim() || '',
+    brandName: briefInput?.brandName?.trim() || '',
+    collaboratorName: briefInput?.collaboratorName?.trim() || '',
+    tagline: briefInput?.tagline?.trim() || '',
+    keyDetails: briefInput?.keyDetails?.trim() || '',
+    targetAudience: briefInput?.targetAudience?.trim() || '',
+    referenceVideoUrl: briefInput?.referenceVideoUrl?.trim() || '',
+    referenceNotes: briefInput?.referenceNotes?.trim() || '',
   };
 
   const { analysis, decision } = recommendProductionDecision(brief);
-  decision.method = 'narrative';
-  decision.purpose = 'product_ad';
-  decision.voiceName = 'Charon';
-  decision.mastering = {
-    ...buildDefaultMastering('narrative', 'product_ad', 'Charon'),
-    warmthDb: 2.2,
-    presenceDb: 2.0,
-    airDb: 1.8,
-    space: 'intimate_studio',
-    bed: 'cinema_pad',
-    bedLevel: 0.12,
-    bedDucking: 0.82,
-    roomMix: 0.11,
-  };
-
-  const movements: ProsodicMovement[] = [
-    {
-      id: 'm1',
-      label: 'The Promise',
-      spokenText: "Everybody has one of those things. <breath> The thing you'll start... tomorrow. Until somebody taps your screen and says, come on — I'll sit with you.",
-      displayText: "Everybody has one of those things. The thing you'll start tomorrow. Until somebody taps your screen and says, come on — I'll sit with you.",
-      voiceStyle: 'Warm, smiling, close-mic conversational opening with a playful pause before tomorrow.',
-      emotionalIntensity: 0.36,
-      pace: 'conversational',
-      intentionalPauseMs: 520,
-      pauseIntent: 'breath_catch',
-      craftNote: 'Relatable hook anchors the film in human procrastination before the joyful friend pivot.',
-      crossfadeMs: 45,
-    },
-    {
-      id: 'm2',
-      label: 'Fifty Quiet Minutes',
-      spokenText: "So you press start. Just fifty minutes. <breath> Right on cue, your phone tries every shiny distraction — not tonight. Because when you actually sit still, something starts to grow.",
-      displayText: "So you press start. Just fifty minutes. Right on cue, your phone tries every shiny distraction — not tonight. Because when you actually sit still, something starts to grow.",
-      voiceStyle: 'Gentle kinetic momentum, crisp smile on "not tonight", softening with quiet wonder at the end.',
-      emotionalIntensity: 0.56,
-      pace: 'flowing',
-      intentionalPauseMs: 680,
-      pauseIntent: 'thought_settle',
-      craftNote: 'Reflective breath matches the exact frame the botanical vines unfurl around the lamp.',
-      crossfadeMs: 55,
-    },
-    {
-      id: 'm3',
-      label: 'Across the Street',
-      spokenText: "And look up — you're not the only one awake. <breath> Across the street, another window glows warm amber, waving back.",
-      displayText: "And look up — you're not the only one awake. Across the street, another window glows warm amber, waving back.",
-      voiceStyle: 'Spacious, airy warmth as the camera pulls back over the city skyline.',
-      emotionalIntensity: 0.64,
-      pace: 'measured',
-      intentionalPauseMs: 600,
-      pauseIntent: 'scene_drift',
-      craftNote: 'Brief drift lets the glowing synaptic bridge connect both windows cleanly.',
-      crossfadeMs: 60,
-    },
-    {
-      id: 'm4',
-      label: 'Days Together',
-      spokenText: "You show up. They show up. One day becomes eight, eight becomes thirty — rhythm building beat by beat.",
-      displayText: "You show up. They show up. One day becomes eight, eight becomes thirty — rhythm building beat by beat.",
-      voiceStyle: 'Buoyant, bright rhythmic lift synced to expanding harmony bars.',
-      emotionalIntensity: 0.74,
-      pace: 'brisk',
-      intentionalPauseMs: 480,
-      pauseIntent: 'dramatic_turn',
-      craftNote: 'Short crisp cadence mirrors the visual bar-chart expansion.',
-      crossfadeMs: 40,
-    },
-    {
-      id: 'm5',
-      label: 'Sunrise Payoff',
-      spokenText: "And on the one night at 11:59 when you wonder if they forgot... <breath> there she is. Thirty-one days together.",
-      displayText: "And on the one night at 11:59 when you wonder if they forgot... there she is. Thirty-one days together.",
-      voiceStyle: 'Hushed playful suspense dropping into a radiant, beaming sunrise release.',
-      emotionalIntensity: 0.92,
-      pace: 'flowing',
-      intentionalPauseMs: 740,
-      pauseIntent: 'cadence_close',
-      craftNote: 'Anticipation drop into luminous chord bloom carries the emotional climax.',
-      crossfadeMs: 65,
-    },
-    {
-      id: 'm6',
-      label: 'Sprout Lockup',
-      spokenText: "See you tomorrow. <breath> Sprout. Focus better, together.",
-      displayText: "See you tomorrow. Sprout. Focus better, together.",
-      voiceStyle: 'Unhurried, affectionate signature sign-off lingering over warm sustained vibes.',
-      emotionalIntensity: 0.45,
-      pace: 'measured',
-      intentionalPauseMs: 900,
-      pauseIntent: 'cadence_close',
-      craftNote: 'Leaves clean room for the final brand mark hold.',
-      crossfadeMs: 50,
-    },
-  ];
-
   const script: VoiceScriptPlan = {
-    id: 'sprout-launch-01',
-    title: 'It Takes Two',
-    subtitle: 'Focus better, together.',
-    topic: brief.idea,
-    keyDetails: brief.keyDetails,
-    method: 'narrative',
-    purpose: 'product_ad',
-    durationTarget: 'short_45s',
-    voiceName: 'Charon',
-    ttsModel: 'gemini-3.8-flash-tts',
-    creativeDirection: {
-      arcSummary: 'Moves smoothly from warm relatable friction into dusk focus, nocturnal human connection, playful streak proof, and a beaming sunrise resolve.',
-      vocalPersona: 'Friendly late-evening confidant — smiling, close to the mic, zero hard-sell hype.',
-      pacingStrategy: 'Conversational momentum laced with deliberate breath rests where visual metaphors bloom.',
-      detailsAddedBeyondPrompt: [
-        'Tactile green dial ticks echoing real desk timer mechanics',
-        'Cozy amber lamp light warming the studio before violet twilight settles',
-        'Glowing window bridge tying solitary focus to shared human presence',
-        '11:59 PM suspense beat releasing into a sunlit harmonic chord',
-      ],
-      emotionalCurve: movements.map((m) => m.emotionalIntensity),
-    },
-    movements,
+    id: 'script-draft',
+    title: brief.brandName || 'Untitled film',
+    subtitle: brief.tagline || '',
+    method: decision.method,
+    purpose: decision.purpose,
+    durationTarget: decision.durationTarget,
+    voiceName: decision.voiceName,
+    pacingWpm: 130,
+    styleNotes: 'Draft script. Generate movements from the brief.',
+    movements: [],
     masteringPreset: { ...decision.mastering },
-    estimatedDurationSec: Number(estimatePlanDurationSec(movements).toFixed(1)),
-    createdAt: '2026-12-29T12:00:00.000Z',
-    isDemo: true,
+    estimatedDurationSec: 0,
+    createdAt: new Date().toISOString(),
+    isDemo: false,
   };
 
   const baseProgram: MvnSourceProgram = {
-    id: 'sprout-it-takes-two',
-    title: 'Sprout — It Takes Two',
-    subtitle: 'Focus better, together.',
-    type: 'product_launch',
-    rendererPreset: 'optimistic_story',
-    duration: 42,
-    bpm: 104,
+    id: 'film-draft',
+    title: brief.brandName || 'Untitled film',
+    subtitle: brief.tagline || '',
+    type: decision.videoArchetype,
+    rendererPreset: 'generic_scene_graph',
+    duration: 8,
+    bpm: decision.bpm,
+    aspect: decision.aspect,
+    defaultResolution: decision.resolution,
+    defaultFps: decision.fps,
+    seed: 202601,
+    author: brief.collaboratorName || '',
+    voiceFlavor: 'storyteller_warm',
+    languagePreset: 'moven-dsl-ts',
+    stage: 'rough',
+    acts: [
+      {
+        id: 'act-1',
+        title: 'Opening',
+        role: 'hook',
+        start: 0,
+        end: 4,
+        preRollSec: 0.5,
+        transitionIn: 'cut',
+        subtitle: brief.idea || 'Opening scene.',
+        palette: {
+          bg: STUDIO_PALETTES.optimistic_daylight.cream,
+          primary: STUDIO_PALETTES.optimistic_daylight.emerald,
+          accent: STUDIO_PALETTES.optimistic_daylight.amber,
+          ink: STUDIO_PALETTES.optimistic_daylight.ink,
+        },
+      },
+      {
+        id: 'act-2',
+        title: 'Resolve',
+        role: 'resolve',
+        start: 4,
+        end: 8,
+        transitionIn: 'cross_morph',
+        subtitle: brief.tagline || 'Closing scene.',
+        palette: {
+          bg: STUDIO_PALETTES.optimistic_daylight.cream,
+          primary: STUDIO_PALETTES.optimistic_daylight.emerald,
+          accent: STUDIO_PALETTES.optimistic_daylight.amber,
+          ink: STUDIO_PALETTES.optimistic_daylight.ink,
+        },
+      },
+    ],
+    voiceCues: [],
+    soundCues: [],
+    assets: [],
+    sourceCode: `// Moven film program\nexport const film = { renderer: 'generic_scene_graph' };\n`,
+    palette: { ...STUDIO_PALETTES.optimistic_daylight },
+    chapters: [
+      { id: 'act-1', title: 'Opening', t: 0 },
+      { id: 'act-2', title: 'Resolve', t: 4 },
+    ],
+  };
+
+  const finalProgram = script.movements.length === 0 ? baseProgram : syncScriptToMvnProgram(baseProgram, script, { bpm: decision.bpm, aspect: decision.aspect, paletteKey: decision.motionStyle });
+  return {
+    id: `project-${Date.now()}`,
+    updatedAt: new Date().toISOString(),
+    activeStage: 'analyze',
+    completedStages: [],
+    brief,
+    analysis,
+    decision,
+    planBeats: buildPlanBeatsFromProject(script, finalProgram),
+    script,
+    mvnProgram: finalProgram,
+    audioAsset: null,
+    reviewFindings: [],
+    reviewSummary: '',
+    feedback: [],
+    continuityAudit: analyzeContinuity(script),
+  };
+}
+
+/**
+ * Deterministic generic seeded project for tests/tools. Not a demo renderer preset.
+ */
+export function buildOptimisticSeedProject(): StudioProject {
+  const brief: RequestBrief = {
+    idea: 'A clear product film that shows how a focus tool helps people finish meaningful work.',
+    brandName: 'Focus',
+    collaboratorName: '',
+    tagline: 'Finish what matters.',
+    keyDetails: 'Show the problem, the turning point, and a calm resolved ending.',
+    targetAudience: 'People who want calm focus.',
+    referenceVideoUrl: '',
+    referenceNotes: '',
+  };
+  const { analysis, decision } = recommendProductionDecision(brief);
+  const movements: ProsodicMovement[] = [
+    { id: 'm1', label: 'Opening', spokenText: 'Starting is the hardest part. <breath> A small beginning can change the whole day.', displayText: 'Starting is the hardest part. A small beginning can change the whole day.', voiceStyle: 'warm', emotionalIntensity: 0.35, pace: 'conversational', intentionalPauseMs: 450, pauseIntent: 'breath_catch', craftNote: '', crossfadeMs: 40 },
+    { id: 'm2', label: 'Build', spokenText: 'One clear step leads to the next. <breath> Noise fades, and progress becomes visible.', displayText: 'One clear step leads to the next. Noise fades, and progress becomes visible.', voiceStyle: 'clear', emotionalIntensity: 0.55, pace: 'flowing', intentionalPauseMs: 500, pauseIntent: 'thought_settle', craftNote: '', crossfadeMs: 40 },
+    { id: 'm3', label: 'Turn', spokenText: 'Then momentum arrives. <breath> What felt heavy starts to move.', displayText: 'Then momentum arrives. What felt heavy starts to move.', voiceStyle: 'lift', emotionalIntensity: 0.68, pace: 'measured', intentionalPauseMs: 450, pauseIntent: 'scene_drift', craftNote: '', crossfadeMs: 40 },
+    { id: 'm4', label: 'Proof', spokenText: 'Small wins add up. Day by day, the work becomes real.', displayText: 'Small wins add up. Day by day, the work becomes real.', voiceStyle: 'steady', emotionalIntensity: 0.72, pace: 'brisk', intentionalPauseMs: 350, pauseIntent: 'breath_catch', craftNote: '', crossfadeMs: 40 },
+    { id: 'm5', label: 'Climax', spokenText: 'And finally, the finish feels calm. <breath> You did what mattered.', displayText: 'And finally, the finish feels calm. You did what mattered.', voiceStyle: 'resolved', emotionalIntensity: 0.86, pace: 'measured', intentionalPauseMs: 500, pauseIntent: 'landing_hold', craftNote: '', crossfadeMs: 40 },
+    { id: 'm6', label: 'Resolve', spokenText: 'Focus. <breath> Finish what matters.', displayText: 'Focus. Finish what matters.', voiceStyle: 'quiet', emotionalIntensity: 0.4, pace: 'conversational', intentionalPauseMs: 300, pauseIntent: 'landing_hold', craftNote: '', crossfadeMs: 40 },
+  ];
+  const script: VoiceScriptPlan = {
+    id: 'script-seeded',
+    title: 'Finish What Matters',
+    subtitle: brief.tagline,
+    method: decision.method,
+    purpose: decision.purpose,
+    durationTarget: decision.durationTarget,
+    voiceName: decision.voiceName,
+    pacingWpm: 130,
+    styleNotes: 'Clear, warm, human.',
+    movements,
+    masteringPreset: { ...decision.mastering },
+    estimatedDurationSec: estimatePlanDurationSec(movements),
+    createdAt: '2026-01-01T00:00:00.000Z',
+    isDemo: false,
+  };
+
+  const baseProgram: MvnSourceProgram = {
+    id: 'film-seeded',
+    title: 'Focus — Finish What Matters',
+    subtitle: brief.tagline,
+    type: decision.videoArchetype,
+    rendererPreset: 'generic_scene_graph',
+    duration: 24,
+    bpm: decision.bpm,
     aspect: '16:9',
-    defaultResolution: '1080p',
-    defaultFps: 60,
-    seed: 202612,
-    author: 'Maya',
+    defaultResolution: decision.resolution,
+    defaultFps: decision.fps,
+    seed: 202601,
+    author: '',
     voiceFlavor: 'storyteller_warm',
     languagePreset: 'moven-dsl-ts',
     stage: 'rough',
     acts: [],
     voiceCues: [],
     soundCues: [],
-    assets: [
-      {
-        id: 'ref-video',
-        kind: 'video',
-        query: 'Nuzz reference pacing study',
-        source: 'inline',
-        uri: REFERENCE_VIDEO_URL,
-      },
-    ],
-    sourceCode: `// Moven v2.0 Unified Story Program\nexport const film = {\n  brand: 'Sprout',\n  collaborator: 'Maya',\n  method: 'narrative',\n  purpose: 'product_ad',\n  bpm: 104,\n  renderer: 'optimistic_story',\n};`,
-    palette: { ...OPTIMISTIC_PALETTES.optimistic_daylight },
+    assets: [],
+    sourceCode: `// Moven film program\nexport const film = { renderer: 'generic_scene_graph' };\n`,
+    palette: { ...STUDIO_PALETTES.optimistic_daylight },
   };
 
-  const mvnProgram = syncScriptToMvnProgram(baseProgram, script, {
-    bpm: decision.bpm,
-    aspect: decision.aspect,
-    paletteKey: decision.motionStyle,
-    brandName: brief.brandName,
-    collaboratorName: brief.collaboratorName,
-    tagline: brief.tagline,
-  });
-
-  // Override act subtitles with crisp reference-matching punch lines for the hook
-  if (mvnProgram.acts[0]) mvnProgram.acts[0].subtitle = "i'll start tomorrow";
-  if (mvnProgram.acts[5]) mvnProgram.acts[5].subtitle = 'Focus better, together.';
-
+  const mvnProgram = syncScriptToMvnProgram(baseProgram, script, { bpm: decision.bpm, aspect: decision.aspect, paletteKey: decision.motionStyle, brandName: brief.brandName, tagline: brief.tagline });
   const planBeats = buildPlanBeatsFromProject(script, mvnProgram);
   const reviewFindings: VideoReviewFinding[] = [
-    {
-      id: 'rev-1',
-      timestampSec: 0.4,
-      category: 'typography',
-      severity: 'medium',
-      observation: 'Opening cream stage establishes instant thumbnail clarity, mirroring the reference video’s clean kinetic typing cadence.',
-      upgradeAction: 'Keep the opening line punchy and nudge the emerald Start button transition 40ms tighter by lifting tempo to 108 BPM.',
-      patch: { bpmDelta: 4 },
-    },
-    {
-      id: 'rev-2',
-      timestampSec: 12.2,
-      category: 'warmth',
-      severity: 'medium',
-      observation: 'Cozy lamp-lit dusk scene shines brightest when paired with close-mic vocal warmth above the gentle marimba pulse.',
-      upgradeAction: 'Add +0.6 dB warmth (140 Hz) and switch acoustic space to intimate studio.',
-      patch: { warmthDbDelta: 0.6, presenceDbDelta: 0.2, space: 'intimate_studio' },
-    },
-    {
-      id: 'rev-3',
-      timestampSec: 33.8,
-      category: 'pacing',
-      severity: 'low',
-      observation: 'Final brand lockup benefits from an extra breathing beat so the mascot wave settles gracefully after the tagline.',
-      upgradeAction: 'Extend closing brand hold by +1.2s for calmer resolution.',
-      patch: { extendClosingSec: 1.2 },
-    },
+    { id: 'rev-1', timestampSec: 0.5, category: 'pacing', severity: 'medium', observation: 'Opening can land faster.', upgradeAction: 'Tighten opening pace.', patch: { bpmDelta: 4 } },
+    { id: 'rev-2', timestampSec: 6.0, category: 'warmth', severity: 'medium', observation: 'Voice can feel warmer.', upgradeAction: 'Add warmth.', patch: { warmthDbDelta: 0.6, presenceDbDelta: 0.2, space: 'intimate_studio' } },
+    { id: 'rev-3', timestampSec: 20.0, category: 'pacing', severity: 'low', observation: 'Ending needs a little more hold.', upgradeAction: 'Extend ending.', patch: { extendClosingSec: 1.2 } },
   ];
-
-  const feedback = [
-    {
-      id: 'fb-1',
-      author: 'Maya',
-      timestampSec: 6.5,
-      comment: 'Love the moment the notification bubbles deflect upward — super satisfying rhythm!',
-      status: 'open' as const,
-      createdAt: '2026-12-29T12:04:00.000Z',
-    },
-    {
-      id: 'fb-2',
-      author: 'Chris',
-      timestampSec: 27.2,
-      comment: 'Check if the sunrise waveform peak lands right on the big chime hit.',
-      status: 'resolved' as const,
-      createdAt: '2026-12-29T12:06:00.000Z',
-    },
-  ];
-
   return {
-    id: 'project-sprout-01',
-    updatedAt: '2026-12-29T12:08:00.000Z',
+    id: 'project-seeded',
+    updatedAt: '2026-01-01T00:00:00.000Z',
     activeStage: 'analyze',
-    completedStages: ['analyze', 'decide', 'plan', 'script', 'clips', 'integrate'],
+    completedStages: [],
     brief,
     analysis,
     decision,
@@ -801,8 +734,9 @@ export function buildOptimisticSeedProject(): StudioProject {
     mvnProgram,
     audioAsset: null,
     reviewFindings,
-    reviewSummary: 'Baseline optimistic launch film aligns cleanly with the attached reference’s warm cream-to-dusk-to-sunrise arc. Run Direct Video Review to inspect fresh frames via Gemini.',
-    feedback,
+    reviewSummary: '',
+    feedback: [],
     continuityAudit: analyzeContinuity(script),
   };
 }
+

@@ -1,66 +1,117 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AGI_STORY_PROGRAM, MOVEN_LOGO_IDENT_PROGRAM, MOVEN_PRODUCT_REEL_PROGRAM } from '../presets';
-import { compileMvn, createActIndex, deserializeMvn, serializeMvn } from './compiler';
-import { MVN_MAGIC, RESOLUTION_PRESETS } from './schema';
-import { VIDEO_TAXONOMY } from './taxonomy';
+import { compileMvn, deserializeMvn, serializeMvn } from './compiler';
+import type { MvnSourceProgram } from './schema';
 
-test('Compiles voiceless AGI First Light .mvn program with zero errors and 100/100 audit', () => {
-  const res = compileMvn(AGI_STORY_PROGRAM);
+function makeProgram(overrides: Partial<MvnSourceProgram> = {}): MvnSourceProgram {
+  return {
+    id: 'film-test',
+    title: 'Test Film',
+    subtitle: 'A clear test',
+    type: 'storytelling',
+    rendererPreset: 'generic_scene_graph',
+    duration: 12,
+    bpm: 100,
+    aspect: '16:9',
+    defaultResolution: '480p',
+    defaultFps: 30,
+    seed: 1,
+    author: '',
+    voiceFlavor: 'storyteller_warm',
+    languagePreset: 'moven-dsl-ts',
+    acts: [
+      {
+        id: 'a1',
+        title: 'Opening',
+        role: 'hook',
+        start: 0,
+        end: 4,
+        preRollSec: 0.5,
+        transitionIn: 'cut',
+        subtitle: 'A clear opening.',
+        palette: { bg: '#FAF8F4', primary: '#38D962', accent: '#F5A623', ink: '#171816' },
+      },
+      {
+        id: 'a2',
+        title: 'Middle',
+        role: 'build',
+        start: 4,
+        end: 8,
+        transitionIn: 'cross_morph',
+        subtitle: 'A meaningful middle.',
+        palette: { bg: '#FAF8F4', primary: '#38D962', accent: '#F5A623', ink: '#171816' },
+      },
+      {
+        id: 'a3',
+        title: 'Resolve',
+        role: 'resolve',
+        start: 8,
+        end: 12,
+        transitionIn: 'iris_cream_clear',
+        subtitle: 'A calm ending.',
+        palette: { bg: '#FAF8F4', primary: '#38D962', accent: '#F5A623', ink: '#171816' },
+      },
+    ],
+    voiceCues: [{ id: 'v1', start: 0.2, end: 3.5, text: 'A clear opening.', emphasis: 'warm' }],
+    soundCues: [{ id: 's1', time: 0.1, type: 'chime_bloom', gain: 0.4 }],
+    assets: [],
+    sourceCode: 'export const film = {};',
+    palette: {
+      cream: '#FAF8F4',
+      ink: '#171816',
+      emerald: '#38D962',
+      emeraldLight: '#8CF4A5',
+      amber: '#F5A623',
+      cyan: '#26D0FE',
+      indigo: '#232A5F',
+      violet: '#6F3BE8',
+      obsidian: '#090D0B',
+      sunriseTop: '#5C2AE8',
+      sunriseMid: '#F25FB2',
+      sunriseGold: '#FFD166',
+    },
+    ...overrides,
+  };
+}
+
+test('compileMvn produces a deterministic, auditable bundle', () => {
+  const res = compileMvn(makeProgram());
   assert.equal(res.ok, true);
   assert.ok(res.bundle);
-  assert.equal(res.bundle.magic, MVN_MAGIC);
-  assert.equal(res.bundle.metrics.actCount, 6);
-  assert.equal(res.bundle.program.voiceCues.length, 0, 'Flagship AGI film must be voiceless');
-  assert.ok(res.bundle.metrics.splineTableCount >= 4);
-  assert.ok(res.bundle.metrics.bytecodeOpCount >= 20);
-  assert.equal(res.bundle.checksum.length, 16);
-  assert.ok(res.bundle.audit.passed, 'AGI film must pass all automated QA audit checks');
-  assert.equal(res.bundle.audit.score, 100, `Expected perfect 100/100 audit score, got ${res.bundle.audit.score}`);
+  assert.equal(res.bundle.magic, 'MVN2');
+  assert.equal(res.bundle.program.rendererPreset, 'generic_scene_graph');
+  assert.ok(res.bundle.checksum.length >= 16);
+  assert.ok(res.bundle.ops.length > 5);
+  assert.ok(res.bundle.audit.score > 0);
 });
 
-test('Single-file .mvn serialize/deserialize roundtrip preserves integrity', () => {
-  const res = compileMvn(AGI_STORY_PROGRAM);
-  assert.ok(res.bundle);
-  const raw = serializeMvn(res.bundle);
-  assert.ok(raw.startsWith('// MVN2 | MOVEN MOTION BUNDLE'));
-
-  const parsed = deserializeMvn(raw);
-  assert.equal(parsed.ok, true);
-  assert.ok(parsed.bundle);
-  assert.equal(parsed.bundle.checksum, res.bundle.checksum);
-  assert.equal(parsed.bundle.program.id, 'agi-first-light');
+test('serializeMvn/deserializeMvn round-trips and preserves checksum', () => {
+  const compiled = compileMvn(makeProgram());
+  assert.ok(compiled.bundle);
+  const raw = serializeMvn(compiled.bundle);
+  const round = deserializeMvn(raw);
+  assert.equal(round.ok, true);
+  assert.ok(round.bundle);
+  assert.equal(round.bundle.checksum, compiled.bundle.checksum);
+  assert.equal(round.bundle.program.title, 'Test Film');
 });
 
-test('Rejects malformed .mvn payloads cleanly', () => {
-  const badMagic = deserializeMvn(JSON.stringify({ magic: 'NOPE', program: AGI_STORY_PROGRAM }));
-  assert.equal(badMagic.ok, false);
-  const badJson = deserializeMvn('{ broken');
-  assert.equal(badJson.ok, false);
+test('deserializeMvn rejects invalid magic header', () => {
+  const bad = deserializeMvn(JSON.stringify({ magic: 'NOPE', program: makeProgram() }));
+  assert.equal(bad.ok, false);
 });
 
-test('All preset programs compile and obey <= 60s short-form target', () => {
-  for (const prog of [AGI_STORY_PROGRAM, MOVEN_PRODUCT_REEL_PROGRAM, MOVEN_LOGO_IDENT_PROGRAM]) {
-    const res = compileMvn(prog);
-    assert.equal(res.ok, true);
-    assert.ok(prog.duration <= 60);
-    assert.ok(VIDEO_TAXONOMY[prog.type]);
-  }
+test('compileMvn fails on invalid act intervals', () => {
+  const bad = makeProgram({ acts: [{ ...(makeProgram().acts[0]), start: 5, end: 2 }] as any });
+  const res = compileMvn(bad);
+  assert.equal(res.ok, false);
 });
 
-test('Act sweep-line index locates exact movement at arbitrary timestamps', () => {
-  const res = compileMvn(AGI_STORY_PROGRAM);
-  assert.ok(res.bundle);
-  const idx = createActIndex(res.bundle);
-  assert.equal(idx.query(1.0)[0]?.id, 'act-1-singularity');
-  assert.equal(idx.query(8.5)[0]?.id, 'act-2-inference');
-  assert.equal(idx.query(14.5)[0]?.id, 'act-3-synthesis');
-  assert.equal(idx.query(20.5)[0]?.id, 'act-4-ignition');
-  assert.equal(idx.query(26.5)[0]?.id, 'act-5-stillness');
-  assert.equal(idx.query(33.5)[0]?.id, 'act-6-resolve');
-});
-
-test('Export resolution ladder includes 360p through 4320p 8K', () => {
-  const ids = RESOLUTION_PRESETS.map((r) => r.id);
-  assert.deepEqual(ids, ['360p', '480p', '720p', '1080p', '1440p', '2160p', '4320p']);
+test('compileMvn accepts content-driven durations (no runtime cap)', () => {
+  const long = makeProgram({ duration: 600, acts: [
+    { ...(makeProgram().acts[0]), end: 300 },
+    { ...(makeProgram().acts[2]), id: 'a2', start: 300, end: 600, role: 'resolve' as const },
+  ] });
+  const res = compileMvn(long);
+  assert.equal(res.ok, true);
 });

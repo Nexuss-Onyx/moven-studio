@@ -66,7 +66,7 @@ function formatDraftMeta(d: Pick<DraftFilm, 'scriptType' | 'target' | 'width' | 
 }
 
 const PLACEHOLDERS = [
-  'Direct a sixty-second documentary about coastal geology...',
+  'Direct a documentary about coastal geology...'
   'Score a calm product film for a precision analog camera...',
   'Follow morning light through a curved concrete atrium...',
   'Shape a quiet brand essay with continuous narration...',
@@ -76,7 +76,7 @@ const STARTER_CHIPS = [
   {
     label: 'Documentary essay',
     prompt:
-      'A calm sixty-second documentary essay on quiet coastal light, anchored by verified field notes and warm narration.',
+      'A calm documentary essay on quiet coastal light, anchored by verified field notes and warm narration.',
     scriptType: 'Narrative',
     target: 'Documentary',
     width: '16:9',
@@ -84,7 +84,7 @@ const STARTER_CHIPS = [
   {
     label: 'Product film',
     prompt:
-      'Minimal daylight study of a precision matte-black cinema lens on travertine stone, cut on a steady 100 BPM pulse.',
+      'Minimal daylight study of a precision matte-black cinema lens on travertine stone, with a steady measured pulse.',
     scriptType: 'Persuasive',
     target: 'Product & Ads',
     width: '16:9',
@@ -211,7 +211,7 @@ export function StudioEmptyState({
         title: 'AGI — The Quiet Dawn',
         category: 'Documentary',
         duration: '01:00',
-        spec: '24 fps · 100 BPM · 16:9',
+        spec: '16:9 · cinematic',
         image: HERO_MEDIA.reelPoster,
         summary: 'Flagship widescreen documentary with layered glass aperture framing and mastered score.',
       },
@@ -401,7 +401,7 @@ export function StudioEmptyState({
             <div>
               <p className="text-[13px] font-semibold text-[var(--ink)]">Director Plan</p>
               <p className="mt-0.5 text-[11.5px] text-[var(--ink-subtle)]">
-                Unlock 8K &amp; cloud ledger
+                Unlock higher-quality renders &amp; cloud ledger
               </p>
             </div>
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)] transition-colors duration-200 group-hover:bg-[var(--accent)] group-hover:text-[var(--on-accent)]">

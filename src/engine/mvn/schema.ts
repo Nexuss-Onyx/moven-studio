@@ -33,13 +33,7 @@ export type VideoType =
   | 'data_narrative'
   | 'logo_ident';
 
-export type RenderBackendPreset =
-  | 'optimistic_story'
-  | 'agi_quiet_dawn'
-  | 'agi_story_film'
-  | 'moven_product_reel'
-  | 'moven_logo_ident'
-  | 'generic_scene_graph';
+export type RenderBackendPreset = 'generic_scene_graph';
 
 export type ResolutionId = '360p' | '480p' | '720p' | '1080p' | '1440p' | '2160p' | '4320p';
 
@@ -163,6 +157,7 @@ export interface MvnSourceProgram {
   title: string;
   subtitle: string;
   type: VideoType;
+  /** Rendering engine preset. Only the data-driven scene graph renderer is supported. */
   rendererPreset: RenderBackendPreset;
   duration: number; // <= 60s target for v1 (engine supports longer streams)
   bpm: number;

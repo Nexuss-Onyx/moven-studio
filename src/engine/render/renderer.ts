@@ -3,18 +3,19 @@
  *
  * Signature: renderMovenFrame(bundle, timeSec, ctx, width, height)
  * Zero mutable simulation state between frames: scrubbing backward, jumping to
- * arbitrary timestamps, or exporting 8K @ 120fps yields pixel-exact frames.
+ * arbitrary timestamps, or exporting at any resolution yields pixel-exact frames.
+ *
+ * This renderer is 100% data-driven. It reads only the compiled MvnSourceProgram
+ * (acts, palette, voiceCues, chapters, assets) and draws generic cinematic scenes.
+ * There are NO hardcoded demo films, brands, or preset story templates.
  */
 
 import { IntervalIndex } from '../math';
 import { CompiledMvnFile, MvnSceneAct } from '../mvn/schema';
 import { createActIndex } from '../mvn/compiler';
-import { renderAgiFilmFrame } from './agiScenes';
-import { renderAgiQuietDawnFrame } from './agiQuietDawnScenes';
 import { STAGE_H, STAGE_W } from './primitives';
 import { drawSafeZoneGuide } from './kit';
-import { renderLogoIdent, renderMovenProductReel } from './productReelScenes';
-import { renderOptimisticStoryFrame } from './optimisticScenes';
+import { renderGenericSceneFrame } from './genericScenes';
 
 export interface ActiveActInfo {
   act: MvnSceneAct | null;
@@ -31,13 +32,17 @@ export class MovenRenderer {
       this.actIndex = createActIndex(bundle);
       this.cachedBundleChecksum = bundle.checksum;
     }
-    const clamped = Math.max(0, Math.min(bundle.program.duration, timeSec));
-    const hits = this.actIndex.query(clamped);
-    const primary = hits[hits.length - 1] ?? null;
-    const progress = primary ? (clamped - primary.start) / Math.max(0.001, primary.end - primary.start) : 0;
-    return { act: primary, progress, activeCount: hits.length };
+    const active = this.actIndex.query(timeSec);
+    const act = active[active.length - 1] ?? null;
+    const progress = act
+      ? Math.max(0, Math.min(1, (timeSec - act.start) / Math.max(0.001, act.end - act.start)))
+      : 0;
+    return { act, progress, activeCount: active.length };
   }
 
+  /**
+   * Evaluates the motion graph purely as a function of t. Renders at any resolution.
+   */
   renderFrame(
     bundle: CompiledMvnFile,
     timeSec: number,
@@ -50,13 +55,13 @@ export class MovenRenderer {
     const activeInfo = this.getActiveAct(bundle, t);
 
     ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
 
-    // Uniform cover/letterbox scaling from logical 1920x1080 into target pixel buffer
-    const scaleX = canvasWidth / STAGE_W;
-    const scaleY = canvasHeight / STAGE_H;
-    const scale = Math.min(scaleX, scaleY);
-    const offsetX = (canvasWidth - STAGE_W * scale) * 0.5;
-    const offsetY = (canvasHeight - STAGE_H * scale) * 0.5;
+    // Scale logical 1920x1080 stage to requested export dimensions (e.g. 3840x2160 4K)
+    const scale = Math.min(canvasWidth / STAGE_W, canvasHeight / STAGE_H);
+    const offsetX = (canvasWidth - STAGE_W * scale) / 2;
+    const offsetY = (canvasHeight - STAGE_H * scale) / 2;
 
     ctx.fillStyle = '#0D0F0E';
     ctx.fillRect(0, 0, canvasWidth, canvasHeight);
@@ -64,39 +69,35 @@ export class MovenRenderer {
     ctx.translate(offsetX, offsetY);
     ctx.scale(scale, scale);
 
-    // Clip to logical 16:9 stage
+    // Clip to logical stage
     ctx.beginPath();
     ctx.rect(0, 0, STAGE_W, STAGE_H);
     ctx.clip();
 
     try {
-      switch (bundle.program.rendererPreset) {
-        case 'optimistic_story':
-          renderOptimisticStoryFrame(ctx, bundle, t);
-          break;
-        case 'agi_quiet_dawn':
-          renderAgiQuietDawnFrame(ctx, bundle, t);
-          break;
-        case 'agi_story_film':
-          renderAgiFilmFrame(ctx, t);
-          break;
-        case 'moven_product_reel':
-          renderMovenProductReel(ctx, t);
-          break;
-        case 'moven_logo_ident':
-          renderLogoIdent(ctx, t);
-          break;
-        default:
-          renderOptimisticStoryFrame(ctx, bundle, t);
-          break;
-      }
+      renderGenericSceneFrame(ctx, bundle, t, activeInfo);
 
       if (opts?.showSafeZones) {
-        drawSafeZoneGuide(ctx, bundle.program.aspect === '9:16' ? '9:16_reels' : bundle.program.aspect === '1:1' ? '1:1' : '16:9');
+        drawSafeZoneGuide(
+          ctx,
+          bundle.program.aspect === '9:16' ? '9:16_reels' : bundle.program.aspect === '1:1' ? '1:1' : '16:9'
+        );
       }
     } finally {
       ctx.restore();
     }
     return activeInfo;
   }
+}
+
+export function renderMovenFrame(
+  bundle: CompiledMvnFile,
+  timeSec: number,
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  opts?: { showSafeZones?: boolean }
+): ActiveActInfo {
+  const renderer = new MovenRenderer();
+  return renderer.renderFrame(bundle, timeSec, ctx, width, height, opts);
 }

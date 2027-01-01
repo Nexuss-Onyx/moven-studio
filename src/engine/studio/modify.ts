@@ -37,7 +37,7 @@ import {
 } from './modifyTypes';
 import {
   OPTIMISTIC_PALETTES,
-  buildOptimisticScore,
+  buildProgramScore,
   buildPlanBeatsFromProject,
   syncScriptToMvnProgram,
 } from './sync';
@@ -903,7 +903,7 @@ export function applyModifyPlan(
       videoArchetype: next.decision.videoArchetype ?? next.analysis.recommendedVideoType,
     });
   } else if (needsScoreRebuild) {
-    next.mvnProgram.score = buildOptimisticScore(
+    next.mvnProgram.score = buildProgramScore(
       next.mvnProgram.acts,
       next.mvnProgram.duration,
       next.mvnProgram.bpm,

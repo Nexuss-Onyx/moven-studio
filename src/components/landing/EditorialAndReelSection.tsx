@@ -46,7 +46,7 @@ export function EditorialAndReelSection() {
         </div>
       </section>
 
-      {/* Screening Room — real bundled 60s master film inside a museum-grade 16:9 frame */}
+      {/* Screening Room — film frame */}
       <section id="reel" className="bg-[var(--bg)] pb-16 sm:pb-24 lg:pb-[104px]">
         <div className="mx-auto max-w-[1180px] px-5 sm:px-6">
           <div className="relative aspect-video w-full overflow-hidden rounded-[14px] border border-[var(--border)] bg-[#0B0E0D] shadow-stage">
@@ -89,8 +89,8 @@ export function EditorialAndReelSection() {
           </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 font-mono-code text-[12px] tracking-[0.04em] text-[var(--ink-subtle)]">
-            <span>AGI — THE QUIET DAWN</span>
-            <span>01:00 · 100 BPM · 24 FPS · MASTER CUT</span>
+            <span>MOVEN STUDIO REEL</span>
+            <span>MASTER CUT</span>
           </div>
         </div>
       </section>

@@ -47,7 +47,7 @@ const DURATION_SEC_BY_TARGET: Record<DurationTarget, number> = {
   short_45s: 45,
   standard_105s: 105,
   extended_240s: 240,
-  deep_330s: 300,
+  deep_330s: 330,
 };
 
 const LUT_BY_MOOD: Record<AssetMood, string> = {

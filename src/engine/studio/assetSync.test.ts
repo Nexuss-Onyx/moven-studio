@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildAgiQuietDawnProject } from '../presets';
+import { buildEmptyStudioProject } from './sync';
 import {
   buildCaptionLinesFromProject,
   buildProjectAssetQuery,
@@ -8,7 +8,7 @@ import {
 } from './assetSync';
 
 test('buildProjectAssetQuery maps StudioProject into valid Moven Assets bundle query', () => {
-  const project = buildAgiQuietDawnProject();
+  const project = buildEmptyStudioProject({ idea: 'A documentary about coastal light', brandName: 'Moven', tagline: 'Clarity in motion', keyDetails: 'calm', targetAudience: 'viewers' });
   const query = buildProjectAssetQuery(project, false);
 
   assert.ok(query.prompt.length > 0);
@@ -21,7 +21,7 @@ test('buildProjectAssetQuery maps StudioProject into valid Moven Assets bundle q
   const longQuery = buildProjectAssetQuery(
     {
       ...project,
-      mvnProgram: { ...project.mvnProgram, duration: 480 },
+      mvnProgram: { ...project.mvnProgram, duration: 120 },
     },
     false,
   );
@@ -29,7 +29,7 @@ test('buildProjectAssetQuery maps StudioProject into valid Moven Assets bundle q
 });
 
 test('buildProjectGeneratorUrls resolves all /api/v1/generators/* endpoints cleanly', () => {
-  const project = buildAgiQuietDawnProject();
+  const project = buildEmptyStudioProject({ idea: 'A documentary about coastal light', brandName: 'Moven', tagline: 'Clarity in motion', keyDetails: 'calm', targetAudience: 'viewers' });
   const urls = buildProjectGeneratorUrls(project);
 
   assert.match(urls.lutCubeUrl, /^\/api\/v1\/generators\/lut\/.+\.cube$/);
@@ -43,7 +43,7 @@ test('buildProjectGeneratorUrls resolves all /api/v1/generators/* endpoints clea
 });
 
 test('buildCaptionLinesFromProject creates monotonic non-empty caption cues', () => {
-  const project = buildAgiQuietDawnProject();
+  const project = buildEmptyStudioProject({ idea: 'A documentary about coastal light', brandName: 'Moven', tagline: 'Clarity in motion', keyDetails: 'calm', targetAudience: 'viewers' });
   const lines = buildCaptionLinesFromProject(project);
 
   assert.ok(lines.length > 0);

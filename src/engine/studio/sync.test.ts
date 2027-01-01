@@ -16,7 +16,7 @@ test('buildOptimisticSeedProject produces a valid audited .mvn film and clean co
 
   assert.equal(compiled.ok, true);
   assert.ok(compiled.bundle);
-  assert.equal(compiled.bundle.program.rendererPreset, 'optimistic_story');
+  assert.equal(compiled.bundle.program.rendererPreset, 'generic_scene_graph');
   assert.ok(compiled.bundle.audit.score >= 85, `Expected audit score >= 85, got ${compiled.bundle.audit.score}`);
 
   const audit = auditMvnProgram(project.mvnProgram);
@@ -41,6 +41,8 @@ test('recommendProductionDecision maps briefs onto distinct scripting methods an
   });
   assert.equal(lecture.decision.method, 'expository');
   assert.equal(lecture.decision.purpose, 'lesson_lecture');
+  assert.equal(lecture.decision.resolution, '480p');
+  assert.equal(lecture.decision.fps, 30);
 
   const doc = recommendProductionDecision({
     idea: 'A documentary essay on the origin of ocean currents',

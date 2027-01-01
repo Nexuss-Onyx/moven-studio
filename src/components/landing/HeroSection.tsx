@@ -9,7 +9,7 @@ interface HeroSectionProps {
   onWatchReel: () => void;
 }
 
-const MAX_TIMECODE_FRAMES = 24 * 24; // 00:24:00 at 24fps
+const MAX_TIMECODE_FRAMES = 24 * 24; // display-only timecode
 
 function formatTimecode(frame: number): string {
   const safe = Math.max(0, Math.min(MAX_TIMECODE_FRAMES, Math.round(frame)));
