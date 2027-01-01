@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import type { MvProgramV2, MvV2AssetKind } from '../../src/engine/mv/v2/schema.ts';
+import { formatCreditsMarkdown } from '../../src/engine/assets/credits.ts';
 import { applyModifyPlan, rollbackToRevision } from '../../src/engine/studio/modify.ts';
 import type {
   ClarificationQuestion,
@@ -7,6 +9,18 @@ import type {
   RevisionRecord,
 } from '../../src/engine/studio/modifyTypes.ts';
 import type { StudioProject } from '../../src/engine/studio/types.ts';
+import { generateSfxWav } from '../movenAssets/audioGen.ts';
+import {
+  generateBackgroundSvg,
+  generateCubeLut,
+  generateDisplacementSvg,
+  generateNoiseSvg,
+  generateOverlaySvg,
+} from '../movenAssets/generators.ts';
+import { getSharedAssetLocker } from '../movenAssets/locker.ts';
+import { getSharedSearchIndex } from '../movenAssets/sharedIndex.ts';
+import { resolveSlotsForProgram } from '../movenAssets/slotResolver.ts';
+import type { CategoryId, ResourceKind } from '../movenAssets/types.ts';
 import {
   MODIFY_PLAN_RESPONSE_SCHEMA,
   planModification,
@@ -112,6 +126,54 @@ const listRevisionsSchema = z.object({
   sessionId: sessionIdSchema.optional(),
 });
 
+const assetKindEnum = z.enum([
+  'image', 'video', 'svg',
+  'audio_music', 'audio_sfx', 'audio_ambience', 'audio_voice',
+  'font', 'lut', 'overlay', 'displacement',
+]);
+
+const searchAssetsSchema = z.object({
+  query: z.string().max(240).optional().default(''),
+  category: z.string().max(64).optional(),
+  kind: z.string().max(64).optional(),
+  limit: z.number().int().min(1).max(50).optional().default(12),
+  commercialSafeOnly: z.boolean().optional().default(false),
+});
+
+const resolveAssetSlotsSchema = z.object({
+  mv2: z.record(z.string(), z.unknown()),
+  offlineOnly: z.boolean().optional().default(false),
+  includeLive: z.boolean().optional().default(false),
+  commercialSafeOnly: z.boolean().optional().default(true),
+  useFileUris: z.boolean().optional().default(false),
+});
+
+const pinAssetSchema = z.object({
+  kind: assetKindEnum,
+  url: z.string().url().optional(),
+  generator: z.object({
+    type: z.enum(['lut', 'sfx', 'background', 'overlay', 'noise', 'displacement']),
+    id: z.string().trim().min(1).max(100),
+    durationSec: z.number().min(0.1).max(30).optional(),
+    seed: z.number().int().optional(),
+    color: z.string().max(32).optional(),
+  }).optional(),
+  slotId: z.string().trim().min(1).max(120).optional(),
+  provider: z.string().trim().max(120).optional(),
+  pinned: z.boolean().optional().default(true),
+  license: z.object({
+    id: z.string().trim().min(1).max(120),
+    author: z.string().max(160).optional(),
+    sourceUrl: z.string().max(1024).optional(),
+    attributionRequired: z.boolean().optional(),
+    attributionText: z.string().max(512).optional(),
+  }).optional(),
+});
+
+const inspectLockerSchema = z.object({
+  kind: assetKindEnum.optional(),
+});
+
 // Lightweight server-side revision log index by sessionId so GET /api/tools/modify/revisions?sessionId=... works cleanly
 const sessionRevisionsMap = new Map<string, RevisionRecord[]>();
 
@@ -125,7 +187,7 @@ export function getSessionRevisions(sessionId: string): RevisionRecord[] {
 }
 
 /**
- * Single source of truth for all 10 runtime Moven Studio tools.
+ * Single source of truth for all 14 runtime Moven Studio tools.
  * Instruction/TOOLS.md mirrors these exact names, descriptions, and JSON Schemas.
  */
 export const TOOL_REGISTRY: RegisteredTool[] = [
@@ -373,6 +435,203 @@ export const TOOL_REGISTRY: RegisteredTool[] = [
         return { revisions: getSessionRevisions(parsed.sessionId) };
       }
       return { revisions: [] };
+    },
+  },
+  {
+    name: 'search_assets',
+    description:
+      'Search the shared Moven Studio asset index across seed catalog, hydrated presets, and procedural generators with optional category, kind, and commercial-safety filtering.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'Search keywords (empty lists top matches).' },
+        category: { type: 'string', description: 'Optional category ID filter (e.g. sound, visuals, typography-color, textures-overlays).' },
+        kind: { type: 'string', description: 'Optional resource kind filter (e.g. image, video, sfx, lut, font, icon).' },
+        limit: { type: 'integer', minimum: 1, maximum: 50, description: 'Maximum results to return (default 12).' },
+        commercialSafeOnly: { type: 'boolean', description: 'Exclude non-commercial (NC) licenses when true.' },
+      },
+    },
+    handler: (input) => {
+      const parsed = searchAssetsSchema.parse(input ?? {});
+      const index = getSharedSearchIndex();
+      const raw = index.search({
+        q: parsed.query,
+        category: parsed.category as CategoryId | undefined,
+        kind: parsed.kind as ResourceKind | undefined,
+        sort: 'relevance',
+        limit: parsed.commercialSafeOnly ? Math.min(50, parsed.limit * 2) : parsed.limit,
+        offset: 0,
+      });
+      const items = parsed.commercialSafeOnly
+        ? raw.items.filter((it) => !/\b(nc|non-?commercial)\b/i.test(it.license ?? ''))
+        : raw.items;
+      const sliced = items.slice(0, parsed.limit);
+      return {
+        items: sliced,
+        total: parsed.commercialSafeOnly ? items.length : raw.total,
+        tookMs: raw.tookMs,
+      };
+    },
+  },
+  {
+    name: 'resolve_asset_slots',
+    description:
+      'Resolve all abstract MvProgramV2.assets[] slots into a pinned, offline-ready ResolvedAssetManifest with deterministic ranking, procedural fallback, and credits.md generation.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        mv2: { type: 'object', description: 'MV2 program JSON document containing assets[] slots.' },
+        offlineOnly: { type: 'boolean', description: 'Disallow remote network fetches and use locker/procedural fallback only.' },
+        includeLive: { type: 'boolean', description: 'Allow bounded zero-key live provider lookup when offlineOnly is false.' },
+        commercialSafeOnly: { type: 'boolean', description: 'Hard-filter out non-commercial assets (default true).' },
+        useFileUris: { type: 'boolean', description: 'Emit local file:// URIs suitable for headless rendering.' },
+      },
+      required: ['mv2'],
+    },
+    handler: async (input) => {
+      const parsed = resolveAssetSlotsSchema.parse(input);
+      const mv2 = parsed.mv2 as unknown as MvProgramV2;
+      const result = await resolveSlotsForProgram(mv2, {
+        searchIndex: getSharedSearchIndex(),
+        locker: getSharedAssetLocker(),
+        offlineOnly: parsed.offlineOnly,
+        includeLive: parsed.includeLive,
+        commercialSafeOnly: parsed.commercialSafeOnly,
+        useFileUris: parsed.useFileUris,
+      });
+      const creditsMarkdown = formatCreditsMarkdown(
+        mv2.meta?.title ?? 'Moven Film',
+        result.credits,
+      );
+      return { ...result, creditsMarkdown };
+    },
+  },
+  {
+    name: 'pin_asset',
+    description:
+      'Pin an asset into the content-addressed offline AssetLocker from either an allowlisted URL or a deterministic built-in procedural generator (lut, sfx, background, overlay, noise, displacement).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        kind: {
+          type: 'string',
+          enum: [
+            'image', 'video', 'svg',
+            'audio_music', 'audio_sfx', 'audio_ambience', 'audio_voice',
+            'font', 'lut', 'overlay', 'displacement',
+          ],
+          description: 'Asset slot kind stored in the locker.',
+        },
+        url: { type: 'string', description: 'Allowlisted remote HTTPS URL to fetch, verify, and pin.' },
+        generator: {
+          type: 'object',
+          properties: {
+            type: { type: 'string', enum: ['lut', 'sfx', 'background', 'overlay', 'noise', 'displacement'] },
+            id: { type: 'string' },
+            durationSec: { type: 'number' },
+            seed: { type: 'integer' },
+            color: { type: 'string' },
+          },
+          required: ['type', 'id'],
+          description: 'Built-in procedural generator spec when pinning offline.',
+        },
+        slotId: { type: 'string', description: 'Optional logical slot ID to label the resolved entry.' },
+        provider: { type: 'string', description: 'Optional provider name override.' },
+        pinned: { type: 'boolean', description: 'Protect blob from LRU cache eviction (default true).' },
+        license: {
+          type: 'object',
+          properties: {
+            id: { type: 'string' },
+            author: { type: 'string' },
+            sourceUrl: { type: 'string' },
+            attributionRequired: { type: 'boolean' },
+            attributionText: { type: 'string' },
+          },
+          required: ['id'],
+        },
+      },
+      required: ['kind'],
+    },
+    handler: async (input) => {
+      const parsed = pinAssetSchema.parse(input);
+      const locker = getSharedAssetLocker();
+      let record;
+      if (parsed.url) {
+        record = await locker.pinFromUrl({
+          url: parsed.url,
+          kind: parsed.kind as MvV2AssetKind,
+          provider: parsed.provider,
+          pinned: parsed.pinned,
+          license: parsed.license,
+        });
+      } else if (parsed.generator) {
+        const g = parsed.generator;
+        let buf: Buffer | null = null;
+        let declaredMime = 'application/octet-stream';
+        if (g.type === 'lut') {
+          const lut = generateCubeLut(g.id);
+          if (lut) { buf = Buffer.from(lut.content, 'utf8'); declaredMime = 'text/plain'; }
+        } else if (g.type === 'sfx') {
+          const wav = generateSfxWav(g.id, g.durationSec, g.seed ?? 42);
+          if (wav) { buf = wav.buffer; declaredMime = 'audio/wav'; }
+        } else if (g.type === 'background') {
+          const svg = generateBackgroundSvg(g.id, { c1: g.color });
+          if (svg) { buf = Buffer.from(svg, 'utf8'); declaredMime = 'image/svg+xml'; }
+        } else if (g.type === 'overlay') {
+          const svg = generateOverlaySvg(g.id, { seed: g.seed, color: g.color });
+          if (svg) { buf = Buffer.from(svg, 'utf8'); declaredMime = 'image/svg+xml'; }
+        } else if (g.type === 'noise') {
+          buf = Buffer.from(generateNoiseSvg({ seed: g.seed ?? 7 }), 'utf8');
+          declaredMime = 'image/svg+xml';
+        } else if (g.type === 'displacement') {
+          const svg = generateDisplacementSvg(g.id, g.seed ?? 17);
+          if (svg) { buf = Buffer.from(svg, 'utf8'); declaredMime = 'image/svg+xml'; }
+        }
+        if (!buf) {
+          throw new Error(`Generator ${g.type}:${g.id} not found.`);
+        }
+        record = await locker.pinBuffer({
+          buffer: buf,
+          kind: parsed.kind as MvV2AssetKind,
+          declaredMimeType: declaredMime,
+          provider: parsed.provider ?? `generator:${g.type}:${g.id}`,
+          pinned: parsed.pinned,
+          license: parsed.license ?? { id: 'CC0-1.0', author: 'Moven Procedural', attributionRequired: false },
+        });
+      } else {
+        throw new Error('Provide either "url" or "generator" to pin an asset.');
+      }
+      return locker.toResolvedEntry(record, parsed.slotId ?? record.sha256.slice(0, 12));
+    },
+  },
+  {
+    name: 'inspect_locker',
+    description:
+      'Inspect the offline content-addressed AssetLocker inventory, optionally filtered by asset kind, including totalBytes, quotaBytes, and pinnedCount.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        kind: {
+          type: 'string',
+          enum: [
+            'image', 'video', 'svg',
+            'audio_music', 'audio_sfx', 'audio_ambience', 'audio_voice',
+            'font', 'lut', 'overlay', 'displacement',
+          ],
+          description: 'Optional asset kind filter.',
+        },
+      },
+    },
+    handler: (input) => {
+      const parsed = inspectLockerSchema.parse(input ?? {});
+      const listing = getSharedAssetLocker().list(parsed.kind as MvV2AssetKind | undefined);
+      return {
+        items: listing.items,
+        count: listing.items.length,
+        totalBytes: listing.totalBytes,
+        quotaBytes: listing.quotaBytes,
+        pinnedCount: listing.pinnedCount,
+      };
     },
   },
 ];

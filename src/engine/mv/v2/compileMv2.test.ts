@@ -155,12 +155,12 @@ test('compileMv2ToRenderPlan produces deterministic cold-vs-sequential frame has
   assert.equal(cold, seq);
 });
 
-test('MVN2.2 compile + 10-gate anti-slideshow audit + serialize round-trip', () => {
+test('MVN2.3 compile + 16-gate motion & media audit + serialize round-trip', () => {
   const prog = buildContinuousFixture();
   const res = compileMv2ToMvn(prog, { audioSampleRate: 12000 });
   assert.ok(res.ok && res.bundle);
   assert.equal(res.bundle.engineId, 'moven-render-plan-v2');
-  assert.equal(res.bundle.audit.checks.length, 10);
+  assert.equal(res.bundle.audit.checks.length, 16);
   assert.equal(res.bundle.audit.passed, true, JSON.stringify(res.bundle.audit.checks));
 
   const { report } = auditMv2Plan(res.bundle.renderPlanV2!, evaluateRenderPlanV2Frame);

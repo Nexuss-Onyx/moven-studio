@@ -111,6 +111,20 @@ export interface MvV2PostFxSpec {
     samples: number; // 2..6
     velocityThreshold: number; // px/sec
   };
+  /** Stage 2 global 3D .cube LUT applied post-composite */
+  lutAssetSlot?: string;
+  lutStrength?: number; // 0..1
+  /** Stage 2 optical light-leak / grain / texture overlay */
+  opticalOverlay?: {
+    assetSlot: string;
+    opacity?: number; // 0..1
+    blendMode?: MvV2BlendMode;
+  };
+  /** Stage 2 displacement texture pass */
+  displacementMap?: {
+    assetSlot: string;
+    scalePx: number;
+  };
 }
 
 export interface CameraTrack25D {
@@ -185,6 +199,7 @@ export type MvV2ActorKind =
   | 'environment'
   | 'callout'
   | 'media'
+  | 'media_grid'
   | 'caption'
   | 'group';
 
@@ -408,17 +423,154 @@ export interface CalloutActorPayload {
   color: string;
   textColor: string;
   fontFamily: string;
+  /** Stage 2: dynamically track a resolved media actor's focal point across zoom/parallax */
+  trackMediaActorId?: string;
+  /** Optional explicit normalized focal point override (0..1) on the tracked media actor */
+  trackFocalPoint?: { x: number; y: number };
+}
+
+export interface MediaCropSpec {
+  x: number; // 0..1
+  y: number; // 0..1
+  w: number; // (0..1]
+  h: number; // (0..1]
+}
+
+export interface MediaKenBurnsSpec {
+  fromZoom: number; // >= 0.5
+  toZoom: number; // >= 0.5
+  fromX: number; // 0..1 focal anchor start
+  fromY: number; // 0..1 focal anchor start
+  toX: number; // 0..1 focal anchor end
+  toY: number; // 0..1 focal anchor end
+  easing?: MvEasingSpec;
+}
+
+export interface MediaChromaKeySpec {
+  colorHex: string;
+  similarity: number; // 0..1
+  smoothness: number; // 0..1
+  spill?: number; // 0..1
+}
+
+export interface MediaColorGradeSpec {
+  exposure?: number; // -2..2 stops
+  contrast?: number; // 0.2..2.5
+  saturation?: number; // 0..2.5
+  temperature?: number; // -1..1
+  tint?: number; // -1..1
+  highlights?: number; // -1..1
+  shadows?: number; // -1..1
+  vignette?: number; // 0..1
+}
+
+export interface MediaMockupSpec {
+  kind: 'phone' | 'laptop' | 'browser' | 'tablet';
+  frameColor?: string;
+  bevel?: boolean;
+  reflection?: boolean;
+  urlBar?: string;
+}
+
+export interface MediaDisplacementSpec {
+  assetSlot: string;
+  scalePx: number;
+  progressTrack?: MvV2Keyframe<number>[];
+}
+
+export interface MediaEditSpec {
+  // Temporal (video)
+  trimInSec?: number;
+  trimOutSec?: number;
+  playbackRate?: number; // 0.25..4.0
+  loop?: boolean;
+  freezeAtSec?: number;
+  holdFirstFrame?: boolean;
+  holdLastFrame?: boolean;
+  speedRamp?: MvV2Keyframe<number>[];
+  // Framing & Ken Burns
+  fit?: 'cover' | 'contain' | 'fill';
+  crop?: MediaCropSpec;
+  flipX?: boolean;
+  flipY?: boolean;
+  focalPoint?: { x: number; y: number }; // 0..1
+  kenBurns?: MediaKenBurnsSpec;
+  // Matte / Cutout / Mask
+  cornerRadius?: number;
+  squircleExponent?: number;
+  maskShape?: 'none' | 'circle' | 'squircle' | 'pill' | 'path';
+  maskPath?: string;
+  chromaKey?: MediaChromaKeySpec;
+  alphaMatteAssetSlot?: string;
+  // Color & Optical Grading
+  lutAssetSlot?: string;
+  lutStrength?: number; // 0..1
+  grade?: MediaColorGradeSpec;
+  blurPx?: number;
+  opacity?: number; // 0..1
+  blendMode?: MvV2BlendMode;
+  // Device Mockup Composite
+  mockup?: MediaMockupSpec;
+  // Displacement / Transition Texture
+  displacement?: MediaDisplacementSpec;
 }
 
 export interface MediaActorPayload {
   kind: 'media';
   assetSlot: string;
-  mediaKind: 'image' | 'video';
+  mediaKind: 'image' | 'video' | 'svg';
   fit?: 'cover' | 'contain' | 'fill';
   cornerRadius?: number;
   fallbackLabel?: string;
   fallbackColor?: string;
   fallbackAccent?: string;
+  /** Optional SVG morph target sequence (when mediaKind === 'svg') */
+  morphStates?: MvV2MorphKey[];
+  /** Stage 2 non-destructive media edit specification */
+  edit?: MediaEditSpec;
+  /** Optional muted flag for video playback (default true for B-roll) */
+  muted?: boolean;
+  /** Optional audio volume for video actor (0..1) */
+  volume?: number;
+}
+
+export interface MediaGridCellSpec {
+  id: string;
+  assetSlot: string;
+  mediaKind: 'image' | 'video' | 'svg';
+  label?: string;
+  edit?: MediaEditSpec;
+  /** Reveal wipe delay in seconds relative to actor enterSec */
+  wipeDelaySec?: number;
+  fallbackColor?: string;
+  fallbackAccent?: string;
+}
+
+export type MediaGridLayout = '2-up' | '3-up' | 'bento-4' | 'pip';
+
+export interface MediaGridActorPayload {
+  kind: 'media_grid';
+  layout: MediaGridLayout;
+  gapPx?: number;
+  cornerRadius?: number;
+  dividerColor?: string;
+  cells: MediaGridCellSpec[];
+  /** Progress override 0..1 for animated divider wipes */
+  wipeDurationSec?: number;
+}
+
+export interface CaptionWordTiming {
+  word: string;
+  startSec: number;
+  endSec: number;
+}
+
+export interface CaptionCue {
+  id: string;
+  startSec: number;
+  endSec: number;
+  text: string;
+  words?: CaptionWordTiming[];
 }
 
 export interface CaptionActorPayload {
@@ -429,6 +581,11 @@ export interface CaptionActorPayload {
   color?: string;
   bgColor?: string;
   bgOpacity?: number;
+  /** Stage 2: synced SRT/VTT or word-timing cues */
+  cues?: CaptionCue[];
+  highlightActiveWord?: boolean;
+  highlightColor?: string;
+  safeZoneBottomPct?: number; // default 0.09
 }
 
 export interface GroupActorPayload {
@@ -448,6 +605,7 @@ export type MvV2ActorPayload =
   | EnvironmentActorPayload
   | CalloutActorPayload
   | MediaActorPayload
+  | MediaGridActorPayload
   | CaptionActorPayload
   | GroupActorPayload
   | { kind: 'particles'; emitterId: string };
@@ -537,6 +695,35 @@ export interface MvV2FoleyHit {
   pan?: number; // -1..1
 }
 
+export interface MvV2AudioStemEq {
+  lowGainDb?: number; // -12..12
+  midGainDb?: number; // -12..12
+  highGainDb?: number; // -12..12
+  highPassHz?: number; // 20..2000
+  lowPassHz?: number; // 500..20000
+}
+
+export interface MvV2AudioStem {
+  id: string;
+  role: 'music' | 'ambience' | 'sfx' | 'voice';
+  assetSlot: string;
+  startSec: number;
+  endSec?: number;
+  trimInSec?: number;
+  trimOutSec?: number;
+  gainDb: number;
+  pan: number; // -1..1
+  loop?: boolean;
+  fadeInSec?: number;
+  fadeOutSec?: number;
+  /** J-cut: lead audio in earlier than picture cut (seconds >= 0) */
+  jCutLeadSec?: number;
+  /** L-cut: trail audio past picture cut (seconds >= 0) */
+  lCutTrailSec?: number;
+  eq?: MvV2AudioStemEq;
+  duckUnderVoice?: boolean;
+}
+
 export interface MvV2AudioSpec {
   bpm: number;
   t0: number;
@@ -555,11 +742,48 @@ export interface MvV2AudioSpec {
     attackSec: number;
     releaseSec: number;
   };
+  /** Stage 2 multi-track audio stems mixed with procedural score */
+  stems?: MvV2AudioStem[];
+  /** Target integrated loudness in LUFS (ITU-R BS.1770) */
+  loudnessTargetLufs?: -14 | -16 | -23;
+  /** Emit isolated master/score/music/ambience/sfx/voice WAV stems on export */
+  exportStems?: boolean;
+}
+
+export type MvV2AssetKind =
+  | 'image'
+  | 'video'
+  | 'svg'
+  | 'audio_music'
+  | 'audio_sfx'
+  | 'audio_ambience'
+  | 'audio_voice'
+  | 'font'
+  | 'lut'
+  | 'overlay'
+  | 'displacement';
+
+export interface MvV2AssetConstraints {
+  aspect?: '16:9' | '9:16' | '1:1' | '4:5' | 'any';
+  minWidth?: number;
+  minHeight?: number;
+  minDurationSec?: number;
+  requireAlpha?: boolean;
+  commercialSafeOnly?: boolean;
+  moodHex?: string;
+}
+
+export interface MvV2AssetLicenseMeta {
+  id: string;
+  url?: string;
+  author?: string;
+  attributionRequired?: boolean;
+  attributionText?: string;
 }
 
 export interface MvV2AssetSlot {
   id: string;
-  kind: 'image' | 'video' | 'audio_music' | 'audio_sfx' | 'font' | 'lut';
+  kind: MvV2AssetKind;
   query: string;
   source: 'unresolved' | 'procedural' | 'local' | 'inline';
   resolvedRef?: string;
@@ -567,6 +791,80 @@ export interface MvV2AssetSlot {
   fallbackColor?: string;
   fallbackAccent?: string;
   required?: boolean;
+  constraints?: MvV2AssetConstraints;
+  preferredProviders?: string[];
+  pinnedSha256?: string;
+  license?: MvV2AssetLicenseMeta;
+}
+
+export interface ResolvedAssetEntry {
+  slotId: string;
+  kind: MvV2AssetKind;
+  sha256: string;
+  mimeType: string;
+  bytes: number;
+  /** `/api/v1/locker/<sha256>` (preview) or `file://...` / local path (headless export) */
+  localUri: string;
+  source: 'locker' | 'procedural' | 'inline' | 'fallback';
+  provider: string;
+  sourceUrl?: string;
+  width?: number;
+  height?: number;
+  durationSec?: number;
+  fps?: number;
+  hasAlpha?: boolean;
+  hasAudio?: boolean;
+  codec?: string;
+  sampleRate?: number;
+  channels?: number;
+  fontFamily?: string;
+  sanitizedSvg?: string;
+  svgPaths?: string[];
+  inlineText?: string; // optional inline .cube LUT or small SVG payload for zero-network render
+  license: {
+    id: string;
+    author?: string;
+    sourceUrl?: string;
+    attributionRequired: boolean;
+    attributionText?: string;
+  };
+  fetchedAt: string;
+}
+
+export interface ResolvedAssetManifest {
+  version: '2.3.0';
+  entries: ResolvedAssetEntry[];
+  generatedAt: string;
+  offlineReady: boolean;
+}
+
+export interface AssetCreditRecord {
+  slotId: string;
+  kind: MvV2AssetKind;
+  sha256: string;
+  provider: string;
+  licenseId: string;
+  author?: string;
+  sourceUrl?: string;
+  attributionRequired: boolean;
+  attributionText: string;
+}
+
+export interface MediaAuditMetrics {
+  totalSlots: number;
+  requiredSlots: number;
+  pinnedCount: number;
+  proceduralCount: number;
+  fallbackCount: number;
+  unresolvedRequired: string[];
+  externalAssetCount: number;
+  missingAttributionSlots: string[];
+  lowResSlots: Array<{ slotId: string; width: number; height: number; requiredW: number; requiredH: number }>;
+  durationShortSlots: Array<{ slotId: string; clipDurationSec: number; requiredDurationSec: number }>;
+  networkUriLeaks: string[];
+  audioLufs?: number;
+  audioTruePeakDbTp?: number;
+  audioTargetLufs?: number;
 }
 
 export interface MvProgramV2 {
@@ -659,8 +957,12 @@ export interface MotionRenderPlanV2 {
   matchLinks: MvV2MatchLink[];
   bakedEmitters: BakedEmitter[];
   assets: MvV2AssetSlot[];
+  resolvedAssets?: ResolvedAssetManifest;
+  credits?: AssetCreditRecord[];
   audioEnvelopes: AudioEnvelopeTable;
   audioEventCount: number;
+  audioStems?: MvV2AudioStem[];
+  loudnessTargetLufs?: -14 | -16 | -23;
   hasAudioStem: boolean;
   bpm: number;
   diagnostics: Array<{

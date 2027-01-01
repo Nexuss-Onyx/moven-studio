@@ -292,3 +292,114 @@ test('upgradeMv1ToMv2 migrates legacy MV1 scene graph into continuous MV2 world'
   const parsed = parseMv2(serializeMv2(v2));
   assert.equal(parsed.ok, true, JSON.stringify(parsed.diagnostics));
 });
+
+test('Stage 2 MV2 media edits, widened asset kinds, media_grid, and audio stems validate and round-trip', async () => {
+  const { MotionFilm } = await import('../dsl');
+  const validSha = 'a'.repeat(64);
+  const film = new MotionFilm('stage2-contract', {
+    title: 'Stage 2 Contract Test',
+    subtitle: 'Schema validation proof',
+    aspect: '16:9',
+    fps: 30,
+  })
+    .beat('b1', 'Intro', 'hook', 0, 4.0, 'match_morph')
+    .beat('b2', 'Grid', 'proof', 4.0, 9.0, 'object_wipe')
+    .asset({
+      id: 'hero-img',
+      kind: 'image',
+      query: 'minimal studio desk daylight',
+      source: 'unresolved',
+      required: true,
+      constraints: { aspect: '16:9', minWidth: 1280, minHeight: 720, commercialSafeOnly: true },
+    })
+    .asset({ id: 'film-lut', kind: 'lut', query: 'warm-editorial', source: 'unresolved' })
+    .asset({ id: 'brand-svg', kind: 'svg', query: 'compass icon', source: 'unresolved' })
+    .asset({ id: 'room-amb', kind: 'audio_ambience', query: 'quiet studio room', source: 'unresolved' })
+    .asset({ id: 'vo-main', kind: 'audio_voice', query: 'narration', source: 'unresolved' })
+    .pinAsset('hero-img', validSha, `/api/v1/locker/${validSha}`)
+    .lut('film-lut', 0.65)
+    .mockup('phone-hero', {
+      device: 'phone',
+      assetSlot: 'hero-img',
+      mediaKind: 'image',
+      enterSec: 0,
+      exitSec: 4.2,
+      edit: {
+        fit: 'cover',
+        crop: { x: 0.05, y: 0.05, w: 0.9, h: 0.9 },
+        focalPoint: { x: 0.5, y: 0.42 },
+        kenBurns: { fromZoom: 1.0, toZoom: 1.12, fromX: 0.5, fromY: 0.45, toX: 0.52, toY: 0.4 },
+        lutAssetSlot: 'film-lut',
+        lutStrength: 0.7,
+        grade: { exposure: 0.1, contrast: 1.06, saturation: 1.04 },
+      },
+    })
+    .iconActor('logo-svg', {
+      assetSlot: 'brand-svg',
+      enterSec: 0.4,
+      exitSec: 4.0,
+      size: 160,
+    })
+    .mediaGrid('bento', {
+      layout: '2-up',
+      enterSec: 4.0,
+      exitSec: 9.0,
+      cells: [
+        { id: 'c1', assetSlot: 'hero-img', mediaKind: 'image', label: 'Left' },
+        { id: 'c2', assetSlot: 'hero-img', mediaKind: 'image', label: 'Right', wipeDelaySec: 0.2 },
+      ],
+    })
+    .audioStem({
+      id: 'stem-amb',
+      role: 'ambience',
+      assetSlot: 'room-amb',
+      startSec: 0,
+      endSec: 9.0,
+      gainDb: -16,
+      pan: 0,
+      loop: true,
+      fadeInSec: 0.4,
+      fadeOutSec: 1.0,
+      jCutLeadSec: 0.2,
+      duckUnderVoice: true,
+    })
+    .audioStem({
+      id: 'stem-vo',
+      role: 'voice',
+      assetSlot: 'vo-main',
+      startSec: 0.5,
+      endSec: 7.5,
+      gainDb: 0,
+      pan: 0,
+    })
+    .loudness(-14, true)
+    .build();
+
+  const serialized1 = serializeMv2(film);
+  const parsed = parseMv2(serialized1);
+  assert.equal(parsed.ok, true, JSON.stringify(parsed.diagnostics));
+  assert.equal(serializeMv2(parsed.program!), serialized1);
+
+  // Reject out-of-range edits and bad stems
+  const bad = structuredClone(film);
+  const mediaActor = bad.actors.find((a) => a.id === 'phone-hero')!;
+  if (mediaActor.payload.kind === 'media' && mediaActor.payload.edit) {
+    mediaActor.payload.edit.trimInSec = 5;
+    mediaActor.payload.edit.trimOutSec = 2;
+    mediaActor.payload.edit.playbackRate = 9.0;
+    mediaActor.payload.edit.crop = { x: 0.8, y: 0, w: 0.5, h: 1 };
+    mediaActor.payload.edit.lutStrength = 1.5;
+  }
+  bad.assets[0].pinnedSha256 = 'not-a-sha';
+  bad.audio.stems![0].pan = 2.5;
+  const badRes = parseMv2(bad);
+  assert.equal(badRes.ok, false);
+  const codes = new Set(badRes.diagnostics.map((d) => d.code));
+  assert.ok(codes.has('MV2_E072'), 'trimOut <= trimIn');
+  assert.ok(codes.has('MV2_E073'), 'playbackRate out of bounds');
+  assert.ok(codes.has('MV2_E078'), 'crop out of [0..1]');
+  assert.ok(codes.has('MV2_E074'), 'lutStrength out of [0..1]');
+  assert.ok(codes.has('MV2_E093'), 'invalid sha256');
+  assert.ok(codes.has('MV2_E106'), 'pan out of [-1..1]');
+});
+

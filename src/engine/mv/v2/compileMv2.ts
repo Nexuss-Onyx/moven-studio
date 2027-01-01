@@ -22,6 +22,7 @@ import { computeSquashStretch } from '../primitives/physics';
 import { evalKeyframes, evalKeyframesVelocity, resolveEase } from '../primitives/splines';
 import { parseMv2 } from './parser';
 import {
+  type AssetCreditRecord,
   type AudioEnvelopeTable,
   type EvaluatedActorState,
   type EvaluatedFrameV2,
@@ -30,6 +31,7 @@ import {
   type MvProgramV2,
   type MvV2Actor,
   type MvV2Track,
+  type ResolvedAssetManifest,
 } from './schema';
 
 export function stageSizeForAspect(aspect: MvProgramV2['meta']['aspect']): { w: number; h: number } {
@@ -51,6 +53,12 @@ export interface CompileMv2Options {
   skipAudioRender?: boolean;
   /** Sample rate for envelope extraction (defaults to 24000; export uses 48000). */
   audioSampleRate?: number;
+  /** Stage 2 resolved local asset manifest (pinned locker / procedural / inline). */
+  resolvedAssets?: ResolvedAssetManifest;
+  /** Stage 2 license/attribution credit ledger. */
+  credits?: AssetCreditRecord[];
+  /** Stage 2 mixed multi-track audio envelopes (overrides procedural-only envelopes). */
+  audioEnvelopesOverride?: AudioEnvelopeTable;
 }
 
 export interface CompileMv2Result {
@@ -91,10 +99,13 @@ export function compileMv2ToRenderPlan(
     peakRms: 0,
   };
 
+  const audioStems = p.audio.stems ?? [];
   const audioEventCount =
-    (p.audio.score?.events.length ?? 0) + (p.audio.foleyHits?.length ?? 0);
+    (p.audio.score?.events.length ?? 0) + (p.audio.foleyHits?.length ?? 0) + audioStems.length;
 
-  if (!opts?.skipAudioRender && audioEventCount > 0) {
+  if (opts?.audioEnvelopesOverride) {
+    audioEnvelopes = opts.audioEnvelopesOverride;
+  } else if (!opts?.skipAudioRender && (p.audio.score?.events.length ?? 0) + (p.audio.foleyHits?.length ?? 0) > 0) {
     audioArtifact = renderMv2Audio(p.audio, duration, {
       sampleRate: opts?.audioSampleRate ?? 24000,
       envelopeRateHz: 60,
@@ -108,6 +119,12 @@ export function compileMv2ToRenderPlan(
     }
     audioEnvelopes.beatTimes = beatTimes;
   }
+
+  const hasAudioStem = Boolean(
+    opts?.audioEnvelopesOverride ||
+      (audioArtifact && audioArtifact.peakLinear > 0.005) ||
+      audioStems.length > 0
+  );
 
   const plan: MotionRenderPlanV2 = {
     mv: p.mv,
@@ -131,9 +148,13 @@ export function compileMv2ToRenderPlan(
     matchLinks,
     bakedEmitters,
     assets: p.assets,
+    resolvedAssets: opts?.resolvedAssets,
+    credits: opts?.credits,
     audioEnvelopes,
     audioEventCount,
-    hasAudioStem: Boolean(audioArtifact && audioArtifact.peakLinear > 0.005),
+    audioStems: audioStems.length > 0 ? audioStems : undefined,
+    loudnessTargetLufs: p.audio.loudnessTargetLufs,
+    hasAudioStem,
     bpm: p.audio.bpm,
     diagnostics: parsed.diagnostics,
   };

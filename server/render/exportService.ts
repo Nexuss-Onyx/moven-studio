@@ -204,73 +204,221 @@ export async function renderBundleToFile(
   const serveUrl = await ensureRemotionBundle();
 
   const { selectComposition, renderMedia } = await import('@remotion/renderer');
+  const http = await import('node:http');
   const browserExecutable = findBrowserExecutable();
+
+  // Ephemeral 127.0.0.1 loopback blob server so headless Chromium & <OffthreadVideo>
+  // load offline content-addressed blobs with HTTP Range support (zero external network).
+  let renderBundle: CompiledMvnFile = bundle;
+  let assetServer: import('node:http').Server | null = null;
+  if (bundle.resolvedAssets && bundle.resolvedAssets.entries.length > 0) {
+    const { getSharedAssetLocker, parseHttpRangeHeader } = await import('../movenAssets/locker');
+    const locker = getSharedAssetLocker();
+    const blobMap = new Map<string, { fullPath: string; mimeType: string }>();
+
+    for (const entry of bundle.resolvedAssets.entries) {
+      const found = locker.getBlobFilePath(entry.sha256);
+      if (found && fs.existsSync(found.fullPath)) {
+        blobMap.set(entry.sha256.toLowerCase(), { fullPath: found.fullPath, mimeType: entry.mimeType });
+        continue;
+      }
+      if (entry.localUri.startsWith('file://')) {
+        const p = decodeURIComponent(entry.localUri.slice(7));
+        if (fs.existsSync(p)) {
+          blobMap.set(entry.sha256.toLowerCase(), { fullPath: p, mimeType: entry.mimeType });
+        }
+      }
+    }
+
+    if (blobMap.size > 0) {
+      assetServer = http.createServer((req, res) => {
+        const reqPath = (req.url ?? '').split('?')[0];
+        const match = reqPath.match(/^\/blob\/([a-f0-9]{64})(?:\.[a-z0-9]+)?$/i);
+        if (!match) {
+          res.statusCode = 404;
+          res.end('Not found');
+          return;
+        }
+        const blob = blobMap.get(match[1].toLowerCase());
+        if (!blob || !fs.existsSync(blob.fullPath)) {
+          res.statusCode = 404;
+          res.end('Blob missing');
+          return;
+        }
+        const total = fs.statSync(blob.fullPath).size;
+        res.setHeader('Content-Type', blob.mimeType);
+        res.setHeader('Accept-Ranges', 'bytes');
+        res.setHeader('Access-Control-Allow-Origin', '*');
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        const range = parseHttpRangeHeader(
+          typeof req.headers.range === 'string' ? req.headers.range : undefined,
+          total,
+        );
+        if (range === 'unsatisfiable') {
+          res.setHeader('Content-Range', `bytes */${total}`);
+          res.statusCode = 416;
+          res.end();
+          return;
+        }
+        if (range) {
+          res.statusCode = 206;
+          res.setHeader('Content-Range', `bytes ${range.start}-${range.end}/${total}`);
+          res.setHeader('Content-Length', String(range.end - range.start + 1));
+          fs.createReadStream(blob.fullPath, { start: range.start, end: range.end }).pipe(res);
+          return;
+        }
+        res.setHeader('Content-Length', String(total));
+        fs.createReadStream(blob.fullPath).pipe(res);
+      });
+
+      await new Promise<void>((resolve) => assetServer!.listen(0, '127.0.0.1', () => resolve()));
+      const addr = assetServer.address();
+      const port = typeof addr === 'object' && addr ? addr.port : 0;
+      const rewrittenEntries = bundle.resolvedAssets.entries.map((entry) => {
+        const hit = blobMap.get(entry.sha256.toLowerCase());
+        if (!hit) return entry;
+        const ext = path.extname(hit.fullPath) || '';
+        return {
+          ...entry,
+          localUri: `http://127.0.0.1:${port}/blob/${entry.sha256.toLowerCase()}${ext}`,
+        };
+      });
+      const rewrittenManifest = { ...bundle.resolvedAssets, entries: rewrittenEntries };
+      renderBundle = {
+        ...bundle,
+        resolvedAssets: rewrittenManifest,
+        renderPlanV2: bundle.renderPlanV2
+          ? { ...bundle.renderPlanV2, resolvedAssets: rewrittenManifest }
+          : bundle.renderPlanV2,
+      };
+    }
+  }
+
   const inputProps = {
-    bundle,
+    bundle: renderBundle,
     showSafeZones: Boolean(config.showSafeZones),
     resolution: config.resolution,
     fps: config.fps,
     quality: config.quality,
   };
 
-  const composition = await selectComposition({
-    serveUrl,
-    id: 'MvnFilm',
-    inputProps,
-    browserExecutable,
-    chromiumOptions: {
-      gl: 'swiftshader',
-    },
-  });
-
   const codec = config.format === 'webm' ? 'vp8' : 'h264';
   const crf = CRF_BY_QUALITY[config.quality] ?? 24;
   const endFrame = Math.max(0, config.totalFrames - 1);
 
-  onStatus?.('rendering', 12);
   const wantsAudio = Boolean(bundle.program.motionProgramV2?.audio && bundle.program.motionProgramV2.exports.includeAudio !== false);
   const tempVideoPath = wantsAudio ? `${outputPath}.video_only.${config.format}` : outputPath;
   const tempWavPath = wantsAudio ? `${outputPath}.score.wav` : null;
 
-  await renderMedia({
-    composition: {
-      ...composition,
-      width: config.width,
-      height: config.height,
-      fps: config.fps,
-    },
-    serveUrl,
-    codec,
-    outputLocation: tempVideoPath,
-    inputProps,
-    browserExecutable,
-    crf,
-    pixelFormat: 'yuv420p',
-    frameRange: [0, endFrame],
-    concurrency: config.concurrency ?? 2,
-    chromiumOptions: {
-      gl: 'swiftshader',
-    },
-    onProgress: ({ progress }) => {
-      const pct = Math.min(92, Math.max(12, Math.round(12 + progress * 80)));
-      onStatus?.('rendering', pct);
-    },
-  });
+  try {
+    const composition = await selectComposition({
+      serveUrl,
+      id: 'MvnFilm',
+      inputProps,
+      browserExecutable,
+      chromiumOptions: {
+        gl: 'swiftshader',
+      },
+    });
+
+    onStatus?.('rendering', 12);
+    await renderMedia({
+      composition: {
+        ...composition,
+        width: config.width,
+        height: config.height,
+        fps: config.fps,
+      },
+      serveUrl,
+      codec,
+      outputLocation: tempVideoPath,
+      inputProps,
+      browserExecutable,
+      crf,
+      pixelFormat: 'yuv420p',
+      frameRange: [0, endFrame],
+      concurrency: config.concurrency ?? 2,
+      chromiumOptions: {
+        gl: 'swiftshader',
+      },
+      onProgress: ({ progress }) => {
+        const pct = Math.min(92, Math.max(12, Math.round(12 + progress * 80)));
+        onStatus?.('rendering', pct);
+      },
+    });
+  } finally {
+    if (assetServer) {
+      await new Promise<void>((resolve) => assetServer!.close(() => resolve()));
+    }
+  }
 
   if (wantsAudio && tempWavPath && bundle.program.motionProgramV2) {
     const audioDur = Math.min(config.durationSec, config.totalFrames / Math.max(1, config.fps));
-    const audioArtifact = renderMv2Audio(bundle.program.motionProgramV2.audio, audioDur, {
-      sampleRate: 48000,
-    });
-    fs.writeFileSync(tempWavPath, audioArtifact.wavBytes);
+    const mv2Audio = bundle.program.motionProgramV2.audio;
+    const stems = mv2Audio.stems ?? [];
+    let wavBytes: Uint8Array;
+
+    if (stems.length > 0 && bundle.resolvedAssets) {
+      const { decodeAudioFileToStereoPcm, mixMultiTrackAudio } = await import('../../src/engine/audio/mixer');
+      const { getSharedAssetLocker } = await import('../movenAssets/locker');
+      const locker = getSharedAssetLocker();
+      const pcmLookup: Record<string, ReturnType<typeof decodeAudioFileToStereoPcm>> = {};
+
+      for (const stem of stems) {
+        if (pcmLookup[stem.assetSlot]) continue;
+        const entry = bundle.resolvedAssets.entries.find((e) => e.slotId === stem.assetSlot);
+        if (!entry) continue;
+        const found = locker.getBlobFilePath(entry.sha256);
+        const filePath = found?.fullPath ?? (entry.localUri.startsWith('file://') ? entry.localUri.slice(7) : null);
+        if (filePath && fs.existsSync(filePath)) {
+          try {
+            pcmLookup[stem.assetSlot] = decodeAudioFileToStereoPcm(filePath, 48000);
+          } catch {
+            // Skip unreadable stem gracefully
+          }
+        }
+      }
+
+      const mixed = mixMultiTrackAudio(mv2Audio, audioDur, pcmLookup, {
+        sampleRate: 48000,
+        includeProceduralScore: true,
+        exportStems: Boolean(mv2Audio.exportStems),
+      });
+      wavBytes = mixed.wavBytes;
+      if (mixed.stemBuffers) {
+        const stemDir = path.join(path.dirname(outputPath), 'stems');
+        fs.mkdirSync(stemDir, { recursive: true });
+        for (const [name, bytes] of Object.entries(mixed.stemBuffers)) {
+          fs.writeFileSync(path.join(stemDir, name), bytes);
+        }
+      }
+    } else {
+      const audioArtifact = renderMv2Audio(mv2Audio, audioDur, {
+        sampleRate: 48000,
+      });
+      wavBytes = audioArtifact.wavBytes;
+    }
+
+    fs.writeFileSync(tempWavPath, wavBytes);
     const args =
       config.format === 'webm'
         ? ['-y', '-i', tempVideoPath, '-i', tempWavPath, '-c:v', 'copy', '-c:a', 'libopus', '-b:a', '128k', '-shortest', outputPath]
         : ['-y', '-i', tempVideoPath, '-i', tempWavPath, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', '-shortest', outputPath];
     execFileSync('ffmpeg', args, { stdio: 'ignore' });
     fs.rmSync(tempVideoPath, { force: true });
-    // Keep companion score.wav next to proof outputs only if requested; clean up temp file
     fs.rmSync(tempWavPath, { force: true });
+  }
+
+  // Write sidecar credits.json + credits.md if bundle carries credits/manifest
+  if (bundle.credits && bundle.credits.length > 0) {
+    const { formatCreditsMarkdown } = await import('../../src/engine/assets/credits');
+    const outDir = path.dirname(outputPath);
+    fs.writeFileSync(path.join(outDir, 'credits.json'), JSON.stringify(bundle.credits, null, 2), 'utf8');
+    fs.writeFileSync(
+      path.join(outDir, 'credits.md'),
+      formatCreditsMarkdown(bundle.program.title, bundle.credits),
+      'utf8',
+    );
   }
 
   onStatus?.('rendering', 99);

@@ -15,11 +15,9 @@ import { actorBoilTransform } from '../mv/primitives/boil';
 import { projectWorldPoint } from '../mv/primitives/camera25d';
 import {
   drawCalloutActor,
-  drawCaptionActor,
   drawCounterActor,
   drawCursorActor,
   drawKineticTextActor,
-  drawMediaFallbackActor,
   drawParticleEmitterActor,
   drawRibbonActor,
   drawRigActor,
@@ -27,18 +25,36 @@ import {
   drawVectorActor,
   drawWaveformActor,
 } from './drawActors';
+import {
+  drawKineticCaptionActor,
+  drawMediaGridActor,
+  drawRealMediaActor,
+  resolveTrackedFocalTarget,
+  type MediaAssetCache,
+} from './drawMedia';
 import { drawEnvironmentActor } from './drawWorld';
 import { getMotionBlurOffsets } from './motionBlur';
 import { applyPostFx, drawLightActor } from './postFx';
+
+export type CompositorLayerPass = 'all' | 'bg' | 'fg';
+
+export interface RenderMv2Options {
+  mediaCache?: MediaAssetCache;
+  layerPass?: CompositorLayerPass;
+  /** Video Z threshold separating background canvas from foreground canvas */
+  videoZThreshold?: number;
+}
 
 function renderSingleActor(
   ctx: CanvasRenderingContext2D,
   plan: MotionRenderPlanV2,
   state: EvaluatedActorState,
+  allActors: EvaluatedActorState[],
   timeSec: number,
   audioSample: { rms: number; low: number; mid: number; high: number },
   actorPositions: Map<string, { x: number; y: number }>,
-  camera: ReturnType<typeof evaluateRenderPlanV2Frame>['camera']
+  camera: ReturnType<typeof evaluateRenderPlanV2Frame>['camera'],
+  mediaCache?: MediaAssetCache
 ): void {
   const { actor } = state;
 
@@ -115,14 +131,34 @@ function renderSingleActor(
     case 'rig':
       drawRigActor(ctx, state, timeSec, plan.color.space);
       break;
-    case 'callout':
-      drawCalloutActor(ctx, state);
+    case 'callout': {
+      const tracked = resolveTrackedFocalTarget(actor.payload, allActors, timeSec);
+      if (tracked) {
+        const patched: EvaluatedActorState = {
+          ...state,
+          actor: {
+            ...actor,
+            payload: {
+              ...actor.payload,
+              targetX: state.worldX + (tracked.targetScreenX - state.screenX) / Math.max(0.05, state.screenScale),
+              targetY: state.worldY + (tracked.targetScreenY - state.screenY) / Math.max(0.05, state.screenScale),
+            },
+          },
+        };
+        drawCalloutActor(ctx, patched);
+      } else {
+        drawCalloutActor(ctx, state);
+      }
       break;
+    }
     case 'media':
-      drawMediaFallbackActor(ctx, state);
+      drawRealMediaActor(ctx, state, timeSec, plan.resolvedAssets, mediaCache, plan.color.palette);
+      break;
+    case 'media_grid':
+      drawMediaGridActor(ctx, state, timeSec, plan.resolvedAssets, mediaCache, plan.color.palette);
       break;
     case 'caption':
-      drawCaptionActor(ctx, state);
+      drawKineticCaptionActor(ctx, state, timeSec);
       break;
   }
 
@@ -135,12 +171,27 @@ function renderSingleActor(
 export function renderMv2PlanFrame(
   ctx: CanvasRenderingContext2D,
   plan: MotionRenderPlanV2,
-  timeSec: number
+  timeSec: number,
+  options?: RenderMv2Options
 ): ReturnType<typeof evaluateRenderPlanV2Frame> {
   const frame = evaluateRenderPlanV2Frame(plan, timeSec);
-  const bg = plan.color.palette.bg ?? '#0E1322';
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, plan.stageWidth, plan.stageHeight);
+  const layerPass = options?.layerPass ?? 'all';
+  const zCut = options?.videoZThreshold ?? 0;
+
+  if (layerPass === 'fg') {
+    ctx.clearRect(0, 0, plan.stageWidth, plan.stageHeight);
+  } else {
+    const bg = plan.color.palette.bg ?? '#0E1322';
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, plan.stageWidth, plan.stageHeight);
+  }
+
+  const visibleActors =
+    layerPass === 'bg'
+      ? frame.actors.filter((a) => a.actor.zDepth < zCut)
+      : layerPass === 'fg'
+        ? frame.actors.filter((a) => a.actor.zDepth >= zCut)
+        : frame.actors;
 
   // Build world-projected screen anchor map so spring ribbons follow moving actors smoothly
   const actorPositions = new Map<string, { x: number; y: number }>();
@@ -154,13 +205,13 @@ export function renderMv2PlanFrame(
   const threshold = plan.post.motionBlur?.velocityThreshold ?? 420;
   const hasFastActor =
     blurOffsets.length > 1 &&
-    frame.actors.some(
+    visibleActors.some(
       (a) => a.actor.kind !== 'environment' && a.actor.kind !== 'light' && Math.hypot(a.velocityX, a.velocityY) > threshold
     );
 
   if (!hasFastActor) {
-    for (const actorState of frame.actors) {
-      renderSingleActor(ctx, plan, actorState, frame.clampedTimeSec, frame.audioSample, actorPositions, frame.camera);
+    for (const actorState of visibleActors) {
+      renderSingleActor(ctx, plan, actorState, frame.actors, frame.clampedTimeSec, frame.audioSample, actorPositions, frame.camera, options?.mediaCache);
     }
   } else {
     // Hoist subframe evaluations once per frame instead of per fast actor
@@ -169,11 +220,11 @@ export function renderMv2PlanFrame(
       sub: off === 0 ? frame : evaluateRenderPlanV2Frame(plan, frame.clampedTimeSec + off),
     }));
     const weight = 1 / blurOffsets.length;
-    for (const actorState of frame.actors) {
+    for (const actorState of visibleActors) {
       const spd = Math.hypot(actorState.velocityX, actorState.velocityY);
       const isFast = actorState.actor.kind !== 'environment' && actorState.actor.kind !== 'light' && spd > threshold;
       if (!isFast) {
-        renderSingleActor(ctx, plan, actorState, frame.clampedTimeSec, frame.audioSample, actorPositions, frame.camera);
+        renderSingleActor(ctx, plan, actorState, frame.actors, frame.clampedTimeSec, frame.audioSample, actorPositions, frame.camera, options?.mediaCache);
       } else {
         for (const { off, sub } of subFrames) {
           const subActor = sub.actors.find((s) => s.actor.id === actorState.actor.id);
@@ -182,10 +233,12 @@ export function renderMv2PlanFrame(
               ctx,
               plan,
               { ...subActor, opacity: subActor.opacity * (off === 0 ? 0.58 : weight * 0.72) },
+              sub.actors,
               sub.clampedTimeSec,
               frame.audioSample,
               actorPositions,
-              sub.camera
+              sub.camera,
+              options?.mediaCache
             );
           }
         }
@@ -193,30 +246,44 @@ export function renderMv2PlanFrame(
     }
   }
 
-  // Subtle match-link luminous bridge pulse during morph/handoff overlaps
-  for (const ml of frame.activeMatchLinks) {
-    if (ml.link.mode === 'iris_portal') {
-      const r = (1 - Math.abs(ml.progress * 2 - 1)) * Math.max(plan.stageWidth, plan.stageHeight) * 0.65;
-      ctx.save();
-      ctx.strokeStyle = plan.color.palette.accent ?? '#63D2FF';
-      ctx.globalAlpha = 0.25 * Math.sin(ml.progress * Math.PI);
-      ctx.lineWidth = 10;
-      ctx.beginPath();
-      ctx.arc(plan.stageWidth * 0.5, plan.stageHeight * 0.5, Math.max(4, r), 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
+  // Match-link optical bridge pulses (foreground / single pass)
+  if (layerPass !== 'bg') {
+    for (const ml of frame.activeMatchLinks) {
+      if (ml.link.mode === 'iris_portal') {
+        const r = (1 - Math.abs(ml.progress * 2 - 1)) * Math.max(plan.stageWidth, plan.stageHeight) * 0.65;
+        ctx.save();
+        ctx.strokeStyle = plan.color.palette.accent ?? '#63D2FF';
+        ctx.globalAlpha = 0.28 * Math.sin(ml.progress * Math.PI);
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.arc(plan.stageWidth * 0.5, plan.stageHeight * 0.5, Math.max(4, r), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      } else if (ml.link.mode === 'object_wipe') {
+        const edgeX = ml.progress * plan.stageWidth;
+        ctx.save();
+        const grad = ctx.createLinearGradient(edgeX - 60, 0, edgeX + 60, 0);
+        grad.addColorStop(0, 'rgba(255,255,255,0)');
+        grad.addColorStop(0.5, 'rgba(255,255,255,0.22)');
+        grad.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(edgeX - 60, 0, 120, plan.stageHeight);
+        ctx.restore();
+      }
     }
-  }
 
-  applyPostFx(
-    ctx,
-    plan.stageWidth,
-    plan.stageHeight,
-    plan.post,
-    frame.frameIndex,
-    frame.audioSample.rms,
-    plan.color.palette.accent ?? plan.color.palette.primary ?? '#63D2FF'
-  );
+    applyPostFx(
+      ctx,
+      plan.stageWidth,
+      plan.stageHeight,
+      plan.post,
+      frame.frameIndex,
+      frame.audioSample.rms,
+      plan.color.palette.accent ?? plan.color.palette.primary ?? '#63D2FF',
+      plan.resolvedAssets,
+      options?.mediaCache
+    );
+  }
 
   return frame;
 }

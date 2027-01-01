@@ -1,0 +1,82 @@
+[
+  {
+    "slotId": "brand-mark",
+    "kind": "svg",
+    "sha256": "a3b129ac3a76870a1cc87bc2801a8bb8c2ca1ea24df2a8f695dabb49c779a458",
+    "provider": "stage2-synth:svg",
+    "licenseId": "CC0-1.0",
+    "author": "Moven Studio Synth",
+    "attributionRequired": true,
+    "attributionText": "brand-mark synthesized locally by Moven Studio Synth (CC0-1.0)"
+  },
+  {
+    "slotId": "grade-lut",
+    "kind": "lut",
+    "sha256": "d691a2d29352f153aee81aa4198618b52dcf9ee6e8d844614f16436f32421079",
+    "provider": "generator:lut:nordic-clean-saas",
+    "licenseId": "CC0-1.0",
+    "author": "Moven Procedural",
+    "attributionRequired": false,
+    "attributionText": "grade-lut (lut) — generator:lut:nordic-clean-saas by Moven Procedural [CC0-1.0]"
+  },
+  {
+    "slotId": "hero-broll",
+    "kind": "video",
+    "sha256": "14178fc0d418499fface931e1b30a0f4809461dab416e9ffa8c799b90ed4907c",
+    "provider": "stage2-synth:ffmpeg",
+    "licenseId": "CC0-1.0",
+    "author": "Moven Studio Synth",
+    "attributionRequired": true,
+    "attributionText": "hero-broll synthesized locally by Moven Studio Synth (CC0-1.0)"
+  },
+  {
+    "slotId": "hero-photo",
+    "kind": "image",
+    "sha256": "0ae17248f5a62b12060607ded141e229cb0fb75fcebaee974bf7a5c0dd279a52",
+    "provider": "stage2-synth:ffmpeg",
+    "licenseId": "CC0-1.0",
+    "author": "Moven Studio Synth",
+    "attributionRequired": true,
+    "attributionText": "hero-photo synthesized locally by Moven Studio Synth (CC0-1.0)"
+  },
+  {
+    "slotId": "optical-flare",
+    "kind": "overlay",
+    "sha256": "14b9d2531614b98648295f7a49e1413f56f9f3a030895bb979321ebb8332aca3",
+    "provider": "generator:overlay:anamorphic-flare",
+    "licenseId": "CC0-1.0",
+    "author": "Moven Procedural",
+    "attributionRequired": true,
+    "attributionText": "optical-flare synthesized locally by Moven Procedural (CC0-1.0)"
+  },
+  {
+    "slotId": "stem-ambience",
+    "kind": "audio_ambience",
+    "sha256": "15c45577fb81dcfafb576ad69fb4366eeb4d8d574ecf550ec661f9653f3b85af",
+    "provider": "stage2-synth:ambience",
+    "licenseId": "CC0-1.0",
+    "author": "Moven Audio Synth",
+    "attributionRequired": true,
+    "attributionText": "stem-ambience synthesized locally by Moven Audio Synth (CC0-1.0)"
+  },
+  {
+    "slotId": "stem-music",
+    "kind": "audio_music",
+    "sha256": "0bf800cfbaf90233758f65000655f466fa4112e48584fb5812c74795c1ca9157",
+    "provider": "stage2-synth:music",
+    "licenseId": "CC0-1.0",
+    "author": "Moven Audio Synth",
+    "attributionRequired": true,
+    "attributionText": "stem-music synthesized locally by Moven Audio Synth (CC0-1.0)"
+  },
+  {
+    "slotId": "stem-sfx-hit",
+    "kind": "audio_sfx",
+    "sha256": "10fcd8147ca4049c04d48d8b552a1d406f6d92e333dbd8d91a280d2863f633ab",
+    "provider": "generator:sfx:whoosh",
+    "licenseId": "CC0-1.0",
+    "author": "Moven Procedural",
+    "attributionRequired": true,
+    "attributionText": "stem-sfx-hit synthesized locally by Moven Procedural (CC0-1.0)"
+  }
+]

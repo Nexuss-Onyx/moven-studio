@@ -14,7 +14,7 @@ import { IntervalIndex } from '../math';
 import { evaluateRenderPlanFrame, type MotionRenderPlan } from '../mv';
 import { createActIndex, synthesizeRenderPlanFromLegacy } from '../mvn/compiler';
 import type { CompiledMvnFile, MvnSceneAct } from '../mvn/schema';
-import { renderMv2PlanFrame } from './compositor';
+import { renderMv2PlanFrame, type RenderMv2Options } from './compositor';
 import { drawSafeZoneGuide } from './kit';
 import { renderEvaluatedPlanFrame, type RenderPlanOptions } from './renderPlan';
 
@@ -58,9 +58,15 @@ export class MovenRenderer {
     ctx: CanvasRenderingContext2D,
     canvasWidth: number,
     canvasHeight: number,
-    opts?: { showSafeZones?: boolean; imageCache?: RenderPlanOptions['imageCache'] }
+    opts?: {
+      showSafeZones?: boolean;
+      imageCache?: RenderPlanOptions['imageCache'];
+      mediaCache?: RenderMv2Options['mediaCache'];
+      layerPass?: RenderMv2Options['layerPass'];
+      videoZThreshold?: number;
+    }
   ): ActiveActInfo {
-    // Stage 1 v2 Continuous Cinema path (preferred when bundle carries renderPlanV2)
+    // Stage 1 v2 / Stage 2 Continuous Cinema path (preferred when bundle carries renderPlanV2)
     if (bundle.renderPlanV2) {
       const planV2 = bundle.renderPlanV2;
       const t = Math.max(0, Math.min(planV2.duration, Number.isFinite(timeSec) ? timeSec : 0));
@@ -71,8 +77,10 @@ export class MovenRenderer {
       const scale = Math.min(canvasWidth / planV2.stageWidth, canvasHeight / planV2.stageHeight);
       const offsetX = (canvasWidth - planV2.stageWidth * scale) / 2;
       const offsetY = (canvasHeight - planV2.stageHeight * scale) / 2;
-      ctx.fillStyle = planV2.color.palette.bg ?? '#0E1322';
-      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+      if (opts?.layerPass !== 'fg') {
+        ctx.fillStyle = planV2.color.palette.bg ?? '#0E1322';
+        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+      }
       ctx.translate(offsetX, offsetY);
       ctx.scale(scale, scale);
       ctx.beginPath();
@@ -80,9 +88,13 @@ export class MovenRenderer {
       ctx.clip();
       let warnings: string[] = [];
       try {
-        const frameV2 = renderMv2PlanFrame(ctx, planV2, t);
+        const frameV2 = renderMv2PlanFrame(ctx, planV2, t, {
+          mediaCache: opts?.mediaCache,
+          layerPass: opts?.layerPass,
+          videoZThreshold: opts?.videoZThreshold,
+        });
         warnings = frameV2.warnings;
-        if (opts?.showSafeZones) {
+        if (opts?.showSafeZones && opts?.layerPass !== 'bg') {
           drawSafeZoneGuide(
             ctx,
             planV2.aspect === '9:16' ? '9:16_reels' : planV2.aspect === '1:1' ? '1:1' : '16:9'
@@ -148,7 +160,13 @@ export function renderMovenFrame(
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
-  opts?: { showSafeZones?: boolean; imageCache?: RenderPlanOptions['imageCache'] }
+  opts?: {
+    showSafeZones?: boolean;
+    imageCache?: RenderPlanOptions['imageCache'];
+    mediaCache?: RenderMv2Options['mediaCache'];
+    layerPass?: RenderMv2Options['layerPass'];
+    videoZThreshold?: number;
+  }
 ): ActiveActInfo {
   const renderer = new MovenRenderer();
   return renderer.renderFrame(bundle, timeSec, ctx, width, height, opts);

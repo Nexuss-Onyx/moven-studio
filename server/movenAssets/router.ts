@@ -1,6 +1,12 @@
 import express, { type Request, type Response } from 'express';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import { z } from 'zod';
+import { formatCreditsMarkdown } from '../../src/engine/assets/credits';
+import type { MvProgramV2, MvV2AssetKind } from '../../src/engine/mv/v2/schema';
 import { AUDIO_PRESETS, generateSfxWav } from './audioGen';
+import { getSharedAssetLocker, parseHttpRangeHeader } from './locker';
+import { resolveSlotsForProgram } from './slotResolver';
 import {
   BACKGROUND_SPECS,
   DISPLACEMENT_SPECS,
@@ -26,7 +32,7 @@ import {
   searchLiveProvider,
 } from './liveProviders';
 import { buildLlmsTxt, buildOpenApiSpec } from './openapi';
-import { ResourceSearchIndex } from './searchEngine';
+import { getSharedSearchIndex, SEED_ITEMS } from './sharedIndex';
 import {
   apiError,
   apiOk,
@@ -40,8 +46,6 @@ import {
   slugParamSchema,
   validateAllowlistedUrl,
 } from './security';
-import { CURATED_TOOLS } from './seed/curatedTools';
-import { buildPresetsAndPlanningItems } from './seed/presetsAndPlanning';
 import { CATEGORIES, type ProbeCheckResult, type ResourceItem } from './types';
 import {
   fetchWasmerBundle,
@@ -156,8 +160,8 @@ function sendWithEtag(req: Request, res: Response, payload: unknown, cacheContro
   res.send(body);
 }
 
-// Singleton in-memory search index hydrated with seed + live upstream/Wasmer resources
-const searchIndex = new ResourceSearchIndex();
+// Shared singleton in-memory search index hydrated with seed + live upstream/Wasmer resources
+const searchIndex = getSharedSearchIndex();
 let lastSyncAt: string | null = null;
 let hydratedFromCache = false;
 let hydrationStats: Record<string, number> = {};
@@ -175,13 +179,6 @@ function mergeIntoIndex(baseItems: ResourceItem[], extraItems: ResourceItem[]): 
   }
   return Array.from(byId.values());
 }
-
-// Seed immediately so API is 100% responsive from frame 0 before async hydration completes
-const SEED_ITEMS: ResourceItem[] = [
-  ...CURATED_TOOLS,
-  ...buildPresetsAndPlanningItems(),
-];
-searchIndex.replaceAll(SEED_ITEMS);
 
 async function runHydration(forceRefresh = false): Promise<void> {
   if (hydrationPromise && !forceRefresh) return hydrationPromise;
@@ -1050,6 +1047,251 @@ export function createMovenAssetsRouter(): express.Router {
       total: results.length,
       tookMs: Math.round(performance.now() - started),
     });
+  });
+
+  // ── Stage 2: Content-Addressed Asset Locker & Range Streaming ──────────────
+  const lockerKindSchema = z.enum([
+    'image', 'video', 'svg',
+    'audio_music', 'audio_sfx', 'audio_ambience', 'audio_voice',
+    'font', 'lut', 'overlay', 'displacement',
+  ]);
+  const pinBodySchema = z.object({
+    kind: lockerKindSchema,
+    url: z.string().url().optional(),
+    generator: z.object({
+      type: z.enum(['lut', 'sfx', 'background', 'overlay', 'noise', 'displacement']),
+      id: z.string().trim().min(1).max(100),
+      durationSec: z.number().min(0.1).max(30).optional(),
+      seed: z.number().int().optional(),
+      color: z.string().max(32).optional(),
+    }).optional(),
+    slotId: z.string().trim().min(1).max(120).optional(),
+    provider: z.string().trim().max(120).optional(),
+    pinned: z.boolean().default(true),
+    license: z.object({
+      id: z.string().trim().min(1).max(120),
+      author: z.string().max(160).optional(),
+      sourceUrl: z.string().max(1024).optional(),
+      attributionRequired: z.boolean().optional(),
+      attributionText: z.string().max(512).optional(),
+    }).optional(),
+  });
+  const uploadBodySchema = z.object({
+    kind: lockerKindSchema,
+    filename: z.string().trim().max(240).optional(),
+    mimeType: z.string().trim().max(120).optional(),
+    dataBase64: z.string().min(1),
+    slotId: z.string().trim().max(120).optional(),
+    fontFamily: z.string().trim().max(120).optional(),
+    licenseId: z.string().trim().max(120).optional(),
+    author: z.string().trim().max(160).optional(),
+  });
+  const resolveSlotsBodySchema = z.object({
+    mv2: z.record(z.string(), z.unknown()),
+    includeLive: z.boolean().optional().default(false),
+    offlineOnly: z.boolean().optional().default(false),
+    commercialSafeOnly: z.boolean().optional().default(true),
+    useFileUris: z.boolean().optional().default(false),
+    liveTimeoutMs: z.number().int().min(500).max(20000).optional(),
+  });
+
+  router.get('/api/v1/locker', (req, res) => {
+    const locker = getSharedAssetLocker();
+    const kindParsed = req.query.kind ? lockerKindSchema.safeParse(req.query.kind) : null;
+    if (kindParsed && !kindParsed.success) {
+      apiError(res, 400, 'INVALID_KIND', 'Invalid locker asset kind filter.');
+      return;
+    }
+    const listing = locker.list(kindParsed?.success ? (kindParsed.data as MvV2AssetKind) : undefined);
+    apiOk(res, listing.items, {
+      count: listing.items.length,
+      totalBytes: listing.totalBytes,
+      quotaBytes: listing.quotaBytes,
+      pinnedCount: listing.pinnedCount,
+    });
+  });
+
+  router.post('/api/v1/locker/pin', async (req, res) => {
+    const parsed = pinBodySchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      apiError(res, 400, 'INVALID_PIN_BODY', 'Invalid locker pin request.', parsed.error.flatten());
+      return;
+    }
+    const locker = getSharedAssetLocker();
+    const { kind, url, generator, slotId, provider, pinned, license } = parsed.data;
+    try {
+      let record;
+      if (url) {
+        record = await locker.pinFromUrl({ url, kind: kind as MvV2AssetKind, provider, pinned, license });
+      } else if (generator) {
+        let buf: Buffer | null = null;
+        let declaredMime = 'application/octet-stream';
+        if (generator.type === 'lut') {
+          const lut = generateCubeLut(generator.id);
+          if (lut) { buf = Buffer.from(lut.content, 'utf8'); declaredMime = 'text/plain'; }
+        } else if (generator.type === 'sfx') {
+          const wav = generateSfxWav(generator.id, generator.durationSec, generator.seed ?? 42);
+          if (wav) { buf = wav.buffer; declaredMime = 'audio/wav'; }
+        } else if (generator.type === 'background') {
+          const svg = generateBackgroundSvg(generator.id, { c1: generator.color });
+          if (svg) { buf = Buffer.from(svg, 'utf8'); declaredMime = 'image/svg+xml'; }
+        } else if (generator.type === 'overlay') {
+          const svg = generateOverlaySvg(generator.id, { seed: generator.seed, color: generator.color });
+          if (svg) { buf = Buffer.from(svg, 'utf8'); declaredMime = 'image/svg+xml'; }
+        } else if (generator.type === 'noise') {
+          const svg = generateNoiseSvg({ seed: generator.seed ?? 7 });
+          buf = Buffer.from(svg, 'utf8');
+          declaredMime = 'image/svg+xml';
+        } else if (generator.type === 'displacement') {
+          const svg = generateDisplacementSvg(generator.id, generator.seed ?? 17);
+          if (svg) { buf = Buffer.from(svg, 'utf8'); declaredMime = 'image/svg+xml'; }
+        }
+        if (!buf) {
+          apiError(res, 404, 'GENERATOR_NOT_FOUND', `Generator ${generator.type}:${generator.id} not found.`);
+          return;
+        }
+        record = await locker.pinBuffer({
+          buffer: buf,
+          kind: kind as MvV2AssetKind,
+          declaredMimeType: declaredMime,
+          provider: `generator:${generator.type}:${generator.id}`,
+          pinned,
+          license: license ?? { id: 'CC0-1.0', author: 'Moven Procedural', attributionRequired: false },
+        });
+      } else {
+        apiError(res, 400, 'MISSING_SOURCE', 'Provide either "url" or "generator" to pin an asset.');
+        return;
+      }
+      apiOk(res, locker.toResolvedEntry(record, slotId ?? record.sha256.slice(0, 12)));
+    } catch (err) {
+      apiError(res, 400, 'PIN_FAILED', err instanceof Error ? err.message : 'Failed to pin asset.');
+    }
+  });
+
+  router.post('/api/v1/locker/upload', express.json({ limit: '50mb' }), async (req, res) => {
+    const parsed = uploadBodySchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      apiError(res, 400, 'INVALID_UPLOAD', 'Invalid upload payload. Expected { kind, dataBase64, ... }.', parsed.error.flatten());
+      return;
+    }
+    try {
+      const cleanB64 = parsed.data.dataBase64.replace(/^data:[^;]+;base64,/, '');
+      const buffer = Buffer.from(cleanB64, 'base64');
+      const locker = getSharedAssetLocker();
+      const record = await locker.pinBuffer({
+        buffer,
+        kind: parsed.data.kind as MvV2AssetKind,
+        declaredMimeType: parsed.data.mimeType,
+        provider: 'local-upload',
+        pinned: true,
+        fontFamily: parsed.data.fontFamily,
+        license: {
+          id: parsed.data.licenseId ?? 'user-supplied',
+          author: parsed.data.author ?? 'Local User',
+          attributionRequired: false,
+        },
+      });
+      apiOk(res, locker.toResolvedEntry(record, parsed.data.slotId ?? parsed.data.filename ?? record.sha256.slice(0, 12)));
+    } catch (err) {
+      apiError(res, 400, 'UPLOAD_FAILED', err instanceof Error ? err.message : 'Failed to store uploaded asset.');
+    }
+  });
+
+  router.get('/api/v1/locker/:sha256', (req, res) => {
+    const sha = String(req.params.sha256 || '').replace(/\.[a-z0-9]+$/i, '');
+    if (!/^[a-f0-9]{64}$/i.test(sha)) {
+      apiError(res, 400, 'INVALID_SHA256', 'Expected a 64-character hex SHA-256 hash.');
+      return;
+    }
+    const locker = getSharedAssetLocker();
+    const found = locker.getBlobFilePath(sha);
+    if (!found) {
+      apiError(res, 404, 'BLOB_NOT_FOUND', `Asset "${sha}" not found in locker.`);
+      return;
+    }
+    const { record, fullPath } = found;
+    const etag = `"${record.sha256}"`;
+    res.setHeader('ETag', etag);
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.setHeader('Accept-Ranges', 'bytes');
+    res.setHeader('Content-Type', record.mimeType);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+
+    if (req.headers['if-none-match'] === etag && !req.headers.range) {
+      res.status(304).end();
+      return;
+    }
+
+    const stat = fs.statSync(fullPath);
+    const total = stat.size;
+    const rangeResult = parseHttpRangeHeader(
+      typeof req.headers.range === 'string' ? req.headers.range : undefined,
+      total,
+    );
+    if (rangeResult === 'unsatisfiable') {
+      res.setHeader('Content-Range', `bytes */${total}`);
+      res.status(416).end();
+      return;
+    }
+    if (rangeResult) {
+      const { start, end } = rangeResult;
+      res.status(206);
+      res.setHeader('Content-Range', `bytes ${start}-${end}/${total}`);
+      res.setHeader('Content-Length', String(end - start + 1));
+      fs.createReadStream(fullPath, { start, end }).pipe(res);
+      return;
+    }
+    res.setHeader('Content-Length', String(total));
+    fs.createReadStream(fullPath).pipe(res);
+  });
+
+  router.delete('/api/v1/locker/:sha256', (req, res) => {
+    const sha = String(req.params.sha256 || '').toLowerCase();
+    if (!/^[a-f0-9]{64}$/.test(sha)) {
+      apiError(res, 400, 'INVALID_SHA256', 'Expected a 64-character hex SHA-256 hash.');
+      return;
+    }
+    const result = getSharedAssetLocker().unpin(sha, true);
+    if (!result.ok) {
+      apiError(res, 404, 'BLOB_NOT_FOUND', `Asset "${sha}" not found in locker.`);
+      return;
+    }
+    apiOk(res, result);
+  });
+
+  router.post('/api/v1/locker/gc', (req, res) => {
+    const targetBytes =
+      req.body && typeof req.body.targetBytes === 'number' && req.body.targetBytes >= 0
+        ? req.body.targetBytes
+        : undefined;
+    const result = getSharedAssetLocker().gc(targetBytes);
+    apiOk(res, result);
+  });
+
+  router.post('/api/v1/resolve-slots', async (req, res) => {
+    const parsed = resolveSlotsBodySchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      apiError(res, 400, 'INVALID_RESOLVE_BODY', 'Invalid resolve-slots request body.', parsed.error.flatten());
+      return;
+    }
+    try {
+      const result = await resolveSlotsForProgram(parsed.data.mv2 as unknown as MvProgramV2, {
+        searchIndex,
+        locker: getSharedAssetLocker(),
+        includeLive: parsed.data.includeLive,
+        offlineOnly: parsed.data.offlineOnly,
+        commercialSafeOnly: parsed.data.commercialSafeOnly,
+        useFileUris: parsed.data.useFileUris,
+        liveTimeoutMs: parsed.data.liveTimeoutMs,
+      });
+      const creditsMarkdown = formatCreditsMarkdown(
+        String((parsed.data.mv2 as { meta?: { title?: string } }).meta?.title ?? 'Moven Film'),
+        result.credits,
+      );
+      apiOk(res, { ...result, creditsMarkdown });
+    } catch (err) {
+      apiError(res, 500, 'RESOLVE_FAILED', err instanceof Error ? err.message : 'Slot resolution failed.');
+    }
   });
 
   // Catch-all 404 for unknown /api/v1 routes

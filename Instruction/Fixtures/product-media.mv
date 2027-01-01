@@ -1,0 +1,621 @@
+{
+  "mv": "MV2",
+  "version": "2.0.0",
+  "meta": {
+    "id": "product-media-launch",
+    "title": "Lumen Desk — Precision Workspace",
+    "subtitle": "Stage 2 real-media product showcase with device mockup, SVG morph, 3D LUT, and -14 LUFS mix",
+    "author": "Moven Studio",
+    "seed": 2027,
+    "aspect": "16:9",
+    "fps": 24,
+    "resolution": "480p",
+    "stage": "final",
+    "motionStyle": "kinetic_editorial"
+  },
+  "color": {
+    "space": "oklab",
+    "palette": {
+      "bg": "#0C1412",
+      "surface": "#15231F",
+      "primary": "#2DD4BF",
+      "accent": "#F59E0B",
+      "highlight": "#FDE68A",
+      "ink": "#F8FAFC"
+    }
+  },
+  "post": {
+    "grainAmount": 0.02,
+    "vignette": 0.18,
+    "bloom": {
+      "enabled": true,
+      "threshold": 0.78,
+      "strength": 0.24,
+      "radius": 20
+    },
+    "lutAssetSlot": "grade-lut",
+    "lutStrength": 0.58,
+    "opticalOverlay": {
+      "assetSlot": "optical-flare",
+      "opacity": 0.22,
+      "blendMode": "screen"
+    }
+  },
+  "camera": {
+    "x": [
+      { "t": 0, "v": -18 },
+      { "t": 4.2, "v": 16 },
+      { "t": 8.4, "v": 0 },
+      { "t": 12.0, "v": 0 }
+    ],
+    "y": [
+      { "t": 0, "v": 10 },
+      { "t": 4.5, "v": -8 },
+      { "t": 12.0, "v": 0 }
+    ],
+    "zoom": [
+      { "t": 0, "v": 1.03 },
+      { "t": 4.2, "v": 1.08 },
+      { "t": 8.0, "v": 1.0 },
+      { "t": 12.0, "v": 1.02 }
+    ],
+    "driftAmp": 3.5,
+    "driftFreq": 0.34
+  },
+  "beats": [
+    {
+      "id": "beat-mockup",
+      "label": "Hardware Preview",
+      "role": "hook",
+      "start": 0,
+      "end": 4.2,
+      "transitionStyle": "object_wipe"
+    },
+    {
+      "id": "beat-fullscreen",
+      "label": "Full Canvas Motion",
+      "role": "build",
+      "start": 4.2,
+      "end": 8.4,
+      "transitionStyle": "luminance_bloom"
+    },
+    {
+      "id": "beat-resolve",
+      "label": "Brand Lockup Hold",
+      "role": "resolve",
+      "start": 8.4,
+      "end": 12.0,
+      "transitionStyle": "cut"
+    }
+  ],
+  "assets": [
+    {
+      "id": "hero-photo",
+      "kind": "image",
+      "query": "minimalist emerald studio workspace hardware",
+      "source": "unresolved",
+      "required": true,
+      "fallbackLabel": "Hero Workspace Plate",
+      "fallbackColor": "#15231F",
+      "fallbackAccent": "#2DD4BF",
+      "constraints": {
+        "aspect": "16:9",
+        "minWidth": 1280,
+        "minHeight": 720,
+        "commercialSafeOnly": true,
+        "moodHex": "#2DD4BF"
+      }
+    },
+    {
+      "id": "hero-broll",
+      "kind": "video",
+      "query": "product light sweep motion graphics",
+      "source": "unresolved",
+      "required": true,
+      "fallbackLabel": "Product B-Roll",
+      "fallbackColor": "#0F1E1A",
+      "fallbackAccent": "#F59E0B",
+      "constraints": {
+        "aspect": "16:9",
+        "minWidth": 960,
+        "minHeight": 540,
+        "minDurationSec": 4.0,
+        "commercialSafeOnly": true
+      }
+    },
+    {
+      "id": "brand-mark",
+      "kind": "svg",
+      "query": "geometric prism emblem mark",
+      "source": "unresolved",
+      "required": true,
+      "fallbackLabel": "Lumen Mark",
+      "fallbackColor": "#2DD4BF",
+      "constraints": { "commercialSafeOnly": true }
+    },
+    {
+      "id": "grade-lut",
+      "kind": "lut",
+      "query": "nordic clean saas",
+      "source": "unresolved",
+      "required": true,
+      "constraints": { "commercialSafeOnly": true }
+    },
+    {
+      "id": "optical-flare",
+      "kind": "overlay",
+      "query": "anamorphic flare warm",
+      "source": "unresolved",
+      "required": false,
+      "constraints": { "commercialSafeOnly": true }
+    },
+    {
+      "id": "stem-music",
+      "kind": "audio_music",
+      "query": "ambient pulse instrumental bed",
+      "source": "unresolved",
+      "required": true,
+      "constraints": { "minDurationSec": 6.0, "commercialSafeOnly": true }
+    },
+    {
+      "id": "stem-ambience",
+      "kind": "audio_ambience",
+      "query": "studio room tone ambience",
+      "source": "unresolved",
+      "required": false,
+      "constraints": { "minDurationSec": 4.0, "commercialSafeOnly": true }
+    },
+    {
+      "id": "stem-sfx-hit",
+      "kind": "audio_sfx",
+      "query": "cinematic whoosh transition",
+      "source": "unresolved",
+      "required": false,
+      "constraints": { "commercialSafeOnly": true }
+    }
+  ],
+  "actors": [
+    {
+      "id": "bg-plate-glow",
+      "kind": "light",
+      "enterSec": -0.2,
+      "exitSec": 12.2,
+      "zDepth": -180,
+      "x": 960,
+      "y": 540,
+      "w": 1920,
+      "h": 1200,
+      "motion": [
+        {
+          "property": "opacity",
+          "keyframes": [
+            { "t": 0, "v": 0.45 },
+            { "t": 4.2, "v": 0.65 },
+            { "t": 8.6, "v": 0.8 },
+            { "t": 12.0, "v": 0.72 }
+          ]
+        }
+      ],
+      "payload": {
+        "kind": "light",
+        "lightType": "radial_glow",
+        "color": "#2DD4BF",
+        "secondaryColor": "#14532D",
+        "intensity": 0.65
+      }
+    },
+    {
+      "id": "mockup-hero",
+      "kind": "media",
+      "enterSec": -0.2,
+      "exitSec": 4.6,
+      "zDepth": 0,
+      "x": 960,
+      "y": 560,
+      "w": 1240,
+      "h": 740,
+      "motion": [
+        {
+          "property": "scale",
+          "keyframes": [
+            { "t": 0, "v": 0.94, "easing": "easeOutCubic" },
+            { "t": 1.1, "v": 1.0 },
+            { "t": 3.8, "v": 1.03 },
+            { "t": 4.6, "v": 1.32 }
+          ]
+        },
+        {
+          "property": "opacity",
+          "keyframes": [
+            { "t": 0, "v": 1 },
+            { "t": 4.0, "v": 1 },
+            { "t": 4.6, "v": 0 }
+          ]
+        }
+      ],
+      "payload": {
+        "kind": "media",
+        "assetSlot": "hero-photo",
+        "mediaKind": "image",
+        "fit": "cover",
+        "cornerRadius": 22,
+        "fallbackLabel": "Hero Workspace Plate",
+        "fallbackColor": "#15231F",
+        "fallbackAccent": "#2DD4BF",
+        "edit": {
+          "fit": "cover",
+          "focalPoint": { "x": 0.52, "y": 0.44 },
+          "kenBurns": {
+            "fromZoom": 1.02,
+            "toZoom": 1.16,
+            "fromX": 0.46,
+            "fromY": 0.48,
+            "toX": 0.56,
+            "toY": 0.42
+          },
+          "grade": {
+            "exposure": 0.05,
+            "contrast": 1.08,
+            "saturation": 1.06
+          },
+          "mockup": {
+            "kind": "laptop",
+            "frameColor": "#111A18",
+            "bevel": true,
+            "reflection": true,
+            "urlBar": "lumendesk.studio"
+          }
+        }
+      }
+    },
+    {
+      "id": "eyebrow-label",
+      "kind": "kinetic_text",
+      "enterSec": 0.25,
+      "exitSec": 4.0,
+      "zDepth": 20,
+      "x": 960,
+      "y": 112,
+      "w": 980,
+      "h": 70,
+      "motion": [
+        {
+          "property": "opacity",
+          "keyframes": [
+            { "t": 0.25, "v": 0 },
+            { "t": 0.8, "v": 1 },
+            { "t": 3.5, "v": 1 },
+            { "t": 4.0, "v": 0 }
+          ]
+        }
+      ],
+      "payload": {
+        "kind": "kinetic_text",
+        "text": "ENGINEERED FOR CALM VELOCITY",
+        "fontFamily": "Inter",
+        "fontSize": 32,
+        "fontWeight": 700,
+        "letterSpacing": 4,
+        "color": "#FDE68A",
+        "revealMode": "tracking_contract",
+        "revealStartSec": 0.25,
+        "revealDurationSec": 0.9
+      }
+    },
+    {
+      "id": "broll-fullscreen",
+      "kind": "media",
+      "enterSec": 4.0,
+      "exitSec": 8.9,
+      "zDepth": -10,
+      "x": 960,
+      "y": 540,
+      "w": 1920,
+      "h": 1080,
+      "motion": [
+        {
+          "property": "opacity",
+          "keyframes": [
+            { "t": 4.0, "v": 0 },
+            { "t": 4.55, "v": 1 },
+            { "t": 8.2, "v": 1 },
+            { "t": 8.9, "v": 0.22 }
+          ]
+        },
+        {
+          "property": "scale",
+          "keyframes": [
+            { "t": 4.0, "v": 1.0 },
+            { "t": 8.6, "v": 1.0 }
+          ]
+        }
+      ],
+      "payload": {
+        "kind": "media",
+        "assetSlot": "hero-broll",
+        "mediaKind": "video",
+        "fit": "cover",
+        "muted": true,
+        "volume": 0,
+        "fallbackLabel": "Product B-Roll",
+        "fallbackColor": "#0F1E1A",
+        "fallbackAccent": "#F59E0B",
+        "edit": {
+          "trimInSec": 0.2,
+          "trimOutSec": 5.4,
+          "playbackRate": 1.0,
+          "loop": true,
+          "fit": "cover",
+          "focalPoint": { "x": 0.5, "y": 0.5 },
+          "grade": {
+            "exposure": 0.02,
+            "contrast": 1.1,
+            "saturation": 1.08
+          }
+        }
+      }
+    },
+    {
+      "id": "svg-brand-morph",
+      "kind": "media",
+      "enterSec": 4.8,
+      "exitSec": 12.2,
+      "zDepth": 28,
+      "x": 960,
+      "y": 420,
+      "w": 220,
+      "h": 220,
+      "motion": [
+        {
+          "property": "opacity",
+          "keyframes": [
+            { "t": 4.8, "v": 0 },
+            { "t": 5.4, "v": 1 }
+          ]
+        },
+        {
+          "property": "y",
+          "keyframes": [
+            { "t": 4.8, "v": 510 },
+            { "t": 8.4, "v": 510 },
+            { "t": 9.1, "v": 355, "easing": "easeOutCubic" }
+          ]
+        },
+        {
+          "property": "scale",
+          "keyframes": [
+            { "t": 4.8, "v": 0.72 },
+            { "t": 5.6, "v": 1.05 },
+            { "t": 8.4, "v": 0.96 },
+            { "t": 9.2, "v": 0.88 }
+          ]
+        },
+        {
+          "property": "trimEnd",
+          "keyframes": [
+            { "t": 4.8, "v": 0.08 },
+            { "t": 6.4, "v": 1.0 }
+          ]
+        }
+      ],
+      "payload": {
+        "kind": "media",
+        "assetSlot": "brand-mark",
+        "mediaKind": "svg",
+        "fit": "contain",
+        "fallbackLabel": "Lumen Mark",
+        "fallbackColor": "#2DD4BF"
+      }
+    },
+    {
+      "id": "broll-headline",
+      "kind": "kinetic_text",
+      "enterSec": 5.0,
+      "exitSec": 8.4,
+      "zDepth": 32,
+      "x": 960,
+      "y": 780,
+      "w": 1160,
+      "h": 110,
+      "motion": [
+        {
+          "property": "opacity",
+          "keyframes": [
+            { "t": 5.0, "v": 0 },
+            { "t": 5.25, "v": 1 },
+            { "t": 8.15, "v": 1 },
+            { "t": 8.4, "v": 0 }
+          ]
+        }
+      ],
+      "payload": {
+        "kind": "kinetic_text",
+        "text": "Light, color, and motion in one offline file.",
+        "fontFamily": "Inter",
+        "fontSize": 52,
+        "fontWeight": 700,
+        "color": "#FFFFFF",
+        "backgroundColor": "rgba(12,20,18,0.68)",
+        "backgroundRadius": 18,
+        "paddingX": 32,
+        "paddingY": 16,
+        "revealMode": "baseline_rise",
+        "revealStartSec": 5.0,
+        "revealDurationSec": 0.85
+      }
+    },
+    {
+      "id": "resolve-wordmark",
+      "kind": "kinetic_text",
+      "enterSec": 8.4,
+      "exitSec": 12.2,
+      "zDepth": 35,
+      "x": 960,
+      "y": 545,
+      "w": 1180,
+      "h": 140,
+      "motion": [
+        {
+          "property": "opacity",
+          "keyframes": [
+            { "t": 8.4, "v": 0 },
+            { "t": 8.95, "v": 1 }
+          ]
+        }
+      ],
+      "payload": {
+        "kind": "kinetic_text",
+        "text": "LUMEN DESK",
+        "fontFamily": "Inter",
+        "fontSize": 102,
+        "fontWeight": 800,
+        "letterSpacing": 6,
+        "color": "#FFFFFF",
+        "revealMode": "tracking_contract",
+        "revealStartSec": 8.4,
+        "revealDurationSec": 0.9
+      }
+    },
+    {
+      "id": "resolve-tagline",
+      "kind": "kinetic_text",
+      "enterSec": 8.85,
+      "exitSec": 12.2,
+      "zDepth": 35,
+      "x": 960,
+      "y": 650,
+      "w": 920,
+      "h": 70,
+      "motion": [
+        {
+          "property": "opacity",
+          "keyframes": [
+            { "t": 8.85, "v": 0 },
+            { "t": 9.4, "v": 0.94 }
+          ]
+        }
+      ],
+      "payload": {
+        "kind": "kinetic_text",
+        "text": "Real media. Deterministic renders. Zero network.",
+        "fontFamily": "Inter",
+        "fontSize": 34,
+        "fontWeight": 500,
+        "color": "#D1FAE5",
+        "revealMode": "blur_sharpen",
+        "revealStartSec": 8.85,
+        "revealDurationSec": 0.75
+      }
+    },
+    {
+      "id": "motes-actor",
+      "kind": "particles",
+      "enterSec": 0.0,
+      "exitSec": 12.2,
+      "zDepth": 45,
+      "x": 960,
+      "y": 540,
+      "w": 1920,
+      "h": 1080,
+      "payload": {
+        "kind": "particles",
+        "emitterId": "ambient-motes"
+      }
+    }
+  ],
+  "matchLinks": [
+    {
+      "id": "ml-mockup-to-broll",
+      "fromActorId": "mockup-hero",
+      "toActorId": "broll-fullscreen",
+      "atSec": 3.9,
+      "durationSec": 0.65,
+      "mode": "object_wipe",
+      "inheritVelocity": true
+    },
+    {
+      "id": "ml-svg-to-resolve",
+      "fromActorId": "svg-brand-morph",
+      "toActorId": "resolve-wordmark",
+      "atSec": 8.3,
+      "durationSec": 0.7,
+      "mode": "morph"
+    }
+  ],
+  "emitters": [
+    {
+      "id": "ambient-motes",
+      "preset": "pollen",
+      "originX": 960,
+      "originY": 540,
+      "spreadX": 1800,
+      "spreadY": 1000,
+      "startSec": 0.2,
+      "endSec": 12.0,
+      "count": 26,
+      "seed": 707,
+      "colors": ["#FDE68A", "#2DD4BF", "#FFFFFF"]
+    }
+  ],
+  "audio": {
+    "bpm": 108,
+    "t0": 0,
+    "masterGainDb": 0,
+    "fadeOutSec": 0.8,
+    "seed": 2027,
+    "loudnessTargetLufs": -14,
+    "exportStems": true,
+    "foleyHits": [
+      { "id": "fh-1", "fx": "whoosh", "atSec": 4.05, "dur": 0.45, "vel": 82 },
+      { "id": "fh-2", "fx": "chime", "atSec": 5.0, "dur": 0.8, "vel": 72 },
+      { "id": "fh-3", "fx": "sparkle", "atSec": 8.5, "dur": 0.9, "vel": 84 }
+    ],
+    "stems": [
+      {
+        "id": "music-bed",
+        "role": "music",
+        "assetSlot": "stem-music",
+        "startSec": 0,
+        "endSec": 12.0,
+        "gainDb": -3.5,
+        "pan": 0,
+        "loop": true,
+        "fadeInSec": 0.5,
+        "fadeOutSec": 1.1,
+        "duckUnderVoice": false
+      },
+      {
+        "id": "ambience-room",
+        "role": "ambience",
+        "assetSlot": "stem-ambience",
+        "startSec": 0,
+        "endSec": 12.0,
+        "gainDb": -14,
+        "pan": 0,
+        "loop": true,
+        "fadeInSec": 0.4,
+        "fadeOutSec": 0.8,
+        "duckUnderVoice": false
+      },
+      {
+        "id": "sfx-wipe",
+        "role": "sfx",
+        "assetSlot": "stem-sfx-hit",
+        "startSec": 4.0,
+        "gainDb": -4.0,
+        "pan": 0.1,
+        "fadeInSec": 0.02,
+        "fadeOutSec": 0.25,
+        "jCutLeadSec": 0.2
+      }
+    ]
+  },
+  "exports": {
+    "format": "mp4",
+    "quality": "high",
+    "resolution": "480p",
+    "fps": 24,
+    "includeAudio": true,
+    "sampleRate": 48000
+  }
+}

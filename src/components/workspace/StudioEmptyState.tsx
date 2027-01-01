@@ -24,6 +24,7 @@ import {
 import { BrandMark } from '../landing/BrandMark';
 import { SHOWCASE_ITEMS, type ShowcaseItem } from '../landing/data';
 import { Stage1Workbench } from './Stage1Workbench';
+import { AssetLibraryPanel } from './AssetLibraryPanel';
 import { buildMvsFromBrief } from '../../services/stage1Api';
 import type { MvsDocument } from '../../engine/mvs';
 import type { MvAspectRatio } from '../../engine/mv';
@@ -1151,24 +1152,20 @@ export function StudioEmptyState({
                 </div>
               )}
             </div>
+          ) : section === 'assets' ? (
+            <AssetLibraryPanel />
           ) : (
             <div className="flex flex-1 flex-col items-center justify-center p-6 text-center sm:p-12">
               <div className="max-w-[440px] rounded-[20px] border border-[var(--border)] bg-[var(--surface-elevated)] p-8 shadow-float">
-                {section === 'research' ? (
-                  <BookOpen className="mx-auto h-7 w-7 text-[var(--accent)]" strokeWidth={1.6} />
-                ) : (
-                  <Layers className="mx-auto h-7 w-7 text-[var(--accent)]" strokeWidth={1.6} />
-                )}
+                <BookOpen className="mx-auto h-7 w-7 text-[var(--accent)]" strokeWidth={1.6} />
                 <h2
                   className="font-display mt-4 text-[28px] font-normal text-[var(--ink)]"
                   style={{ letterSpacing: '-0.025em' }}
                 >
-                  {section === 'research' ? 'Research Ledger' : 'Assets & Audio'}
+                  Research Ledger
                 </h2>
                 <p className="mt-2.5 text-[14.5px] leading-[1.6] text-[var(--ink-muted)]">
-                  {section === 'research'
-                    ? 'Verified citations, field notes, and approved claims collect here automatically once you start a film.'
-                    : 'Your attached references, mastered voice stems, and deterministic .mvn timelines appear here per project.'}
+                  Verified citations, field notes, and approved claims collect here automatically once you start a film.
                 </p>
                 <button
                   type="button"

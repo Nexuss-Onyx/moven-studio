@@ -1,0 +1,872 @@
+// MV2 | MOVEN CONTINUOUS MOTION v2.0.0 | ID documentary-media-essay
+{
+  "actors": [
+    {
+      "enterSec": -0.2,
+      "exitSec": 12.2,
+      "h": 1200,
+      "id": "doc-horizon-glow",
+      "kind": "light",
+      "payload": {
+        "color": "#38BDF8",
+        "intensity": 0.5,
+        "kind": "light",
+        "lightType": "radial_glow",
+        "secondaryColor": "#0F1722"
+      },
+      "w": 1920,
+      "x": 960,
+      "y": 540,
+      "zDepth": -180
+    },
+    {
+      "enterSec": -0.2,
+      "exitSec": 4.6,
+      "h": 1080,
+      "id": "still-plate",
+      "kind": "media",
+      "motion": [
+        {
+          "keyframes": [
+            {
+              "t": 0,
+              "v": 0.92
+            },
+            {
+              "t": 0.5,
+              "v": 1
+            },
+            {
+              "t": 4,
+              "v": 1
+            },
+            {
+              "t": 4.6,
+              "v": 0
+            }
+          ],
+          "property": "opacity"
+        }
+      ],
+      "payload": {
+        "assetSlot": "still-observatory",
+        "edit": {
+          "fit": "cover",
+          "focalPoint": {
+            "x": 0.62,
+            "y": 0.42
+          },
+          "grade": {
+            "contrast": 1.08,
+            "saturation": 0.96,
+            "temperature": 0.08
+          },
+          "kenBurns": {
+            "fromX": 0.48,
+            "fromY": 0.5,
+            "fromZoom": 1,
+            "toX": 0.62,
+            "toY": 0.42,
+            "toZoom": 1.18
+          }
+        },
+        "fallbackAccent": "#F59E0B",
+        "fallbackColor": "#1C2938",
+        "fallbackLabel": "Observatory Still",
+        "fit": "cover",
+        "kind": "media",
+        "mediaKind": "image"
+      },
+      "w": 1920,
+      "x": 960,
+      "y": 540,
+      "zDepth": -10
+    },
+    {
+      "enterSec": 8.2,
+      "exitSec": 12.2,
+      "h": 1080,
+      "id": "ocean-broll-close",
+      "kind": "media",
+      "motion": [
+        {
+          "keyframes": [
+            {
+              "t": 8.2,
+              "v": 0
+            },
+            {
+              "t": 8.8,
+              "v": 0.88
+            },
+            {
+              "t": 12,
+              "v": 0.82
+            }
+          ],
+          "property": "opacity"
+        }
+      ],
+      "payload": {
+        "assetSlot": "broll-ocean",
+        "edit": {
+          "fit": "cover",
+          "grade": {
+            "contrast": 1.1,
+            "exposure": -0.04,
+            "saturation": 0.94
+          },
+          "loop": true,
+          "playbackRate": 0.85,
+          "trimInSec": 0,
+          "trimOutSec": 4.8
+        },
+        "fallbackAccent": "#F59E0B",
+        "fallbackColor": "#0F1722",
+        "fallbackLabel": "Horizon B-Roll",
+        "fit": "cover",
+        "kind": "media",
+        "mediaKind": "video",
+        "muted": true,
+        "volume": 0
+      },
+      "w": 1920,
+      "x": 960,
+      "y": 540,
+      "zDepth": -10
+    },
+    {
+      "enterSec": 4.1,
+      "exitSec": 8.7,
+      "h": 800,
+      "id": "doc-media-grid",
+      "kind": "media_grid",
+      "motion": [
+        {
+          "keyframes": [
+            {
+              "t": 4.1,
+              "v": 0
+            },
+            {
+              "t": 4.55,
+              "v": 1
+            },
+            {
+              "t": 8.2,
+              "v": 1
+            },
+            {
+              "t": 8.7,
+              "v": 0
+            }
+          ],
+          "property": "opacity"
+        }
+      ],
+      "payload": {
+        "cells": [
+          {
+            "assetSlot": "still-observatory",
+            "edit": {
+              "fit": "cover",
+              "kenBurns": {
+                "fromX": 0.5,
+                "fromY": 0.5,
+                "fromZoom": 1,
+                "toX": 0.58,
+                "toY": 0.44,
+                "toZoom": 1.12
+              }
+            },
+            "id": "cell-obs",
+            "label": "NORTH TOWER",
+            "mediaKind": "image",
+            "wipeDelaySec": 0
+          },
+          {
+            "assetSlot": "grid-lens",
+            "edit": {
+              "fit": "cover",
+              "kenBurns": {
+                "fromX": 0.45,
+                "fromY": 0.5,
+                "fromZoom": 1.04,
+                "toX": 0.55,
+                "toY": 0.5,
+                "toZoom": 1.16
+              }
+            },
+            "id": "cell-lens",
+            "label": "FRESNEL OPTICS",
+            "mediaKind": "image",
+            "wipeDelaySec": 0.16
+          },
+          {
+            "assetSlot": "grid-tide",
+            "edit": {
+              "fit": "cover",
+              "kenBurns": {
+                "fromX": 0.5,
+                "fromY": 0.56,
+                "fromZoom": 1,
+                "toX": 0.5,
+                "toY": 0.44,
+                "toZoom": 1.14
+              }
+            },
+            "id": "cell-tide",
+            "label": "BLUE HOUR TIDE",
+            "mediaKind": "image",
+            "wipeDelaySec": 0.32
+          }
+        ],
+        "cornerRadius": 20,
+        "dividerColor": "rgba(248,250,252,0.16)",
+        "gapPx": 24,
+        "kind": "media_grid",
+        "layout": "3-up",
+        "wipeDurationSec": 0.65
+      },
+      "w": 1720,
+      "x": 960,
+      "y": 510,
+      "zDepth": 5
+    },
+    {
+      "enterSec": 8.6,
+      "exitSec": 12.2,
+      "h": 130,
+      "id": "doc-closing-title",
+      "kind": "kinetic_text",
+      "motion": [
+        {
+          "keyframes": [
+            {
+              "t": 8.6,
+              "v": 0
+            },
+            {
+              "t": 9.2,
+              "v": 1
+            }
+          ],
+          "property": "opacity"
+        }
+      ],
+      "payload": {
+        "color": "#FEF3C7",
+        "fontFamily": "Inter",
+        "fontSize": 98,
+        "fontWeight": 800,
+        "kind": "kinetic_text",
+        "letterSpacing": 8,
+        "revealDurationSec": 0.95,
+        "revealMode": "tracking_contract",
+        "revealStartSec": 8.6,
+        "text": "SALT & GLASS"
+      },
+      "w": 1220,
+      "x": 960,
+      "y": 500,
+      "zDepth": 36
+    },
+    {
+      "enterSec": 9,
+      "exitSec": 12.2,
+      "h": 72,
+      "id": "doc-closing-sub",
+      "kind": "kinetic_text",
+      "motion": [
+        {
+          "keyframes": [
+            {
+              "t": 9,
+              "v": 0
+            },
+            {
+              "t": 9.6,
+              "v": 0.95
+            }
+          ],
+          "property": "opacity"
+        }
+      ],
+      "payload": {
+        "color": "#E2E8F0",
+        "fontFamily": "Inter",
+        "fontSize": 32,
+        "fontWeight": 500,
+        "kind": "kinetic_text",
+        "revealDurationSec": 0.8,
+        "revealMode": "blur_sharpen",
+        "revealStartSec": 9,
+        "text": "Coastal Observatories · Field Archive"
+      },
+      "w": 900,
+      "x": 960,
+      "y": 625,
+      "zDepth": 36
+    },
+    {
+      "enterSec": 0.8,
+      "exitSec": 4.1,
+      "h": 120,
+      "id": "subject-callout",
+      "kind": "callout",
+      "motion": [
+        {
+          "keyframes": [
+            {
+              "t": 0.8,
+              "v": 0
+            },
+            {
+              "t": 1.35,
+              "v": 1
+            },
+            {
+              "t": 3.6,
+              "v": 1
+            },
+            {
+              "t": 4.1,
+              "v": 0
+            }
+          ],
+          "property": "opacity"
+        }
+      ],
+      "payload": {
+        "anchorX": 1440,
+        "anchorY": 270,
+        "color": "#F59E0B",
+        "fontFamily": "Inter",
+        "kind": "callout",
+        "subtitle": "38°N · Coastal horizon calibration",
+        "targetX": 1190,
+        "targetY": 450,
+        "textColor": "#F8FAFC",
+        "title": "Station 04 — Glass Dome",
+        "trackFocalPoint": {
+          "x": 0.62,
+          "y": 0.42
+        },
+        "trackMediaActorId": "still-plate"
+      },
+      "w": 420,
+      "x": 960,
+      "y": 540,
+      "zDepth": 40
+    },
+    {
+      "enterSec": 0,
+      "exitSec": 12.2,
+      "h": 1080,
+      "id": "doc-dust-actor",
+      "kind": "particles",
+      "payload": {
+        "emitterId": "doc-dust",
+        "kind": "particles"
+      },
+      "w": 1920,
+      "x": 960,
+      "y": 540,
+      "zDepth": 48
+    },
+    {
+      "enterSec": 0,
+      "exitSec": 8.2,
+      "h": 96,
+      "id": "doc-captions",
+      "kind": "caption",
+      "motion": [
+        {
+          "keyframes": [
+            {
+              "t": 0,
+              "v": 0
+            },
+            {
+              "t": 0.5,
+              "v": 1
+            },
+            {
+              "t": 7.8,
+              "v": 1
+            },
+            {
+              "t": 8.2,
+              "v": 0
+            }
+          ],
+          "property": "opacity"
+        }
+      ],
+      "payload": {
+        "bgColor": "#0B111B",
+        "bgOpacity": 0.72,
+        "color": "#F8FAFC",
+        "cues": [
+          {
+            "endSec": 3.8,
+            "id": "c1",
+            "startSec": 0.6,
+            "text": "Built where salt air meets curved glass.",
+            "words": [
+              {
+                "endSec": 1,
+                "startSec": 0.6,
+                "word": "Built"
+              },
+              {
+                "endSec": 1.35,
+                "startSec": 1,
+                "word": "where"
+              },
+              {
+                "endSec": 1.8,
+                "startSec": 1.35,
+                "word": "salt"
+              },
+              {
+                "endSec": 2.2,
+                "startSec": 1.8,
+                "word": "air"
+              },
+              {
+                "endSec": 2.65,
+                "startSec": 2.2,
+                "word": "meets"
+              },
+              {
+                "endSec": 3.2,
+                "startSec": 2.65,
+                "word": "curved"
+              },
+              {
+                "endSec": 3.8,
+                "startSec": 3.2,
+                "word": "glass."
+              }
+            ]
+          },
+          {
+            "endSec": 8.2,
+            "id": "c2",
+            "startSec": 4.2,
+            "text": "Every prism records the quiet curve of dawn.",
+            "words": [
+              {
+                "endSec": 4.7,
+                "startSec": 4.2,
+                "word": "Every"
+              },
+              {
+                "endSec": 5.2,
+                "startSec": 4.7,
+                "word": "prism"
+              },
+              {
+                "endSec": 5.75,
+                "startSec": 5.2,
+                "word": "records"
+              },
+              {
+                "endSec": 6.05,
+                "startSec": 5.75,
+                "word": "the"
+              },
+              {
+                "endSec": 6.6,
+                "startSec": 6.05,
+                "word": "quiet"
+              },
+              {
+                "endSec": 7.1,
+                "startSec": 6.6,
+                "word": "curve"
+              },
+              {
+                "endSec": 7.4,
+                "startSec": 7.1,
+                "word": "of"
+              },
+              {
+                "endSec": 8.2,
+                "startSec": 7.4,
+                "word": "dawn."
+              }
+            ]
+          }
+        ],
+        "fontFamily": "Inter",
+        "fontSize": 34,
+        "highlightActiveWord": true,
+        "highlightColor": "#F59E0B",
+        "kind": "caption",
+        "safeZoneBottomPct": 0.09,
+        "text": ""
+      },
+      "w": 1520,
+      "x": 960,
+      "y": 950,
+      "zDepth": 55
+    }
+  ],
+  "assets": [
+    {
+      "constraints": {
+        "aspect": "16:9",
+        "commercialSafeOnly": true,
+        "minDurationSec": 3.8,
+        "minHeight": 540,
+        "minWidth": 960
+      },
+      "fallbackAccent": "#F59E0B",
+      "fallbackColor": "#0F1722",
+      "fallbackLabel": "Horizon B-Roll",
+      "id": "broll-ocean",
+      "kind": "video",
+      "pinnedSha256": "f34cf1fe11f435d0cc2991a295f6923b61715558f65b11ed886cf4c3282b4270",
+      "query": "slow horizon light drift aerial",
+      "required": true,
+      "resolvedRef": "file:///app/applet/data/asset-locker/blobs/f3/f34cf1fe11f435d0cc2991a295f6923b61715558f65b11ed886cf4c3282b4270.mp4",
+      "source": "local"
+    },
+    {
+      "constraints": {
+        "commercialSafeOnly": true
+      },
+      "id": "doc-grain",
+      "kind": "overlay",
+      "pinnedSha256": "c86b31de5690c621eeb9e36340ee827f47d0be893d63e2ba62b52caf1ecac9a8",
+      "query": "dust motes film grain",
+      "required": false,
+      "resolvedRef": "file:///app/applet/data/asset-locker/blobs/c8/c86b31de5690c621eeb9e36340ee827f47d0be893d63e2ba62b52caf1ecac9a8.svg",
+      "source": "local"
+    },
+    {
+      "constraints": {
+        "commercialSafeOnly": true
+      },
+      "id": "doc-lut",
+      "kind": "lut",
+      "pinnedSha256": "cd6c31dc74cc2073bc71de8be7b29eae55d2435a1e533a573e457a04830e4c69",
+      "query": "warm editorial daylight",
+      "required": true,
+      "resolvedRef": "file:///app/applet/data/asset-locker/blobs/cd/cd6c31dc74cc2073bc71de8be7b29eae55d2435a1e533a573e457a04830e4c69.cube",
+      "source": "local"
+    },
+    {
+      "constraints": {
+        "commercialSafeOnly": true,
+        "minHeight": 540,
+        "minWidth": 960
+      },
+      "fallbackAccent": "#38BDF8",
+      "fallbackColor": "#192638",
+      "fallbackLabel": "Lens Detail",
+      "id": "grid-lens",
+      "kind": "image",
+      "pinnedSha256": "cf1afa7db70a07935198f096c72dab08dbe0f1c4480f2a5457ea734e5cb170a9",
+      "query": "optical glass prism macro detail",
+      "required": true,
+      "resolvedRef": "file:///app/applet/data/asset-locker/blobs/cf/cf1afa7db70a07935198f096c72dab08dbe0f1c4480f2a5457ea734e5cb170a9.png",
+      "source": "local"
+    },
+    {
+      "constraints": {
+        "commercialSafeOnly": true,
+        "minHeight": 540,
+        "minWidth": 960
+      },
+      "fallbackAccent": "#38BDF8",
+      "fallbackColor": "#112233",
+      "fallbackLabel": "Tide Study",
+      "id": "grid-tide",
+      "kind": "image",
+      "pinnedSha256": "3cac1aea392fad68c1e50f76e5a09b40db923cc48306d4921684a8fefd85981e",
+      "query": "calm ocean horizon blue hour",
+      "required": true,
+      "resolvedRef": "file:///app/applet/data/asset-locker/blobs/3c/3cac1aea392fad68c1e50f76e5a09b40db923cc48306d4921684a8fefd85981e.png",
+      "source": "local"
+    },
+    {
+      "constraints": {
+        "commercialSafeOnly": true,
+        "minDurationSec": 6
+      },
+      "id": "stem-doc-amb",
+      "kind": "audio_ambience",
+      "pinnedSha256": "cd6658d632e182d6f727303d1ef4a9fbc2ab8c90c919e4649a5d2cad0a57e9b7",
+      "query": "coastal wind ambience",
+      "required": false,
+      "resolvedRef": "file:///app/applet/data/asset-locker/blobs/cd/cd6658d632e182d6f727303d1ef4a9fbc2ab8c90c919e4649a5d2cad0a57e9b7.wav",
+      "source": "local"
+    },
+    {
+      "constraints": {
+        "commercialSafeOnly": true,
+        "minDurationSec": 6
+      },
+      "id": "stem-doc-music",
+      "kind": "audio_music",
+      "pinnedSha256": "8519ac679e8be0185a85890819339a035c9e50de68d91943bc200c29e6281d10",
+      "query": "warm reflective documentary score",
+      "required": true,
+      "resolvedRef": "file:///app/applet/data/asset-locker/blobs/85/8519ac679e8be0185a85890819339a035c9e50de68d91943bc200c29e6281d10.wav",
+      "source": "local"
+    },
+    {
+      "constraints": {
+        "commercialSafeOnly": true,
+        "minDurationSec": 3
+      },
+      "id": "stem-voice",
+      "kind": "audio_voice",
+      "pinnedSha256": "9f9711984b6394af37ec492294eaea56c0206229ad9884a2ea74d7dfe11236f7",
+      "query": "documentary narration voice stem",
+      "required": true,
+      "resolvedRef": "file:///app/applet/data/asset-locker/blobs/9f/9f9711984b6394af37ec492294eaea56c0206229ad9884a2ea74d7dfe11236f7.wav",
+      "source": "local"
+    },
+    {
+      "constraints": {
+        "aspect": "16:9",
+        "commercialSafeOnly": true,
+        "minHeight": 720,
+        "minWidth": 1280
+      },
+      "fallbackAccent": "#F59E0B",
+      "fallbackColor": "#1C2938",
+      "fallbackLabel": "Observatory Still",
+      "id": "still-observatory",
+      "kind": "image",
+      "pinnedSha256": "e8bfc2a12c6e0ddee73b60ca50fe52d22e4da6a7c52065e8a86acae13f2dd6c6",
+      "query": "coastal architecture twilight horizon still",
+      "required": true,
+      "resolvedRef": "file:///app/applet/data/asset-locker/blobs/e8/e8bfc2a12c6e0ddee73b60ca50fe52d22e4da6a7c52065e8a86acae13f2dd6c6.png",
+      "source": "local"
+    }
+  ],
+  "audio": {
+    "bpm": 88,
+    "exportStems": true,
+    "fadeOutSec": 1,
+    "foleyHits": [],
+    "loudnessTargetLufs": -14,
+    "masterGainDb": 0,
+    "seed": 4108,
+    "stems": [
+      {
+        "assetSlot": "stem-doc-amb",
+        "duckUnderVoice": true,
+        "endSec": 12,
+        "fadeInSec": 0.8,
+        "fadeOutSec": 1,
+        "gainDb": -11,
+        "id": "doc-amb-stem",
+        "jCutLeadSec": 0.35,
+        "lCutTrailSec": 0.4,
+        "loop": true,
+        "pan": 0,
+        "role": "ambience",
+        "startSec": 0
+      },
+      {
+        "assetSlot": "stem-doc-music",
+        "duckUnderVoice": true,
+        "endSec": 12,
+        "fadeInSec": 0.6,
+        "fadeOutSec": 1.2,
+        "gainDb": -4,
+        "id": "doc-music-stem",
+        "loop": true,
+        "pan": 0,
+        "role": "music",
+        "startSec": 0
+      },
+      {
+        "assetSlot": "stem-voice",
+        "endSec": 8.1,
+        "fadeInSec": 0.08,
+        "fadeOutSec": 0.25,
+        "gainDb": 0.5,
+        "id": "doc-voice-stem",
+        "jCutLeadSec": 0,
+        "pan": 0,
+        "role": "voice",
+        "startSec": 0.6
+      }
+    ],
+    "t0": 0
+  },
+  "beats": [
+    {
+      "end": 4.2,
+      "id": "doc-still",
+      "label": "Opening Still",
+      "role": "hook",
+      "start": 0,
+      "transitionStyle": "iris_portal"
+    },
+    {
+      "end": 8.4,
+      "id": "doc-grid",
+      "label": "Field Archive Grid",
+      "role": "proof",
+      "start": 4.2,
+      "transitionStyle": "match_morph"
+    },
+    {
+      "end": 12,
+      "id": "doc-broll-close",
+      "label": "Horizon Close",
+      "role": "resolve",
+      "start": 8.4,
+      "transitionStyle": "luminance_bloom"
+    }
+  ],
+  "camera": {
+    "driftAmp": 3,
+    "driftFreq": 0.26,
+    "x": [
+      {
+        "t": 0,
+        "v": 10
+      },
+      {
+        "t": 4.4,
+        "v": -12
+      },
+      {
+        "t": 8.6,
+        "v": 8
+      },
+      {
+        "t": 12,
+        "v": 0
+      }
+    ],
+    "y": [
+      {
+        "t": 0,
+        "v": -6
+      },
+      {
+        "t": 4.6,
+        "v": 8
+      },
+      {
+        "t": 12,
+        "v": 0
+      }
+    ],
+    "zoom": [
+      {
+        "t": 0,
+        "v": 1.02
+      },
+      {
+        "t": 4.4,
+        "v": 1.06
+      },
+      {
+        "t": 8.6,
+        "v": 1.01
+      },
+      {
+        "t": 12,
+        "v": 1
+      }
+    ]
+  },
+  "color": {
+    "palette": {
+      "accent": "#38BDF8",
+      "bg": "#0F1722",
+      "highlight": "#FEF3C7",
+      "ink": "#F8FAFC",
+      "primary": "#F59E0B",
+      "surface": "#1C2938"
+    },
+    "space": "oklab"
+  },
+  "emitters": [
+    {
+      "colors": [
+        "#FEF3C7",
+        "#38BDF8",
+        "#FFFFFF"
+      ],
+      "count": 20,
+      "endSec": 12,
+      "id": "doc-dust",
+      "originX": 960,
+      "originY": 540,
+      "preset": "pollen",
+      "seed": 4108,
+      "spreadX": 1840,
+      "spreadY": 1000,
+      "startSec": 0
+    }
+  ],
+  "exports": {
+    "format": "mp4",
+    "fps": 24,
+    "includeAudio": true,
+    "quality": "high",
+    "resolution": "480p",
+    "sampleRate": 48000
+  },
+  "matchLinks": [
+    {
+      "atSec": 4,
+      "durationSec": 0.6,
+      "fromActorId": "still-plate",
+      "id": "ml-still-grid",
+      "mode": "iris_portal",
+      "toActorId": "doc-media-grid"
+    },
+    {
+      "atSec": 8.15,
+      "durationSec": 0.65,
+      "fromActorId": "doc-media-grid",
+      "id": "ml-grid-broll",
+      "mode": "morph",
+      "toActorId": "ocean-broll-close"
+    }
+  ],
+  "meta": {
+    "aspect": "16:9",
+    "author": "Moven Studio",
+    "fps": 24,
+    "id": "documentary-media-essay",
+    "motionStyle": "atmospheric_story",
+    "resolution": "480p",
+    "seed": 4108,
+    "stage": "final",
+    "subtitle": "Stage 2 editorial documentary with focal Ken Burns, bento grid, B-roll, tracked callout, J/L cuts, sidechain ducking, and captions",
+    "title": "Salt & Glass — Coastal Observatories"
+  },
+  "mv": "MV2",
+  "post": {
+    "bloom": {
+      "enabled": true,
+      "radius": 22,
+      "strength": 0.2,
+      "threshold": 0.8
+    },
+    "grainAmount": 0.024,
+    "lutAssetSlot": "doc-lut",
+    "lutStrength": 0.52,
+    "opticalOverlay": {
+      "assetSlot": "doc-grain",
+      "blendMode": "soft-light",
+      "opacity": 0.16
+    },
+    "vignette": 0.22
+  },
+  "version": "2.0.0"
+}

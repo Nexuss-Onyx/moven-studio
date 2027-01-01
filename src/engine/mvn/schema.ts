@@ -20,14 +20,18 @@ import type {
   MvProgram,
 } from '../mv/schema';
 import type {
+  AssetCreditRecord,
   AudioEnvelopeTable,
+  MediaAuditMetrics,
   MotionRenderPlanV2,
   MvProgramV2,
+  MvV2AssetKind,
+  ResolvedAssetManifest,
 } from '../mv/v2/schema';
 import type { FilmAuditReport } from './auditor';
 
 export const MVN_MAGIC = 'MVN2';
-export const MVN_VERSION = '2.2.0';
+export const MVN_VERSION = '2.3.0';
 
 export interface MvnChapter {
   id: string;
@@ -158,7 +162,7 @@ export interface MvnSceneAct {
 
 export interface MvnAssetRef {
   id: string;
-  kind: 'font' | 'vector' | 'image' | 'video' | 'audio' | 'shader' | 'lut';
+  kind: 'font' | 'vector' | 'image' | 'video' | 'audio' | 'shader' | 'lut' | MvV2AssetKind;
   query: string;
   source: 'procedural' | 'moven-assets' | 'inline';
   uri?: string;
@@ -287,6 +291,12 @@ export interface CompiledMvnFile {
   };
   /** Resolved asset slot manifest entries with fallback status */
   assetManifest?: CompiledAssetEntry[];
+  /** Stage 2 content-addressed resolved local asset manifest (offline-ready) */
+  resolvedAssets?: ResolvedAssetManifest;
+  /** Stage 2 license & attribution credit records */
+  credits?: AssetCreditRecord[];
+  /** Stage 2 media, licensing, resolution, and loudness audit metrics */
+  mediaAuditMetrics?: MediaAuditMetrics;
   /** Normalized caption track for frame renderer & export subtitles */
   captionTrack?: CompiledCaptionEntry[];
   /** Export profile defaults carried inside the bundle */

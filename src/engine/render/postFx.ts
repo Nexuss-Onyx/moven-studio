@@ -4,7 +4,15 @@
 
 import { hash2D } from '../mv/primitives/boil';
 import { evalColorTrack, withAlpha } from '../mv/primitives/colorOklab';
-import type { EvaluatedActorState, LightActorPayload, MvV2ColorSpace, MvV2PostFxSpec } from '../mv/v2/schema';
+import type {
+  EvaluatedActorState,
+  LightActorPayload,
+  MvV2ColorSpace,
+  MvV2PostFxSpec,
+  ResolvedAssetManifest,
+} from '../mv/v2/schema';
+import type { MediaAssetCache } from './drawMedia';
+import { applyLut3dToImageData, getCachedLut, parseCubeLut } from './lut';
 
 export function drawLightActor(
   ctx: CanvasRenderingContext2D,
@@ -78,7 +86,9 @@ export function applyPostFx(
   post: MvV2PostFxSpec,
   frameIndex: number,
   audioRms: number,
-  accentColor: string
+  accentColor: string,
+  manifest?: ResolvedAssetManifest,
+  mediaCache?: MediaAssetCache,
 ): void {
   // Subtle audio-breathing optical bloom halo around frame core
   if (post.bloom?.enabled && post.bloom.strength > 0) {
@@ -92,6 +102,44 @@ export function applyPostFx(
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
     ctx.restore();
+  }
+
+  // Stage 2: Optical light-leak / grain / dust overlay SVG (composited cleanly, zero pixel readback)
+  if (post.opticalOverlay?.assetSlot && manifest && mediaCache) {
+    const entry = manifest.entries.find((e) => e.slotId === post.opticalOverlay!.assetSlot);
+    const img = entry ? mediaCache.images.get(entry.sha256) : undefined;
+    if (img) {
+      ctx.save();
+      ctx.globalCompositeOperation = (post.opticalOverlay.blendMode ?? 'screen') as GlobalCompositeOperation;
+      ctx.globalAlpha = Math.max(0, Math.min(1, post.opticalOverlay.opacity ?? 0.32));
+      ctx.drawImage(img, 0, 0, w, h);
+      ctx.restore();
+    }
+  }
+
+  // Stage 2: Global 3D .cube LUT pass — strictly bypassed when strength <= 0 or no LUT bound
+  if (post.lutAssetSlot && (post.lutStrength ?? 0) > 0.005 && manifest) {
+    const entry = manifest.entries.find((e) => e.slotId === post.lutAssetSlot);
+    if (entry) {
+      let lut = mediaCache?.luts.get(entry.sha256) ?? getCachedLut(entry.sha256);
+      if (!lut && entry.inlineText) {
+        try {
+          lut = parseCubeLut(entry.inlineText, entry.sha256);
+          mediaCache?.luts.set(entry.sha256, lut);
+        } catch {
+          lut = undefined;
+        }
+      }
+      if (lut && w > 0 && h > 0) {
+        try {
+          const imgData = ctx.getImageData(0, 0, Math.round(w), Math.round(h));
+          applyLut3dToImageData(imgData, lut, post.lutStrength ?? 1);
+          ctx.putImageData(imgData, 0, 0);
+        } catch {
+          // Cross-origin tainted canvas guard
+        }
+      }
+    }
   }
 
   // Cinematic edge vignette

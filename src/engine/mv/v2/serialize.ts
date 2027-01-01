@@ -30,6 +30,14 @@ export function normalizeMv2(program: MvProgramV2): MvProgramV2 {
     matchLinks: [...program.matchLinks].sort((a, b) => a.atSec - b.atSec || a.id.localeCompare(b.id)),
     emitters: [...program.emitters].sort((a, b) => a.startSec - b.startSec || a.id.localeCompare(b.id)),
     assets: [...program.assets].sort((a, b) => a.id.localeCompare(b.id)),
+    audio: program.audio.stems
+      ? {
+          ...program.audio,
+          stems: [...program.audio.stems].sort(
+            (a, b) => a.startSec - b.startSec || a.id.localeCompare(b.id)
+          ),
+        }
+      : program.audio,
   };
 }
 

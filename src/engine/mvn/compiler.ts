@@ -25,7 +25,10 @@ import {
 import {
   compileMv2ToRenderPlan,
   evaluateRenderPlanV2Frame,
+  type AssetCreditRecord,
+  type AudioEnvelopeTable,
   type MvProgramV2,
+  type ResolvedAssetManifest,
 } from '../mv/v2';
 import { auditMv2Plan, auditMvnProgram } from './auditor';
 import { computeChecksum } from './hash';
@@ -216,7 +219,14 @@ export function synthesizeRenderPlanFromLegacy(program: MvnSourceProgram): Motio
     })),
     assets: program.assets.map((a) => ({
       id: a.id,
-      kind: a.kind === 'audio' ? 'audio_music' : a.kind === 'vector' || a.kind === 'shader' ? 'graphic' : a.kind,
+      kind:
+        a.kind === 'audio' || a.kind === 'audio_ambience'
+          ? 'audio_music'
+          : a.kind === 'audio_voice'
+            ? 'voice'
+            : a.kind === 'vector' || a.kind === 'shader' || a.kind === 'svg' || a.kind === 'displacement'
+              ? 'graphic'
+              : a.kind,
       query: a.query,
       source: a.source === 'inline' ? 'local' : a.source,
       resolvedUri: a.uri,
@@ -416,11 +426,20 @@ export function compileMvToMvn(
 }
 
 /**
- * Compile a Stage 1 v2 continuous `.mv` (`MV2`) program into a self-contained `MVN2.2` bundle.
+ * Compile a Stage 1 v2 / Stage 2 continuous `.mv` (`MV2`) program into a self-contained `MVN2.3` bundle.
  */
 export function compileMv2ToMvn(
   mv2: MvProgramV2,
-  options?: { scriptRef?: MvnScriptRef; skipAudioRender?: boolean; audioSampleRate?: number }
+  options?: {
+    scriptRef?: MvnScriptRef;
+    skipAudioRender?: boolean;
+    audioSampleRate?: number;
+    resolvedAssets?: ResolvedAssetManifest;
+    credits?: AssetCreditRecord[];
+    audioEnvelopesOverride?: AudioEnvelopeTable;
+    measuredLufs?: number;
+    truePeakDbTp?: number;
+  }
 ): {
   ok: boolean;
   bundle: CompiledMvnFile | null;
@@ -430,6 +449,9 @@ export function compileMv2ToMvn(
   const planRes = compileMv2ToRenderPlan(mv2, {
     skipAudioRender: options?.skipAudioRender,
     audioSampleRate: options?.audioSampleRate ?? 24000,
+    resolvedAssets: options?.resolvedAssets,
+    credits: options?.credits,
+    audioEnvelopesOverride: options?.audioEnvelopesOverride,
   });
 
   if (!planRes.ok || !planRes.plan) {
@@ -446,7 +468,14 @@ export function compileMv2ToMvn(
   }
 
   const plan = planRes.plan;
-  const { report: audit, metrics: motionAuditMetrics } = auditMv2Plan(plan, evaluateRenderPlanV2Frame);
+  const { report: audit, metrics: motionAuditMetrics, mediaMetrics: mediaAuditMetrics } = auditMv2Plan(
+    plan,
+    evaluateRenderPlanV2Frame,
+    {
+      measuredLufs: options?.measuredLufs,
+      truePeakDbTp: options?.truePeakDbTp,
+    }
+  );
   const pal = mv2.color.palette;
 
   const acts: MvnSceneAct[] = plan.beats.map((b) => ({
@@ -464,6 +493,41 @@ export function compileMv2ToMvn(
       ink: pal.ink ?? '#F8FAFC',
     },
   }));
+
+  const mapAssetKind = (
+    k: MvProgramV2['assets'][number]['kind']
+  ): CompiledMvnFile['assetManifest'] extends Array<infer T> | undefined
+    ? T extends { kind: infer K }
+      ? K
+      : never
+    : never => {
+    switch (k) {
+      case 'audio_ambience':
+      case 'audio_music':
+        return 'audio_music';
+      case 'audio_sfx':
+        return 'audio_sfx';
+      case 'audio_voice':
+        return 'voice';
+      case 'svg':
+      case 'displacement':
+      case 'font':
+        return 'graphic';
+      case 'lut':
+        return 'lut';
+      case 'overlay':
+        return 'overlay';
+      case 'video':
+        return 'video';
+      case 'image':
+      default:
+        return 'image';
+    }
+  };
+
+  const manifestBySlot = new Map(
+    (options?.resolvedAssets?.entries ?? []).map((e) => [e.slotId, e] as const)
+  );
 
   const sourceProgram: MvnSourceProgram = {
     id: plan.id,
@@ -493,14 +557,22 @@ export function compileMv2ToMvn(
       gain: f.vel ? f.vel / 127 : 0.7,
       pitch: f.pitch,
     })),
-    assets: plan.assets.map((a) => ({
-      id: a.id,
-      kind: a.kind === 'audio_music' || a.kind === 'audio_sfx' ? 'audio' : a.kind,
-      query: a.query,
-      source: a.source === 'procedural' ? 'procedural' : a.source === 'inline' ? 'inline' : 'moven-assets',
-      uri: a.resolvedRef,
-      fallbackPreset: a.fallbackLabel,
-    })),
+    assets: plan.assets.map((a) => {
+      const pinned = manifestBySlot.get(a.id);
+      return {
+        id: a.id,
+        kind: a.kind,
+        query: a.query,
+        source:
+          pinned?.source === 'procedural' || a.source === 'procedural'
+            ? 'procedural'
+            : pinned?.source === 'inline' || a.source === 'inline'
+              ? 'inline'
+              : 'moven-assets',
+        uri: pinned?.localUri ?? a.resolvedRef,
+        fallbackPreset: a.fallbackLabel,
+      };
+    }),
     scriptRef: options?.scriptRef,
     motionProgramV2: mv2,
     exportProfile: {
@@ -510,7 +582,7 @@ export function compileMv2ToMvn(
       fps: mv2.exports.fps,
       includeAudio: mv2.exports.includeAudio,
     },
-    sourceCode: `// MV2 Continuous Cinema compiled into MVN2.2 (${plan.id})\n`,
+    sourceCode: `// MV2 Continuous Cinema compiled into MVN${MVN_VERSION} (${plan.id})\n`,
     palette: {
       cream: pal.bg ?? '#F7F5F0',
       ink: pal.ink ?? '#171917',
@@ -538,7 +610,26 @@ export function compileMv2ToMvn(
   for (const hit of mv2.audio.foleyHits) {
     ops.push({ op: 'AUDIO_CUE', t: hit.atSec, targetId: hit.id, payload: hit.fx });
   }
+  for (const stem of mv2.audio.stems ?? []) {
+    ops.push({ op: 'AUDIO_CUE', t: stem.startSec, targetId: stem.id, payload: stem.role });
+  }
+  for (const slot of plan.assets) {
+    const pinned = manifestBySlot.get(slot.id);
+    ops.push({
+      op: 'ASSET_BIND',
+      t: 0,
+      targetId: slot.id,
+      payload: pinned ? `${pinned.source}:${pinned.sha256.slice(0, 12)}` : slot.source,
+    });
+  }
   ops.sort((a, b) => a.t - b.t || a.op.localeCompare(b.op) || a.targetId.localeCompare(b.targetId));
+
+  const sortedAssetHashes = [...(options?.resolvedAssets?.entries ?? [])]
+    .sort((a, b) => a.slotId.localeCompare(b.slotId))
+    .map((e) => [e.slotId, e.sha256, e.source]);
+  const sortedStemSpecs = [...(mv2.audio.stems ?? [])]
+    .sort((a, b) => a.startSec - b.startSec || a.id.localeCompare(b.id))
+    .map((s) => [s.id, s.assetSlot, s.role, s.startSec, s.endSec ?? null, s.gainDb, s.pan, s.trimInSec ?? 0, s.trimOutSec ?? null]);
 
   const hashPayload = JSON.stringify({
     id: plan.id,
@@ -548,6 +639,10 @@ export function compileMv2ToMvn(
     matchLinks: plan.matchLinks,
     emitters: plan.bakedEmitters.length,
     audioEvents: plan.audioEventCount,
+    assetHashes: sortedAssetHashes,
+    audioStems: sortedStemSpecs,
+    loudnessTargetLufs: plan.loudnessTargetLufs ?? null,
+    lutAssetSlot: plan.post.lutAssetSlot ?? null,
   });
   const checksum = computeChecksum(hashPayload);
 
@@ -561,15 +656,31 @@ export function compileMv2ToMvn(
     renderPlanV2: plan,
     audioEnvelopes: plan.audioEnvelopes,
     motionAuditMetrics,
-    assetManifest: plan.assets.map((a) => ({
-      id: a.id,
-      kind: a.kind === 'lut' || a.kind === 'font' ? 'graphic' : a.kind,
-      query: a.query,
-      source: a.source === 'unresolved' ? 'moven-assets' : a.source === 'inline' ? 'local' : 'procedural',
-      resolvedUri: a.resolvedRef,
-      status: a.source === 'procedural' ? 'procedural' : a.resolvedRef ? 'resolved' : 'fallback_warning',
-      fallback: { mode: 'procedural_frame', label: a.fallbackLabel ?? a.id },
-    })),
+    mediaAuditMetrics,
+    resolvedAssets: options?.resolvedAssets,
+    credits: options?.credits,
+    assetManifest: plan.assets.map((a) => {
+      const pinned = manifestBySlot.get(a.id);
+      return {
+        id: a.id,
+        kind: mapAssetKind(a.kind),
+        query: a.query,
+        source:
+          pinned?.source === 'procedural' || a.source === 'procedural'
+            ? 'procedural'
+            : pinned?.source === 'inline' || a.source === 'inline' || pinned?.source === 'locker'
+              ? 'local'
+              : 'moven-assets',
+        resolvedUri: pinned?.localUri ?? a.resolvedRef,
+        status:
+          pinned?.source === 'procedural' || a.source === 'procedural'
+            ? 'procedural'
+            : pinned?.source === 'locker' || pinned?.source === 'inline' || a.resolvedRef
+              ? 'resolved'
+              : 'fallback_warning',
+        fallback: { mode: 'procedural_frame', label: a.fallbackLabel ?? a.id },
+      };
+    }),
     captionTrack: [],
     exportProfile: sourceProgram.exportProfile,
     scriptRef: options?.scriptRef,
@@ -603,7 +714,7 @@ export function compileMv2ToMvn(
       {
         level: 'info',
         code: 'MVN2_V2_OK',
-        message: `Compiled MV2 continuous world: ${plan.actors.length} actors, ${plan.matchLinks.length} match links, ${plan.bakedEmitters.length} baked emitters, ${plan.audioEventCount} audio events · Audit ${audit.score}/100 (${checksum.slice(0, 8)}).`,
+        message: `Compiled MV2 continuous world (MVN${MVN_VERSION}): ${plan.actors.length} actors, ${plan.matchLinks.length} match links, ${plan.bakedEmitters.length} baked emitters, ${plan.assets.length} asset slots, ${plan.audioEventCount} audio events · Audit ${audit.score}/100 (${audit.checks.length} gates, ${checksum.slice(0, 8)}).`,
       },
     ],
   };
@@ -782,7 +893,14 @@ export function deserializeMvn(raw: string): MvnCompileResult {
 
   // Re-validate and re-compile to guarantee runtime spline, renderPlan & checksum safety
   const recompiled = parsed.program.motionProgramV2
-    ? compileMv2ToMvn(parsed.program.motionProgramV2, { scriptRef: parsed.scriptRef })
+    ? compileMv2ToMvn(parsed.program.motionProgramV2, {
+        scriptRef: parsed.scriptRef,
+        resolvedAssets: parsed.resolvedAssets,
+        credits: parsed.credits,
+        audioEnvelopesOverride: parsed.resolvedAssets ? parsed.audioEnvelopes : undefined,
+        measuredLufs: parsed.mediaAuditMetrics?.audioLufs,
+        truePeakDbTp: parsed.mediaAuditMetrics?.audioTruePeakDbTp,
+      })
     : compileMvn(parsed.program);
   if (recompiled.ok && recompiled.bundle && parsed.checksum && recompiled.bundle.checksum !== parsed.checksum) {
     diagnostics.push({

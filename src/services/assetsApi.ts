@@ -283,3 +283,153 @@ export async function syncAssetsApi(): Promise<Record<string, unknown>> {
 export function buildSafeProxyUrl(targetHttpsUrl: string): string {
   return `/api/v1/fetch?url=${encodeURIComponent(targetHttpsUrl)}`;
 }
+
+// ── Stage 2: Asset Locker & Slot Resolver clients ──────────────────────────
+
+import type {
+  AssetCreditRecord,
+  MvProgramV2,
+  MvV2AssetKind,
+  ResolvedAssetEntry,
+  ResolvedAssetManifest,
+} from '../engine/mv/v2/schema';
+
+export interface LockerBlobRecord {
+  sha256: string;
+  kind: MvV2AssetKind;
+  mimeType: string;
+  bytes: number;
+  ext: string;
+  provider: string;
+  sourceUrl?: string;
+  width?: number;
+  height?: number;
+  durationSec?: number;
+  fps?: number;
+  hasAlpha?: boolean;
+  hasAudio?: boolean;
+  codec?: string;
+  sampleRate?: number;
+  channels?: number;
+  fontFamily?: string;
+  sanitizedSvg?: string;
+  svgPaths?: string[];
+  pinned: boolean;
+  license: {
+    id: string;
+    author?: string;
+    sourceUrl?: string;
+    attributionRequired: boolean;
+    attributionText?: string;
+  };
+  fetchedAt: string;
+  lastUsedAt: string;
+}
+
+export interface LockerListResult {
+  items: LockerBlobRecord[];
+  totalBytes: number;
+  quotaBytes: number;
+  pinnedCount: number;
+}
+
+export interface ResolveSlotsResponse {
+  manifest: ResolvedAssetManifest;
+  credits: AssetCreditRecord[];
+  creditsMarkdown: string;
+  diagnostics: Array<{ level: 'error' | 'warning' | 'info'; code: string; slotId: string; message: string }>;
+  stats: {
+    totalSlots: number;
+    pinnedHits: number;
+    searchHits: number;
+    liveHits: number;
+    proceduralHits: number;
+    unresolvedErrors: number;
+  };
+}
+
+export async function listLockerBlobsApi(kind?: MvV2AssetKind): Promise<LockerListResult> {
+  const qs = kind ? `?kind=${encodeURIComponent(kind)}` : '';
+  const { data, meta } = await getAssetJson<LockerBlobRecord[]>(`/api/v1/locker${qs}`);
+  return {
+    items: data,
+    totalBytes: Number(meta?.totalBytes ?? 0),
+    quotaBytes: Number(meta?.quotaBytes ?? 0),
+    pinnedCount: Number(meta?.pinnedCount ?? 0),
+  };
+}
+
+export async function pinLockerAssetApi(payload: {
+  kind: MvV2AssetKind;
+  url?: string;
+  generator?: {
+    type: 'lut' | 'sfx' | 'background' | 'overlay' | 'noise' | 'displacement';
+    id: string;
+    durationSec?: number;
+    seed?: number;
+    color?: string;
+  };
+  slotId?: string;
+  provider?: string;
+  pinned?: boolean;
+  license?: {
+    id: string;
+    author?: string;
+    sourceUrl?: string;
+    attributionRequired?: boolean;
+    attributionText?: string;
+  };
+}): Promise<ResolvedAssetEntry> {
+  const { data } = await postAssetJson<ResolvedAssetEntry>('/api/v1/locker/pin', payload);
+  return data;
+}
+
+export async function uploadLockerFileApi(payload: {
+  kind: MvV2AssetKind;
+  filename?: string;
+  mimeType?: string;
+  dataBase64: string;
+  slotId?: string;
+  fontFamily?: string;
+  licenseId?: string;
+  author?: string;
+}): Promise<ResolvedAssetEntry> {
+  const { data } = await postAssetJson<ResolvedAssetEntry>('/api/v1/locker/upload', payload);
+  return data;
+}
+
+export async function deleteLockerBlobApi(sha256: string): Promise<{ ok: boolean }> {
+  const res = await fetch(`/api/v1/locker/${encodeURIComponent(sha256)}`, {
+    method: 'DELETE',
+    headers: { Accept: 'application/json' },
+  });
+  const body = (await res.json()) as AssetEnvelope<{ ok: boolean }>;
+  if (!res.ok || !body.ok) {
+    throw new Error(body.error?.message || `Failed to delete blob (${res.status}).`);
+  }
+  return body.data;
+}
+
+export async function gcLockerBlobsApi(targetBytes?: number): Promise<{
+  evictedCount: number;
+  freedBytes: number;
+  remainingBytes: number;
+}> {
+  const { data } = await postAssetJson<{
+    evictedCount: number;
+    freedBytes: number;
+    remainingBytes: number;
+  }>('/api/v1/locker/gc', targetBytes !== undefined ? { targetBytes } : {});
+  return data;
+}
+
+export async function resolveSlotsApi(params: {
+  mv2: MvProgramV2;
+  includeLive?: boolean;
+  offlineOnly?: boolean;
+  commercialSafeOnly?: boolean;
+}): Promise<ResolveSlotsResponse> {
+  const { data } = await postAssetJson<ResolveSlotsResponse>('/api/v1/resolve-slots', params);
+  return data;
+}
+

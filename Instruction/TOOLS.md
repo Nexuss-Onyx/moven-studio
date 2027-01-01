@@ -3,9 +3,9 @@
 > **Load this with `Instruction/README.md` before any stage instruction.** Applies to all 11 agents and every runtime session.
 > Stage instructions define **what to think and produce**; this file defines **how to interact, clarify, write artifacts, and obtain approval**.
 >
-> **Implementation status (live):** `server/tools/registry.ts` is the single source of truth for all 10 runtime tools exposed under `/api/tools/*` (discovery at `GET /api/tools/schemas`, generic invoke at `POST /api/tools/invoke/:name`). Every tool schema in §8 below matches `registry.ts` verbatim and is enforced by automated parity tests in `src/engine/studio/modify.test.ts`.
+> **Implementation status (live):** `server/tools/registry.ts` is the single source of truth for all 14 runtime tools exposed under `/api/tools/*` (discovery at `GET /api/tools/schemas`, generic invoke at `POST /api/tools/invoke/:name`). Every tool schema in §8 below matches `registry.ts` verbatim and is enforced by automated parity tests in `src/engine/studio/modify.test.ts`.
 >
-> **Stage 1 Film-Language Specs:** Authoring and compile contracts live in [`SKILLS_MVS.md`](SKILLS_MVS.md), [`SKILLS_MV.md`](SKILLS_MV.md), and [`SKILLS_MVN.md`](SKILLS_MVN.md). Compile/export routes are exposed at `/api/render/*`.
+> **Film-Language & Asset Specs:** Authoring and compile contracts live in [`SKILLS_MVS.md`](SKILLS_MVS.md), [`SKILLS_MV.md`](SKILLS_MV.md), [`SKILLS_MVN.md`](SKILLS_MVN.md), and [`SKILLS_ASSETS.md`](SKILLS_ASSETS.md). Compile/export routes are exposed at `/api/render/*`; asset & locker routes at `/api/v1/*`.
 
 ---
 
@@ -165,6 +165,10 @@ Single source of truth: `server/tools/registry.ts` mounted at `/api/tools` via `
 | `apply_modification` | — | `POST /api/tools/modify/apply` | Deterministic op execution, clamps, resync, checksums, revision |
 | `rollback_modification` | — | `POST /api/tools/modify/rollback` | Restore creative snapshot and append reversible rollback revision |
 | `list_revisions` | — | `GET /api/tools/modify/revisions` (or `POST`) | Inspect multi-turn revision history |
+| `search_assets` | — | `POST /api/tools/invoke/search_assets` | Search shared asset index with category, kind, and commercial-safety filters |
+| `resolve_asset_slots` | — | `POST /api/tools/invoke/resolve_asset_slots` | Resolve MV2 asset slots into a pinned offline manifest and credits.md |
+| `pin_asset` | — | `POST /api/tools/invoke/pin_asset` | Pin an allowlisted URL or built-in procedural generator into AssetLocker |
+| `inspect_locker` | — | `POST /api/tools/invoke/inspect_locker` | Inspect offline content-addressed AssetLocker inventory and quota |
 
 Schema discovery: `GET /api/tools/schemas` returns `{ "tools": [...] }` matching the exact definitions below.
 
@@ -668,6 +672,196 @@ Schema discovery: `GET /api/tools/schemas` returns `{ "tools": [...] }` matching
           "sessionId": {
             "type": "string",
             "description": "Optional session or project ID to inspect cached server revisions."
+          }
+        }
+      }
+    },
+    {
+      "name": "search_assets",
+      "description": "Search the shared Moven Studio asset index across seed catalog, hydrated presets, and procedural generators with optional category, kind, and commercial-safety filtering.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search keywords (empty lists top matches)."
+          },
+          "category": {
+            "type": "string",
+            "description": "Optional category ID filter (e.g. sound, visuals, typography-color, textures-overlays)."
+          },
+          "kind": {
+            "type": "string",
+            "description": "Optional resource kind filter (e.g. image, video, sfx, lut, font, icon)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Maximum results to return (default 12)."
+          },
+          "commercialSafeOnly": {
+            "type": "boolean",
+            "description": "Exclude non-commercial (NC) licenses when true."
+          }
+        }
+      }
+    },
+    {
+      "name": "resolve_asset_slots",
+      "description": "Resolve all abstract MvProgramV2.assets[] slots into a pinned, offline-ready ResolvedAssetManifest with deterministic ranking, procedural fallback, and credits.md generation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mv2": {
+            "type": "object",
+            "description": "MV2 program JSON document containing assets[] slots."
+          },
+          "offlineOnly": {
+            "type": "boolean",
+            "description": "Disallow remote network fetches and use locker/procedural fallback only."
+          },
+          "includeLive": {
+            "type": "boolean",
+            "description": "Allow bounded zero-key live provider lookup when offlineOnly is false."
+          },
+          "commercialSafeOnly": {
+            "type": "boolean",
+            "description": "Hard-filter out non-commercial assets (default true)."
+          },
+          "useFileUris": {
+            "type": "boolean",
+            "description": "Emit local file:// URIs suitable for headless rendering."
+          }
+        },
+        "required": [
+          "mv2"
+        ]
+      }
+    },
+    {
+      "name": "pin_asset",
+      "description": "Pin an asset into the content-addressed offline AssetLocker from either an allowlisted URL or a deterministic built-in procedural generator (lut, sfx, background, overlay, noise, displacement).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video",
+              "svg",
+              "audio_music",
+              "audio_sfx",
+              "audio_ambience",
+              "audio_voice",
+              "font",
+              "lut",
+              "overlay",
+              "displacement"
+            ],
+            "description": "Asset slot kind stored in the locker."
+          },
+          "url": {
+            "type": "string",
+            "description": "Allowlisted remote HTTPS URL to fetch, verify, and pin."
+          },
+          "generator": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "lut",
+                  "sfx",
+                  "background",
+                  "overlay",
+                  "noise",
+                  "displacement"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "durationSec": {
+                "type": "number"
+              },
+              "seed": {
+                "type": "integer"
+              },
+              "color": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "description": "Built-in procedural generator spec when pinning offline."
+          },
+          "slotId": {
+            "type": "string",
+            "description": "Optional logical slot ID to label the resolved entry."
+          },
+          "provider": {
+            "type": "string",
+            "description": "Optional provider name override."
+          },
+          "pinned": {
+            "type": "boolean",
+            "description": "Protect blob from LRU cache eviction (default true)."
+          },
+          "license": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "author": {
+                "type": "string"
+              },
+              "sourceUrl": {
+                "type": "string"
+              },
+              "attributionRequired": {
+                "type": "boolean"
+              },
+              "attributionText": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      }
+    },
+    {
+      "name": "inspect_locker",
+      "description": "Inspect the offline content-addressed AssetLocker inventory, optionally filtered by asset kind, including totalBytes, quotaBytes, and pinnedCount.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video",
+              "svg",
+              "audio_music",
+              "audio_sfx",
+              "audio_ambience",
+              "audio_voice",
+              "font",
+              "lut",
+              "overlay",
+              "displacement"
+            ],
+            "description": "Optional asset kind filter."
           }
         }
       }

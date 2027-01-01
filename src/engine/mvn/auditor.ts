@@ -189,15 +189,57 @@ export interface MotionAuditMetrics {
   hasAudioStem: boolean;
 }
 
+export interface AuditMv2Options {
+  /** Measured integrated loudness in LUFS (from multi-track mixer) */
+  measuredLufs?: number;
+  /** Measured true peak in dBTP (from multi-track mixer) */
+  truePeakDbTp?: number;
+}
+
+function isNetworkUri(uri: string | undefined): boolean {
+  if (!uri) return false;
+  const trimmed = uri.trim();
+  return /^https?:\/\//i.test(trimmed) || /^\/\//.test(trimmed);
+}
+
+function estimateActorMaxDisplaySize(actor: import('../mv/v2/schema').MvV2Actor): { w: number; h: number } {
+  let maxScaleX = actor.scale ?? 1;
+  let maxScaleY = actor.scale ?? 1;
+  let maxW = actor.w;
+  let maxH = actor.h;
+  for (const tr of actor.motion ?? []) {
+    if (tr.property === 'scale') {
+      for (const k of tr.keyframes) {
+        maxScaleX = Math.max(maxScaleX, k.v);
+        maxScaleY = Math.max(maxScaleY, k.v);
+      }
+    } else if (tr.property === 'scaleX') {
+      for (const k of tr.keyframes) maxScaleX = Math.max(maxScaleX, k.v);
+    } else if (tr.property === 'scaleY') {
+      for (const k of tr.keyframes) maxScaleY = Math.max(maxScaleY, k.v);
+    } else if (tr.property === 'w') {
+      for (const k of tr.keyframes) maxW = Math.max(maxW, k.v);
+    } else if (tr.property === 'h') {
+      for (const k of tr.keyframes) maxH = Math.max(maxH, k.v);
+    }
+  }
+  return { w: Math.max(1, maxW * maxScaleX), h: Math.max(1, maxH * maxScaleY) };
+}
+
 /**
- * 10 Quantitative Anti-Slideshow Audit Gates for Stage 1 v2 (`MV2`) continuous worlds.
- * Measures real world continuity, depth separation, camera life, kinetic typography,
- * perceptual OkLab color, physics emitters, match links, and audio sync.
+ * 16 Quantitative Audit Gates for Stage 1 v2 + Stage 2 (`MV2` / `MVN2.3`):
+ *   - Gates 1–10: Continuous-world anti-slideshow motion & craft gates
+ *   - Gates 11–16: Media resolution, video fit, pinned manifest, licensing, loudness, zero-network export
  */
 export function auditMv2Plan(
   plan: import('../mv/v2/schema').MotionRenderPlanV2,
-  evaluateFrame: (plan: import('../mv/v2/schema').MotionRenderPlanV2, t: number) => import('../mv/v2/schema').EvaluatedFrameV2
-): { report: FilmAuditReport; metrics: MotionAuditMetrics } {
+  evaluateFrame: (plan: import('../mv/v2/schema').MotionRenderPlanV2, t: number) => import('../mv/v2/schema').EvaluatedFrameV2,
+  opts?: AuditMv2Options
+): {
+  report: FilmAuditReport;
+  metrics: MotionAuditMetrics;
+  mediaMetrics: import('../mv/v2/schema').MediaAuditMetrics;
+} {
   const checks: AuditCheck[] = [];
   const duration = Math.max(0.5, plan.duration);
   const beatCount = Math.max(1, plan.beats.length);
@@ -324,14 +366,255 @@ export function auditMv2Plan(
     detail: `Closing beat holds ${hold.toFixed(2)}s (max energy spike ${Math.round(maxEnergyJump)} px/s).`,
   });
 
+  // --- Stage 2 Gates (11–16) ---
+  const manifest = plan.resolvedAssets;
+  const manifestBySlot = new Map<string, import('../mv/v2/schema').ResolvedAssetEntry>();
+  for (const entry of manifest?.entries ?? []) {
+    manifestBySlot.set(entry.slotId, entry);
+  }
+
+  let pinnedCount = 0;
+  let proceduralCount = 0;
+  let fallbackCount = 0;
+  const unresolvedRequired: string[] = [];
+
+  for (const slot of plan.assets) {
+    const entry = manifestBySlot.get(slot.id);
+    if (entry) {
+      if (entry.source === 'locker' || entry.source === 'inline') {
+        if (entry.sha256 && entry.sha256.length >= 16) pinnedCount++;
+        else if (slot.required) unresolvedRequired.push(slot.id);
+      } else if (entry.source === 'procedural') {
+        proceduralCount++;
+      } else {
+        fallbackCount++;
+        if (slot.required) unresolvedRequired.push(slot.id);
+      }
+    } else if (slot.source === 'procedural' || slot.source === 'inline') {
+      proceduralCount++;
+    } else if (slot.source === 'local' && slot.resolvedRef && !isNetworkUri(slot.resolvedRef)) {
+      pinnedCount++;
+    } else {
+      if (slot.required) unresolvedRequired.push(slot.id);
+      else fallbackCount++;
+    }
+  }
+
+  // Gate 11: Asset Manifest Pinned
+  const gate11Status: AuditStatus =
+    unresolvedRequired.length > 0 ? 'fail' : fallbackCount > 0 ? 'warn' : 'pass';
+  checks.push({
+    id: 'asset-manifest-pinned',
+    label: '11. Asset Manifest Pinned',
+    status: gate11Status,
+    detail:
+      plan.assets.length === 0
+        ? 'Pure procedural world (0 asset slots declared).'
+        : unresolvedRequired.length > 0
+          ? `${unresolvedRequired.length} required slot(s) unresolved: ${unresolvedRequired.join(', ')}.`
+          : `${pinnedCount} pinned, ${proceduralCount} procedural, ${fallbackCount} fallback across ${plan.assets.length} slot(s).`,
+  });
+
+  // Gate 12: License & Attribution Complete
+  const creditsBySlot = new Map<string, import('../mv/v2/schema').AssetCreditRecord>();
+  for (const c of plan.credits ?? []) creditsBySlot.set(c.slotId, c);
+  let externalAssetCount = 0;
+  const missingAttributionSlots: string[] = [];
+
+  for (const entry of manifest?.entries ?? []) {
+    if (entry.source === 'locker' || entry.source === 'inline') {
+      externalAssetCount++;
+      const lic = entry.license;
+      if (!lic || !lic.id || lic.id.toLowerCase() === 'unknown') {
+        missingAttributionSlots.push(`${entry.slotId}:unknown-license`);
+      } else if (lic.attributionRequired) {
+        const creditRec = creditsBySlot.get(entry.slotId);
+        const text = (creditRec?.attributionText ?? lic.attributionText ?? '').trim();
+        if (!text) missingAttributionSlots.push(`${entry.slotId}:missing-attribution`);
+      }
+    }
+  }
+  checks.push({
+    id: 'license-attribution-complete',
+    label: '12. License & Attribution Complete',
+    status: missingAttributionSlots.length === 0 ? 'pass' : 'fail',
+    detail:
+      externalAssetCount === 0
+        ? 'No external assets require attribution.'
+        : missingAttributionSlots.length === 0
+          ? `All ${externalAssetCount} external asset(s) carry verified licenses and attributions.`
+          : `Missing license/attribution: ${missingAttributionSlots.join(', ')}.`,
+  });
+
+  // Gate 13: Media Resolution Floor
+  const lowResSlots: Array<{ slotId: string; width: number; height: number; requiredW: number; requiredH: number }> = [];
+  const softResSlots: string[] = [];
+
+  const checkMediaRes = (slotId: string, mediaKind: 'image' | 'video' | 'svg', dispW: number, dispH: number) => {
+    if (mediaKind === 'svg') return;
+    const entry = manifestBySlot.get(slotId);
+    if (!entry || entry.source === 'procedural' || entry.source === 'fallback') return;
+    if (!entry.width || !entry.height) return;
+    const slot = plan.assets.find((s) => s.id === slotId);
+    const reqW = Math.max(dispW, slot?.constraints?.minWidth ?? 0);
+    const reqH = Math.max(dispH, slot?.constraints?.minHeight ?? 0);
+    const violatesExplicit =
+      Boolean(slot?.constraints?.minWidth && entry.width < slot.constraints.minWidth) ||
+      Boolean(slot?.constraints?.minHeight && entry.height < slot.constraints.minHeight);
+    if (violatesExplicit || entry.width < dispW * 0.7 || entry.height < dispH * 0.7) {
+      lowResSlots.push({
+        slotId,
+        width: entry.width,
+        height: entry.height,
+        requiredW: Math.round(reqW),
+        requiredH: Math.round(reqH),
+      });
+    } else if (entry.width < dispW * 0.9 || entry.height < dispH * 0.9) {
+      softResSlots.push(slotId);
+    }
+  };
+
+  for (const actor of plan.actors) {
+    if (actor.payload.kind === 'media') {
+      const sz = estimateActorMaxDisplaySize(actor);
+      checkMediaRes(actor.payload.assetSlot, actor.payload.mediaKind, sz.w, sz.h);
+    } else if (actor.payload.kind === 'media_grid') {
+      const sz = estimateActorMaxDisplaySize(actor);
+      const cellCount = Math.max(1, actor.payload.cells.length);
+      for (const cell of actor.payload.cells) {
+        const cw = actor.payload.layout === '2-up' ? sz.w / 2 : actor.payload.layout === 'bento-4' ? sz.w / 2 : sz.w / Math.min(2, cellCount);
+        const ch = actor.payload.layout === 'bento-4' ? sz.h / 2 : sz.h;
+        checkMediaRes(cell.assetSlot, cell.mediaKind, cw, ch);
+      }
+    }
+  }
+  checks.push({
+    id: 'media-resolution-floor',
+    label: '13. Media Resolution Floor',
+    status: lowResSlots.length > 0 ? 'fail' : softResSlots.length > 0 ? 'warn' : 'pass',
+    detail:
+      lowResSlots.length > 0
+        ? `Low-res asset(s): ${lowResSlots.map((r) => `${r.slotId} (${r.width}x${r.height} < ${r.requiredW}x${r.requiredH})`).join(', ')}.`
+        : softResSlots.length > 0
+          ? `Slightly upscaled (<1.11×): ${softResSlots.join(', ')}.`
+          : 'All bound raster/video media meet rendered resolution floor.',
+  });
+
+  // Gate 14: Video FPS & Duration Fit
+  const durationShortSlots: Array<{ slotId: string; clipDurationSec: number; requiredDurationSec: number }> = [];
+  const lowFpsSlots: string[] = [];
+
+  const checkVideoFit = (
+    slotId: string,
+    actorDurSec: number,
+    edit?: import('../mv/v2/schema').MediaEditSpec
+  ) => {
+    const entry = manifestBySlot.get(slotId);
+    if (!entry || entry.durationSec === undefined) return;
+    if (entry.fps !== undefined && entry.fps < 15) lowFpsSlots.push(`${slotId}@${entry.fps}fps`);
+    if (edit?.loop || edit?.freezeAtSec !== undefined) return;
+    const trimIn = edit?.trimInSec ?? 0;
+    const trimOut = edit?.trimOutSec ?? entry.durationSec;
+    const available = Math.max(0, Math.min(trimOut, entry.durationSec) - trimIn);
+    const rate = edit?.playbackRate ?? 1;
+    const required = actorDurSec * rate;
+    if (available + 0.05 < required) {
+      durationShortSlots.push({
+        slotId,
+        clipDurationSec: Number(available.toFixed(2)),
+        requiredDurationSec: Number(required.toFixed(2)),
+      });
+    }
+  };
+
+  for (const actor of plan.actors) {
+    const span = Math.max(0, actor.exitSec - actor.enterSec);
+    if (actor.payload.kind === 'media' && actor.payload.mediaKind === 'video') {
+      checkVideoFit(actor.payload.assetSlot, span, actor.payload.edit);
+    } else if (actor.payload.kind === 'media_grid') {
+      for (const cell of actor.payload.cells) {
+        if (cell.mediaKind === 'video') checkVideoFit(cell.assetSlot, span, cell.edit);
+      }
+    }
+  }
+  checks.push({
+    id: 'video-fps-duration-fit',
+    label: '14. Video FPS & Duration Fit',
+    status: durationShortSlots.length > 0 ? 'fail' : lowFpsSlots.length > 0 ? 'warn' : 'pass',
+    detail:
+      durationShortSlots.length > 0
+        ? `Clip too short for trimmed playback: ${durationShortSlots.map((d) => `${d.slotId} (${d.clipDurationSec}s < ${d.requiredDurationSec}s)`).join(', ')}.`
+        : lowFpsSlots.length > 0
+          ? `Low source frame rate: ${lowFpsSlots.join(', ')}.`
+          : 'All video clips fit active durations cleanly (or loop/freeze explicitly).',
+  });
+
+  // Gate 15: Audio Loudness & True-Peak Headroom
+  const targetLufs = plan.loudnessTargetLufs ?? -14;
+  let gate15Status: AuditStatus = 'pass';
+  let gate15Detail = `Target ${targetLufs} LUFS (pure procedural audio envelope active).`;
+  if (opts?.measuredLufs !== undefined || opts?.truePeakDbTp !== undefined) {
+    const lufs = opts.measuredLufs ?? targetLufs;
+    const tp = opts.truePeakDbTp ?? -1.0;
+    const delta = Math.abs(lufs - targetLufs);
+    if (tp > 0.0 || delta > 4.0) {
+      gate15Status = 'fail';
+      gate15Detail = `Out of spec: ${lufs.toFixed(1)} LUFS (target ${targetLufs}), peak ${tp.toFixed(2)} dBTP.`;
+    } else if (tp > -0.5 || delta > 1.5) {
+      gate15Status = 'warn';
+      gate15Detail = `Near limit: ${lufs.toFixed(1)} LUFS (target ${targetLufs}), peak ${tp.toFixed(2)} dBTP.`;
+    } else {
+      gate15Status = 'pass';
+      gate15Detail = `Mastered: ${lufs.toFixed(1)} LUFS (target ${targetLufs}), peak ${tp.toFixed(2)} dBTP.`;
+    }
+  } else if ((plan.audioStems?.length ?? 0) > 0) {
+    const hotStem = plan.audioStems!.some((s) => s.gainDb > 6);
+    gate15Status = hotStem ? 'warn' : 'pass';
+    gate15Detail = `${plan.audioStems!.length} multi-track stem(s) scheduled for ${targetLufs} LUFS mastering.`;
+  }
+  checks.push({
+    id: 'audio-lufs-headroom',
+    label: '15. Audio Loudness & Peak Headroom',
+    status: gate15Status,
+    detail: gate15Detail,
+  });
+
+  // Gate 16: Zero Network at Render Time
+  const networkUriLeaks: string[] = [];
+  for (const entry of manifest?.entries ?? []) {
+    if (isNetworkUri(entry.localUri)) {
+      networkUriLeaks.push(`manifest:${entry.slotId}=${entry.localUri}`);
+    }
+    if (entry.sanitizedSvg && /<script|javascript:|href\s*=\s*["']https?:/i.test(entry.sanitizedSvg)) {
+      networkUriLeaks.push(`svg-unsafe:${entry.slotId}`);
+    }
+  }
+  for (const slot of plan.assets) {
+    if (isNetworkUri(slot.resolvedRef)) {
+      const pinned = manifestBySlot.get(slot.id);
+      if (!pinned || isNetworkUri(pinned.localUri)) {
+        networkUriLeaks.push(`slot:${slot.id}=${slot.resolvedRef}`);
+      }
+    }
+  }
+  checks.push({
+    id: 'zero-network-at-render',
+    label: '16. Zero Network at Render Time',
+    status: networkUriLeaks.length === 0 ? 'pass' : 'fail',
+    detail:
+      networkUriLeaks.length === 0
+        ? 'All render references resolve locally (offline-safe export verified).'
+        : `External URI leak(s) detected: ${networkUriLeaks.join(', ')}.`,
+  });
+
   const weights: Record<AuditStatus, number> = { pass: 1, warn: 0.65, fail: 0 };
-  const score = Math.round(
+  const totalScore = Math.round(
     (checks.reduce((sum, c) => sum + weights[c.status], 0) / Math.max(1, checks.length)) * 100
   );
 
   return {
     report: {
-      score,
+      score: totalScore,
       passed: !checks.some((c) => c.status === 'fail'),
       checks,
     },
@@ -344,6 +627,22 @@ export function auditMv2Plan(
       deadHoldSec,
       uniqueActorKinds,
       hasAudioStem,
+    },
+    mediaMetrics: {
+      totalSlots: plan.assets.length,
+      requiredSlots: plan.assets.filter((s) => s.required).length,
+      pinnedCount,
+      proceduralCount,
+      fallbackCount,
+      unresolvedRequired,
+      externalAssetCount,
+      missingAttributionSlots,
+      lowResSlots,
+      durationShortSlots,
+      networkUriLeaks,
+      audioLufs: opts?.measuredLufs,
+      audioTruePeakDbTp: opts?.truePeakDbTp,
+      audioTargetLufs: targetLufs,
     },
   };
 }

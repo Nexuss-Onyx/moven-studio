@@ -52,9 +52,13 @@ test('HTTP /api/tools end-to-end: schemas, reports lifecycle, path guard, questi
     const schemasRes = await fetch(`${baseUrl}/api/tools/schemas`);
     assert.equal(schemasRes.status, 200);
     const schemasJson = (await schemasRes.json()) as { tools: Array<{ name: string }> };
-    assert.equal(schemasJson.tools.length, 10);
+    assert.equal(schemasJson.tools.length, 14);
     assert.ok(schemasJson.tools.some((t) => t.name === 'read_report'));
     assert.ok(schemasJson.tools.some((t) => t.name === 'plan_modification'));
+    assert.ok(schemasJson.tools.some((t) => t.name === 'search_assets'));
+    assert.ok(schemasJson.tools.some((t) => t.name === 'resolve_asset_slots'));
+    assert.ok(schemasJson.tools.some((t) => t.name === 'pin_asset'));
+    assert.ok(schemasJson.tools.some((t) => t.name === 'inspect_locker'));
 
     // 2. Write report + JSON sidecar
     const writeRes = await fetch(`${baseUrl}/api/tools/reports/write`, {
@@ -289,6 +293,71 @@ test('HTTP /api/tools end-to-end: schemas, reports lifecycle, path guard, questi
     assert.equal(planRes.status, 400);
     const planErr = (await planRes.json()) as { error: string };
     assert.match(planErr.error, /GEMINI_API_KEY/);
+
+    // 13. Stage 2 asset tools via generic invoke route
+    const searchRes = await fetch(`${baseUrl}/api/tools/invoke/search_assets`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: 'whoosh', limit: 5, commercialSafeOnly: true }),
+    });
+    assert.equal(searchRes.status, 200);
+    const searchJson = (await searchRes.json()) as { items: unknown[]; total: number };
+    assert.ok(Array.isArray(searchJson.items));
+
+    const pinRes = await fetch(`${baseUrl}/api/tools/invoke/pin_asset`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        kind: 'lut',
+        generator: { type: 'lut', id: 'nordic-clean-saas' },
+        slotId: 'test-lut-slot',
+      }),
+    });
+    assert.equal(pinRes.status, 200);
+    const pinned = (await pinRes.json()) as { sha256: string; slotId: string; kind: string };
+    assert.equal(pinned.slotId, 'test-lut-slot');
+    assert.equal(pinned.kind, 'lut');
+    assert.match(pinned.sha256, /^[a-f0-9]{64}$/);
+
+    const inspectRes = await fetch(`${baseUrl}/api/tools/invoke/inspect_locker`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: 'lut' }),
+    });
+    assert.equal(inspectRes.status, 200);
+    const inspected = (await inspectRes.json()) as { items: Array<{ sha256: string }>; totalBytes: number; quotaBytes: number; pinnedCount: number };
+    assert.ok(inspected.items.some((i) => i.sha256 === pinned.sha256));
+    assert.ok(inspected.totalBytes > 0);
+    assert.ok(inspected.quotaBytes > 0);
+    assert.ok(inspected.pinnedCount >= 1);
+
+    const resolveRes = await fetch(`${baseUrl}/api/tools/invoke/resolve_asset_slots`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        offlineOnly: true,
+        mv2: {
+          mv: 'MV2',
+          version: '2.0.0',
+          meta: { id: 'tool-resolve-test', title: 'Tool Resolve Test', subtitle: '', seed: 7, aspect: '16:9', fps: 24, resolution: '480p', stage: 'final', motionStyle: 'clean_geometric' },
+          color: { space: 'oklab', palette: { bg: '#0b1220', primary: '#10b981' } },
+          post: { grainAmount: 0, vignette: 0 },
+          camera: {},
+          beats: [{ id: 'b1', label: 'Intro', role: 'hook', start: 0, end: 3 }],
+          actors: [],
+          matchLinks: [],
+          emitters: [],
+          assets: [{ id: 'grade-lut', kind: 'lut', query: 'nordic clean saas', source: 'unresolved', required: true }],
+          audio: { bpm: 100, t0: 0, masterGainDb: 0, fadeOutSec: 0.3, seed: 7, foleyHits: [] },
+          exports: { format: 'mp4', quality: 'high', resolution: '480p', fps: 24, includeAudio: false, sampleRate: 48000 },
+        },
+      }),
+    });
+    assert.equal(resolveRes.status, 200);
+    const resolved = (await resolveRes.json()) as { ok: boolean; creditsMarkdown: string; resolvedAssets: { entries: Array<{ slotId: string; sha256: string }> } };
+    assert.equal(resolved.ok, true);
+    assert.equal(resolved.resolvedAssets.entries[0].slotId, 'grade-lut');
+    assert.match(resolved.creditsMarkdown, /Tool Resolve Test/);
   });
 });
 

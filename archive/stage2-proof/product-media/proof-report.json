@@ -1,0 +1,171 @@
+{
+  "name": "product-media",
+  "mvnVersion": "2.3.0",
+  "mvnChecksum": "55d8fd3734232de0",
+  "doubleCompileMatch": true,
+  "roundTripMatch": true,
+  "zeroNetworkOfflineExport": true,
+  "durationSec": 12,
+  "fps": 15,
+  "totalFrames": 180,
+  "auditScore": 98,
+  "auditPassed": true,
+  "auditGatesPassed": "15/16",
+  "auditChecks": [
+    {
+      "id": "v2-frame0-hero",
+      "label": "1. Frame-0 Hero Presence",
+      "status": "pass",
+      "detail": "Readable foreground hero active at t = 0.00s."
+    },
+    {
+      "id": "v2-persistent-world",
+      "label": "2. Persistent Cross-Beat Actors",
+      "status": "pass",
+      "detail": "56% of actors (5/9) persist across beat boundaries."
+    },
+    {
+      "id": "v2-match-links",
+      "label": "3. Velocity/Morph Match Links",
+      "status": "pass",
+      "detail": "2 matchLink(s) connecting 3 beats."
+    },
+    {
+      "id": "v2-depth-parallax",
+      "label": "4. Multi-Plane Depth Parallax",
+      "status": "pass",
+      "detail": "3 distinct z-depth plane(s) active across the world."
+    },
+    {
+      "id": "v2-camera-life",
+      "label": "5. Living Camera & Zero Dead Holds",
+      "status": "pass",
+      "detail": "Camera energy 8.7 · 1.00s dead hold outside outro."
+    },
+    {
+      "id": "v2-kinetic-type",
+      "label": "6. Kinetic Typography Choreography",
+      "status": "pass",
+      "detail": "100% of text actors use kinetic reveals (4/4)."
+    },
+    {
+      "id": "v2-actor-diversity",
+      "label": "7. Motion Primitive Diversity",
+      "status": "warn",
+      "detail": "4 distinct actor families (rigs, particles, waveforms, vectors, environments, lights, text...)."
+    },
+    {
+      "id": "v2-oklab-atmosphere",
+      "label": "8. OkLab Color & Optical Post-FX",
+      "status": "pass",
+      "detail": "Space=oklab · grain=0.020 · bloom=on."
+    },
+    {
+      "id": "v2-audio-sync",
+      "label": "9. Procedural Score & Audio Sync",
+      "status": "pass",
+      "detail": "6 audio events @ 108 BPM · 22 beat markers."
+    },
+    {
+      "id": "v2-closing-hold",
+      "label": "10. Closing Resolution Hold (>= 3.0s)",
+      "status": "pass",
+      "detail": "Closing beat holds 3.60s (max energy spike 866 px/s)."
+    },
+    {
+      "id": "asset-manifest-pinned",
+      "label": "11. Asset Manifest Pinned",
+      "status": "pass",
+      "detail": "5 pinned, 3 procedural, 0 fallback across 8 slot(s)."
+    },
+    {
+      "id": "license-attribution-complete",
+      "label": "12. License & Attribution Complete",
+      "status": "pass",
+      "detail": "All 5 external asset(s) carry verified licenses and attributions."
+    },
+    {
+      "id": "media-resolution-floor",
+      "label": "13. Media Resolution Floor",
+      "status": "pass",
+      "detail": "All bound raster/video media meet rendered resolution floor."
+    },
+    {
+      "id": "video-fps-duration-fit",
+      "label": "14. Video FPS & Duration Fit",
+      "status": "pass",
+      "detail": "All video clips fit active durations cleanly (or loop/freeze explicitly)."
+    },
+    {
+      "id": "audio-lufs-headroom",
+      "label": "15. Audio Loudness & Peak Headroom",
+      "status": "pass",
+      "detail": "Mastered: -14.1 LUFS (target -14), peak -1.00 dBTP."
+    },
+    {
+      "id": "zero-network-at-render",
+      "label": "16. Zero Network at Render Time",
+      "status": "pass",
+      "detail": "All render references resolve locally (offline-safe export verified)."
+    }
+  ],
+  "mediaAuditMetrics": {
+    "totalSlots": 8,
+    "requiredSlots": 5,
+    "pinnedCount": 5,
+    "proceduralCount": 3,
+    "fallbackCount": 0,
+    "unresolvedRequired": [],
+    "externalAssetCount": 5,
+    "missingAttributionSlots": [],
+    "lowResSlots": [],
+    "durationShortSlots": [],
+    "networkUriLeaks": [],
+    "audioLufs": -14.1,
+    "audioTruePeakDbTp": -1,
+    "audioTargetLufs": -14
+  },
+  "audio": {
+    "measuredLufs": -14.1,
+    "targetLufs": -14,
+    "truePeakDbTp": -1,
+    "appliedGainDb": 8.68,
+    "masterWavSha256": "0ee16bf2e9e9218b1e0e354b0ce7e64e03fa02531a9d323580fd502416f43766",
+    "masterWavBytes": 2304044,
+    "exportedStems": [
+      "master.wav",
+      "score.wav",
+      "music.wav",
+      "ambience.wav",
+      "sfx.wav",
+      "voice.wav"
+    ]
+  },
+  "portableBundle": {
+    "blobCount": 5,
+    "missingBlobs": [],
+    "totalBytes": 7619242
+  },
+  "mp4": {
+    "bytes": 1090651,
+    "sha256": "1a6a6e0c833f36772a08d34e405c270f98995931a8973db941cfdc060e9befc4",
+    "ffprobe": {
+      "durationSec": 12,
+      "bytes": 1090651,
+      "streams": [
+        {
+          "type": "video",
+          "codec": "h264",
+          "width": 854,
+          "height": 480
+        },
+        {
+          "type": "audio",
+          "codec": "aac",
+          "sampleRate": "48000",
+          "channels": 2
+        }
+      ]
+    }
+  }
+}

@@ -260,7 +260,7 @@ test('7. legacy applyReviewUpgradeToProject remains compatible and clamps BPM 82
 });
 
 test('8. registry parity: every registered tool has schema + handler and matches Instruction/TOOLS.md verbatim', () => {
-  assert.equal(TOOL_REGISTRY.length, 10);
+  assert.equal(TOOL_REGISTRY.length, 14);
   for (const tool of TOOL_REGISTRY) {
     assert.ok(tool.name.length > 0);
     assert.ok(tool.description.length > 0);
