@@ -210,6 +210,14 @@ export const Easing = {
     return c < 0.5 ? 8 * c * c * c * c : 1 - Math.pow(-2 * c + 2, 4) / 2;
   },
   // Moven signature optical motion easing curves
+  cubicIn: (t: number) => {
+    const c = Math.max(0, Math.min(1, t));
+    return c * c * c;
+  },
+  cubicOut: (t: number) => {
+    const c = Math.max(0, Math.min(1, t));
+    return 1 - Math.pow(1 - c, 3);
+  },
   sleekOut: (t: number) => cubicBezierEase(0.16, 1, 0.3, 1, t),
   sleekInOut: (t: number) => cubicBezierEase(0.76, 0, 0.24, 1, t),
   snappyPop: (t: number) => cubicBezierEase(0.34, 1.56, 0.64, 1, t),

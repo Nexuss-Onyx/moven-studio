@@ -1,117 +1,92 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compileMvn, deserializeMvn, serializeMvn } from './compiler';
-import type { MvnSourceProgram } from './schema';
-
-function makeProgram(overrides: Partial<MvnSourceProgram> = {}): MvnSourceProgram {
-  return {
-    id: 'film-test',
-    title: 'Test Film',
-    subtitle: 'A clear test',
-    type: 'storytelling',
-    rendererPreset: 'generic_scene_graph',
-    duration: 12,
-    bpm: 100,
-    aspect: '16:9',
-    defaultResolution: '480p',
-    defaultFps: 30,
-    seed: 1,
-    author: '',
-    voiceFlavor: 'storyteller_warm',
-    languagePreset: 'moven-dsl-ts',
-    acts: [
-      {
-        id: 'a1',
-        title: 'Opening',
-        role: 'hook',
-        start: 0,
-        end: 4,
-        preRollSec: 0.5,
-        transitionIn: 'cut',
-        subtitle: 'A clear opening.',
-        palette: { bg: '#FAF8F4', primary: '#38D962', accent: '#F5A623', ink: '#171816' },
-      },
-      {
-        id: 'a2',
-        title: 'Middle',
-        role: 'build',
-        start: 4,
-        end: 8,
-        transitionIn: 'cross_morph',
-        subtitle: 'A meaningful middle.',
-        palette: { bg: '#FAF8F4', primary: '#38D962', accent: '#F5A623', ink: '#171816' },
-      },
-      {
-        id: 'a3',
-        title: 'Resolve',
-        role: 'resolve',
-        start: 8,
-        end: 12,
-        transitionIn: 'iris_cream_clear',
-        subtitle: 'A calm ending.',
-        palette: { bg: '#FAF8F4', primary: '#38D962', accent: '#F5A623', ink: '#171816' },
-      },
-    ],
-    voiceCues: [{ id: 'v1', start: 0.2, end: 3.5, text: 'A clear opening.', emphasis: 'warm' }],
-    soundCues: [{ id: 's1', time: 0.1, type: 'chime_bloom', gain: 0.4 }],
-    assets: [],
-    sourceCode: 'export const film = {};',
-    palette: {
-      cream: '#FAF8F4',
-      ink: '#171816',
-      emerald: '#38D962',
-      emeraldLight: '#8CF4A5',
-      amber: '#F5A623',
-      cyan: '#26D0FE',
-      indigo: '#232A5F',
-      violet: '#6F3BE8',
-      obsidian: '#090D0B',
-      sunriseTop: '#5C2AE8',
-      sunriseMid: '#F25FB2',
-      sunriseGold: '#FFD166',
-    },
-    ...overrides,
-  };
-}
+import { GOLDEN_MVS_FIXTURES } from '../mvs';
+import { buildMvFromMvs } from '../mv';
+import { buildOptimisticSeedProject } from '../studio/sync';
+import { compileMvToMvn, compileMvn, deserializeMvn, serializeMvn } from './compiler';
 
 test('compileMvn produces a deterministic, auditable bundle', () => {
-  const res = compileMvn(makeProgram());
-  assert.equal(res.ok, true);
-  assert.ok(res.bundle);
-  assert.equal(res.bundle.magic, 'MVN2');
-  assert.equal(res.bundle.program.rendererPreset, 'generic_scene_graph');
-  assert.ok(res.bundle.checksum.length >= 16);
-  assert.ok(res.bundle.ops.length > 5);
-  assert.ok(res.bundle.audit.score > 0);
+  const seed = buildOptimisticSeedProject();
+  const r1 = compileMvn(seed.mvnProgram);
+  const r2 = compileMvn(seed.mvnProgram);
+  assert.equal(r1.ok, true);
+  assert.ok(r1.bundle);
+  assert.equal(r1.bundle.checksum, r2.bundle?.checksum);
+  assert.equal(r1.bundle.audit.passed, true);
+  assert.ok(r1.bundle.renderPlan);
+  assert.equal(r1.bundle.renderPlan.engineId, 'moven-render-plan-v1');
+  assert.ok(r1.bundle.audit.score >= 80);
 });
 
-test('serializeMvn/deserializeMvn round-trips and preserves checksum', () => {
-  const compiled = compileMvn(makeProgram());
-  assert.ok(compiled.bundle);
-  const raw = serializeMvn(compiled.bundle);
-  const round = deserializeMvn(raw);
-  assert.equal(round.ok, true);
-  assert.ok(round.bundle);
-  assert.equal(round.bundle.checksum, compiled.bundle.checksum);
-  assert.equal(round.bundle.program.title, 'Test Film');
+test('compileMvToMvn produces identical checksum for same .mv input and preserves Stage 1 fields on round-trip', () => {
+  const mv = buildMvFromMvs(GOLDEN_MVS_FIXTURES.documentary, { aspect: '16:9', fps: 30, resolution: '720p' });
+  const c1 = compileMvToMvn(mv, {
+    scriptRef: { id: GOLDEN_MVS_FIXTURES.documentary.id, version: '1.0.0', title: GOLDEN_MVS_FIXTURES.documentary.title },
+  });
+  const c2 = compileMvToMvn(mv, {
+    scriptRef: { id: GOLDEN_MVS_FIXTURES.documentary.id, version: '1.0.0', title: GOLDEN_MVS_FIXTURES.documentary.title },
+  });
+  assert.equal(c1.ok, true);
+  assert.ok(c1.bundle);
+  assert.equal(c1.bundle.checksum, c2.bundle?.checksum);
+  assert.ok(c1.bundle.renderPlan);
+  assert.ok(c1.bundle.assetManifest && c1.bundle.assetManifest.length > 0);
+  assert.ok(c1.bundle.captionTrack && c1.bundle.captionTrack.length >= 4);
+  assert.ok(c1.bundle.exportProfile);
+  assert.equal(c1.bundle.metrics.layerCount > 10, true);
+  assert.equal(c1.bundle.audit.passed, true);
+
+  // Full serialize -> deserialize round-trip preserves checksum and Stage 1 fields
+  const text = serializeMvn(c1.bundle);
+  const loaded = deserializeMvn(text);
+  assert.equal(loaded.ok, true);
+  assert.ok(loaded.bundle);
+  assert.equal(loaded.bundle.checksum, c1.bundle.checksum);
+  assert.equal(loaded.bundle.renderPlan?.scenes.length, mv.timeline.scenes.length);
+  assert.equal(loaded.bundle.assetManifest?.length, c1.bundle.assetManifest?.length);
+  assert.equal(loaded.bundle.captionTrack?.length, c1.bundle.captionTrack?.length);
+  assert.equal(loaded.bundle.scriptRef?.id, GOLDEN_MVS_FIXTURES.documentary.id);
+});
+
+test('deserializeMvn migrates legacy MVN1 bundle cleanly', () => {
+  const seed = buildOptimisticSeedProject();
+  const res = compileMvn(seed.mvnProgram);
+  assert.ok(res.bundle);
+  const legacyObj = {
+    magic: 'MVN1',
+    version: '1.0.0',
+    checksum: '0000000000000000',
+    program: seed.mvnProgram,
+  };
+  const migrated = deserializeMvn(`// MVN1 | LEGACY\n${JSON.stringify(legacyObj)}`);
+  assert.equal(migrated.ok, true);
+  assert.ok(migrated.bundle);
+  assert.equal(migrated.bundle.magic, 'MVN2');
+  assert.ok(migrated.bundle.renderPlan);
+  assert.ok(migrated.diagnostics.some((d) => d.code === 'MVN_MIGRATE_V1'));
 });
 
 test('deserializeMvn rejects invalid magic header', () => {
-  const bad = deserializeMvn(JSON.stringify({ magic: 'NOPE', program: makeProgram() }));
+  const bad = deserializeMvn('// BAD\n{"magic":"BAD"}');
   assert.equal(bad.ok, false);
+  assert.equal(bad.diagnostics[0]?.code, 'MVN_E011');
 });
 
 test('compileMvn fails on invalid act intervals', () => {
-  const bad = makeProgram({ acts: [{ ...(makeProgram().acts[0]), start: 5, end: 2 }] as any });
-  const res = compileMvn(bad);
+  const seed = buildOptimisticSeedProject();
+  const broken = structuredClone(seed.mvnProgram);
+  broken.acts[0].end = broken.acts[0].start;
+  const res = compileMvn(broken);
   assert.equal(res.ok, false);
+  assert.ok(res.diagnostics.some((d) => d.code === 'MVN_E004'));
 });
 
 test('compileMvn accepts content-driven durations (no runtime cap)', () => {
-  const long = makeProgram({ duration: 600, acts: [
-    { ...(makeProgram().acts[0]), end: 300 },
-    { ...(makeProgram().acts[2]), id: 'a2', start: 300, end: 600, role: 'resolve' as const },
-  ] });
-  const res = compileMvn(long);
+  const seed = buildOptimisticSeedProject();
+  const longProgram = structuredClone(seed.mvnProgram);
+  longProgram.duration = 420;
+  longProgram.acts[longProgram.acts.length - 1].end = 420;
+  const res = compileMvn(longProgram);
   assert.equal(res.ok, true);
+  assert.equal(res.bundle?.program.duration, 420);
 });

@@ -1,0 +1,4795 @@
+// MVN2 | MOVEN MOTION BUNDLE v2.1.0 | CHECKSUM 8620862334e46482
+{
+  "magic": "MVN2",
+  "version": "2.1.0",
+  "checksum": "8620862334e46482",
+  "compiledAt": "2027-01-01T09:19:13.324Z",
+  "engineId": "moven-render-plan-v1",
+  "program": {
+    "id": "doc-coastal-light",
+    "title": "Low Tide Archive",
+    "subtitle": "How morning light rewrites a coastline in forty minutes",
+    "type": "storytelling",
+    "rendererPreset": "generic_scene_graph",
+    "engineId": "moven-render-plan-v1",
+    "duration": 30.15,
+    "bpm": 88,
+    "aspect": "16:9",
+    "defaultResolution": "480p",
+    "defaultFps": 24,
+    "seed": 163583,
+    "author": "",
+    "voiceFlavor": "storyteller_warm",
+    "languagePreset": "declarative-json",
+    "stage": "final",
+    "chapters": [
+      {
+        "id": "tide-opening",
+        "title": "Before First Light",
+        "t": 0
+      },
+      {
+        "id": "mineral-grain",
+        "title": "Reading the Grain",
+        "t": 8.33
+      },
+      {
+        "id": "turning-clock",
+        "title": "The Turning Clock",
+        "t": 14.88
+      },
+      {
+        "id": "horizon-resolve",
+        "title": "Low Tide Archive",
+        "t": 22.9
+      }
+    ],
+    "acts": [
+      {
+        "id": "tide-opening",
+        "title": "Before First Light",
+        "role": "hook",
+        "start": 0,
+        "end": 8.33,
+        "preRollSec": 0.5,
+        "transitionIn": "cut",
+        "subtitle": "Low tide exposes six hours of quiet stone",
+        "palette": {
+          "bg": "#F3F1EC",
+          "primary": "#236B58",
+          "accent": "#B57B40",
+          "ink": "#1C1B18"
+        }
+      },
+      {
+        "id": "mineral-grain",
+        "title": "Reading the Grain",
+        "role": "build",
+        "start": 8.33,
+        "end": 14.88,
+        "transitionIn": "emerald_wipe",
+        "subtitle": "Grazing light separates salt crust from volcanic rock",
+        "palette": {
+          "bg": "#F3F1EC",
+          "primary": "#236B58",
+          "accent": "#B57B40",
+          "ink": "#1C1B18"
+        }
+      },
+      {
+        "id": "turning-clock",
+        "title": "The Turning Clock",
+        "role": "turn",
+        "start": 14.88,
+        "end": 22.9,
+        "transitionIn": "iris_zoom_out",
+        "subtitle": "Slack water lasts barely eleven minutes",
+        "palette": {
+          "bg": "#1D223B",
+          "primary": "#236B58",
+          "accent": "#B57B40",
+          "ink": "#F6F4EF"
+        }
+      },
+      {
+        "id": "horizon-resolve",
+        "title": "Low Tide Archive",
+        "role": "resolve",
+        "start": 22.9,
+        "end": 30.15,
+        "transitionIn": "cross_morph",
+        "subtitle": "Every shoreline keeps two clocks.",
+        "palette": {
+          "bg": "#F3F1EC",
+          "primary": "#236B58",
+          "accent": "#B57B40",
+          "ink": "#1C1B18"
+        }
+      }
+    ],
+    "voiceCues": [
+      {
+        "id": "vc-1",
+        "start": 0,
+        "end": 7.63,
+        "text": "At five fifteen, the basalt shelf still holds the night. Nothing announces the change yet.",
+        "emphasis": "calm"
+      },
+      {
+        "id": "vc-2",
+        "start": 8.33,
+        "end": 14.43,
+        "text": "As sunlight skims low across the ridge, every seam turns into relief.",
+        "emphasis": "warm"
+      },
+      {
+        "id": "vc-3",
+        "start": 14.88,
+        "end": 22,
+        "text": "Then the wind drops two degrees. The water stops retreating and begins to return.",
+        "emphasis": "tense"
+      },
+      {
+        "id": "vc-4",
+        "start": 22.9,
+        "end": 29,
+        "text": "By six, the map is erased again. Every shoreline keeps two clocks.",
+        "emphasis": "warm"
+      }
+    ],
+    "soundCues": [
+      {
+        "id": "sc-1",
+        "time": 0.08,
+        "type": "type_click",
+        "gain": 0.42
+      },
+      {
+        "id": "sc-2",
+        "time": 8.41,
+        "type": "chime_bloom",
+        "gain": 0.42
+      },
+      {
+        "id": "sc-3",
+        "time": 14.96,
+        "type": "chime_bloom",
+        "gain": 0.42
+      },
+      {
+        "id": "sc-4",
+        "time": 22.98,
+        "type": "brand_resolve",
+        "gain": 0.42
+      }
+    ],
+    "assets": [
+      {
+        "id": "slot-horizon-resolve-visual",
+        "kind": "video",
+        "query": "Calm sunlit ocean horizon receding slowly",
+        "source": "moven-assets",
+        "fallbackPreset": "Calm sunlit ocean horizon receding slowly"
+      },
+      {
+        "id": "slot-mineral-grain-visual",
+        "kind": "image",
+        "query": "Macro texture of wet hexagonal basalt",
+        "source": "moven-assets",
+        "fallbackPreset": "Macro texture of wet hexagonal basalt"
+      },
+      {
+        "id": "slot-music-bed",
+        "kind": "audio",
+        "query": "documentary observational calm tactile",
+        "source": "procedural",
+        "fallbackPreset": "Procedural score bed"
+      },
+      {
+        "id": "slot-tide-opening-visual",
+        "kind": "video",
+        "query": "Wide pre-dawn coastline with still tidepools",
+        "source": "moven-assets",
+        "fallbackPreset": "Wide pre-dawn coastline with still tidepools"
+      },
+      {
+        "id": "slot-turning-clock-visual",
+        "kind": "video",
+        "query": "Tidewater creeping over dry flat rock",
+        "source": "moven-assets",
+        "fallbackPreset": "Tidewater creeping over dry flat rock"
+      }
+    ],
+    "scriptRef": {
+      "id": "doc-coastal-light",
+      "version": "1.0.0",
+      "title": "Low Tide Archive"
+    },
+    "motionProgram": {
+      "assets": [
+        {
+          "fallback": {
+            "color": "#E6E4DC",
+            "label": "Calm sunlit ocean horizon receding slowly",
+            "mode": "procedural_frame",
+            "secondaryColor": "#236B58"
+          },
+          "id": "slot-horizon-resolve-visual",
+          "kind": "video",
+          "query": "Calm sunlit ocean horizon receding slowly",
+          "required": true,
+          "source": "unresolved",
+          "tags": [
+            "resolve",
+            "resolved",
+            "observational",
+            "calm"
+          ]
+        },
+        {
+          "fallback": {
+            "color": "#E6E4DC",
+            "label": "Macro texture of wet hexagonal basalt",
+            "mode": "procedural_frame",
+            "secondaryColor": "#236B58"
+          },
+          "id": "slot-mineral-grain-visual",
+          "kind": "image",
+          "query": "Macro texture of wet hexagonal basalt",
+          "required": true,
+          "source": "unresolved",
+          "tags": [
+            "build",
+            "tactile",
+            "observational",
+            "calm"
+          ]
+        },
+        {
+          "fallback": {
+            "label": "Procedural score bed",
+            "mode": "hide"
+          },
+          "id": "slot-music-bed",
+          "kind": "audio_music",
+          "query": "documentary observational calm tactile",
+          "required": false,
+          "source": "procedural",
+          "tags": [
+            "observational",
+            "calm",
+            "tactile",
+            "measured",
+            "documentary"
+          ]
+        },
+        {
+          "fallback": {
+            "color": "#E6E4DC",
+            "label": "Wide pre-dawn coastline with still tidepools",
+            "mode": "procedural_frame",
+            "secondaryColor": "#236B58"
+          },
+          "id": "slot-tide-opening-visual",
+          "kind": "video",
+          "query": "Wide pre-dawn coastline with still tidepools",
+          "required": true,
+          "source": "unresolved",
+          "tags": [
+            "hook",
+            "calm",
+            "observational",
+            "calm"
+          ]
+        },
+        {
+          "fallback": {
+            "color": "#E6E4DC",
+            "label": "Tidewater creeping over dry flat rock",
+            "mode": "procedural_frame",
+            "secondaryColor": "#236B58"
+          },
+          "id": "slot-turning-clock-visual",
+          "kind": "video",
+          "query": "Tidewater creeping over dry flat rock",
+          "required": true,
+          "source": "unresolved",
+          "tags": [
+            "turn",
+            "focused",
+            "observational",
+            "calm"
+          ]
+        }
+      ],
+      "audio": {
+        "music": {
+          "bpm": 88,
+          "duckUnderVoiceDb": -9,
+          "fadeInSec": 0.8,
+          "fadeOutSec": 1.6,
+          "gain": 0.34,
+          "startSec": 0,
+          "trackSlot": "slot-music-bed"
+        },
+        "soundCues": [
+          {
+            "at": 0.08,
+            "gain": 0.42,
+            "id": "sc-1",
+            "sceneId": "tide-opening",
+            "type": "type_click"
+          },
+          {
+            "at": 8.41,
+            "gain": 0.42,
+            "id": "sc-2",
+            "sceneId": "mineral-grain",
+            "type": "chime_bloom"
+          },
+          {
+            "at": 14.96,
+            "gain": 0.42,
+            "id": "sc-3",
+            "sceneId": "turning-clock",
+            "type": "chime_bloom"
+          },
+          {
+            "at": 22.98,
+            "gain": 0.42,
+            "id": "sc-4",
+            "sceneId": "horizon-resolve",
+            "type": "brand_resolve"
+          }
+        ],
+        "voiceCues": [
+          {
+            "emphasis": "quiet",
+            "end": 7.63,
+            "id": "vc-1",
+            "sceneId": "tide-opening",
+            "start": 0,
+            "textRef": "At five fifteen, the basalt shelf still holds the night. Nothing announces the change yet.",
+            "voiceName": "Aoede"
+          },
+          {
+            "emphasis": "warm",
+            "end": 14.43,
+            "id": "vc-2",
+            "sceneId": "mineral-grain",
+            "start": 8.33,
+            "textRef": "As sunlight skims low across the ridge, every seam turns into relief.",
+            "voiceName": "Aoede"
+          },
+          {
+            "emphasis": "tense",
+            "end": 22,
+            "id": "vc-3",
+            "sceneId": "turning-clock",
+            "start": 14.88,
+            "textRef": "Then the wind drops two degrees. The water stops retreating and begins to return.",
+            "voiceName": "Aoede"
+          },
+          {
+            "emphasis": "warm",
+            "end": 29,
+            "id": "vc-4",
+            "sceneId": "horizon-resolve",
+            "start": 22.9,
+            "textRef": "By six, the map is erased again. Every shoreline keeps two clocks.",
+            "voiceName": "Aoede"
+          }
+        ]
+      },
+      "exports": {
+        "format": "mp4",
+        "fps": 24,
+        "includeAudio": true,
+        "quality": "normal",
+        "resolution": "480p"
+      },
+      "meta": {
+        "aspect": "16:9",
+        "author": "",
+        "fps": 24,
+        "id": "doc-coastal-light",
+        "mvsRef": {
+          "id": "doc-coastal-light",
+          "title": "Low Tide Archive",
+          "version": "1.0.0"
+        },
+        "resolution": "480p",
+        "seed": 163583,
+        "stage": "final",
+        "subtitle": "How morning light rewrites a coastline in forty minutes",
+        "title": "Low Tide Archive"
+      },
+      "mv": "MV1",
+      "style": {
+        "grainAmount": 0.03,
+        "motionStyle": "atmospheric",
+        "palette": {
+          "accent": "#B57B40",
+          "bg": "#F3F1EC",
+          "highlight": "#D4E2DA",
+          "indigo": "#1D223B",
+          "ink": "#1C1B18",
+          "muted": "#5A5851",
+          "obsidian": "#0C0E12",
+          "primary": "#236B58",
+          "surface": "#E6E4DC"
+        },
+        "safeArea": false,
+        "showChrome": true,
+        "typography": {
+          "bodyFont": "\"DM Sans\", \"Inter\", system-ui, sans-serif",
+          "bodyWeight": 400,
+          "displayFont": "\"Space Grotesk\", \"DM Sans\", \"Inter\", sans-serif",
+          "monoFont": "\"JetBrains Mono\", \"IBM Plex Mono\", monospace",
+          "titleWeight": 700
+        }
+      },
+      "timeline": {
+        "durationMode": "content",
+        "scenes": [
+          {
+            "camera": {
+              "focusX": [
+                {
+                  "t": 0,
+                  "v": 0.5
+                }
+              ],
+              "focusY": [
+                {
+                  "t": 0,
+                  "v": 0.48
+                }
+              ],
+              "zoom": [
+                {
+                  "easing": "sleekOut",
+                  "t": 0,
+                  "v": 1.03
+                },
+                {
+                  "t": 8.33,
+                  "v": 1
+                }
+              ]
+            },
+            "cueRefs": [
+              "sc-1",
+              "vc-1"
+            ],
+            "end": 8.33,
+            "id": "tide-opening",
+            "label": "Before First Light",
+            "layers": [
+              {
+                "id": "tide-opening-bg",
+                "kind": "shape",
+                "layout": {
+                  "anchor": "top-left",
+                  "h": 1,
+                  "unit": "norm",
+                  "w": 1,
+                  "x": 0,
+                  "y": 0
+                },
+                "motion": [],
+                "name": "Backdrop Surface",
+                "shapeStyle": {
+                  "fill": "#F3F1EC",
+                  "fillOpacity": 1,
+                  "shape": "rect"
+                },
+                "zIndex": 0
+              },
+              {
+                "id": "tide-opening-glow",
+                "kind": "shape",
+                "layout": {
+                  "anchor": "center",
+                  "h": 0.9,
+                  "unit": "norm",
+                  "w": 0.75,
+                  "x": 0.5,
+                  "y": 0.36
+                },
+                "motion": [
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "easeInOut",
+                        "t": 0,
+                        "v": 0.96
+                      },
+                      {
+                        "easing": "easeInOut",
+                        "t": 4.165,
+                        "v": 1.06
+                      },
+                      {
+                        "t": 8.33,
+                        "v": 0.98
+                      }
+                    ],
+                    "property": "scale"
+                  },
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "easeInOut",
+                        "t": 0,
+                        "v": -36
+                      },
+                      {
+                        "t": 8.33,
+                        "v": 36
+                      }
+                    ],
+                    "property": "x"
+                  }
+                ],
+                "name": "Ambient Light Glow",
+                "shapeStyle": {
+                  "fill": "#236B58",
+                  "fillOpacity": 0.16,
+                  "secondaryColor": "#B57B40",
+                  "shape": "glow"
+                },
+                "zIndex": 1
+              },
+              {
+                "id": "tide-opening-grid",
+                "kind": "shape",
+                "layout": {
+                  "anchor": "top-left",
+                  "h": 1,
+                  "unit": "norm",
+                  "w": 1,
+                  "x": 0,
+                  "y": 0
+                },
+                "motion": [],
+                "name": "Structural Grid",
+                "shapeStyle": {
+                  "columns": 12,
+                  "rows": 7,
+                  "shape": "grid",
+                  "stroke": "#1C1B18",
+                  "strokeOpacity": 0.045,
+                  "strokeWidth": 1
+                },
+                "zIndex": 2
+              },
+              {
+                "assetSlot": "slot-tide-opening-visual",
+                "id": "tide-opening-media-slot",
+                "kind": "video",
+                "layout": {
+                  "anchor": "center",
+                  "fit": "cover",
+                  "h": 0.22,
+                  "unit": "norm",
+                  "w": 0.28,
+                  "x": 0.5,
+                  "y": 0.22
+                },
+                "motion": [
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": -0.35,
+                        "v": 0.92
+                      },
+                      {
+                        "t": 0.3,
+                        "v": 0.95
+                      },
+                      {
+                        "easing": "easeIn",
+                        "t": 7.98,
+                        "v": 0.95
+                      },
+                      {
+                        "t": 8.33,
+                        "v": 0.15
+                      }
+                    ],
+                    "property": "opacity"
+                  },
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "easeInOut",
+                        "t": 0,
+                        "v": 1
+                      },
+                      {
+                        "t": 8.33,
+                        "v": 1.04
+                      }
+                    ],
+                    "property": "scale"
+                  }
+                ],
+                "name": "Scene Visual Slot",
+                "zIndex": 4
+              },
+              {
+                "id": "tide-opening-rule",
+                "kind": "shape",
+                "layout": {
+                  "anchor": "center",
+                  "h": 0.004,
+                  "unit": "norm",
+                  "w": 0.042,
+                  "x": 0.5,
+                  "y": 0.372
+                },
+                "motion": [
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": -0.35,
+                        "v": 0.9
+                      },
+                      {
+                        "t": 0.3,
+                        "v": 1
+                      }
+                    ],
+                    "property": "scaleX"
+                  }
+                ],
+                "name": "Accent Rule",
+                "shapeStyle": {
+                  "cornerRadius": 2,
+                  "fill": "#236B58",
+                  "fillOpacity": 0.95,
+                  "shape": "rounded_rect"
+                },
+                "zIndex": 6
+              },
+              {
+                "id": "tide-opening-eyebrow",
+                "kind": "text",
+                "layout": {
+                  "anchor": "center",
+                  "h": 0.05,
+                  "unit": "norm",
+                  "w": 0.65,
+                  "x": 0.5,
+                  "y": 0.415
+                },
+                "motion": [
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": -0.35,
+                        "v": 0.9
+                      },
+                      {
+                        "t": 0.3,
+                        "v": 0.92
+                      },
+                      {
+                        "easing": "easeIn",
+                        "t": 7.98,
+                        "v": 0.92
+                      },
+                      {
+                        "t": 8.33,
+                        "v": 0.15
+                      }
+                    ],
+                    "property": "opacity"
+                  },
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": -0.35,
+                        "v": 0
+                      },
+                      {
+                        "t": 0.3,
+                        "v": 0
+                      }
+                    ],
+                    "property": "y"
+                  }
+                ],
+                "name": "Scene Role Label",
+                "text": "HOOK",
+                "textStyle": {
+                  "align": "center",
+                  "color": "#236B58",
+                  "fontFamily": "\"JetBrains Mono\", \"IBM Plex Mono\", monospace",
+                  "fontSize": 20,
+                  "fontWeight": 700,
+                  "letterSpacing": 3.2,
+                  "maxLines": 1,
+                  "role": "eyebrow",
+                  "uppercase": true,
+                  "verticalAlign": "middle"
+                },
+                "zIndex": 7
+              },
+              {
+                "id": "tide-opening-headline",
+                "kind": "text",
+                "layout": {
+                  "anchor": "center",
+                  "h": 0.19,
+                  "unit": "norm",
+                  "w": 0.76,
+                  "x": 0.5,
+                  "y": 0.52
+                },
+                "motion": [
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": -0.35,
+                        "v": 1
+                      },
+                      {
+                        "t": 0.3,
+                        "v": 1
+                      },
+                      {
+                        "easing": "easeIn",
+                        "t": 7.98,
+                        "v": 1
+                      },
+                      {
+                        "t": 8.33,
+                        "v": 0.15
+                      }
+                    ],
+                    "property": "opacity"
+                  },
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": -0.35,
+                        "v": 0
+                      },
+                      {
+                        "t": 0.3,
+                        "v": 0
+                      }
+                    ],
+                    "property": "y"
+                  }
+                ],
+                "name": "Primary Headline",
+                "text": "Before First Light",
+                "textStyle": {
+                  "align": "center",
+                  "color": "#1C1B18",
+                  "fontFamily": "\"Space Grotesk\", \"DM Sans\", \"Inter\", sans-serif",
+                  "fontSize": 88,
+                  "fontWeight": 700,
+                  "letterSpacing": -1.6,
+                  "lineHeight": 1.08,
+                  "maxLines": 3,
+                  "role": "headline",
+                  "verticalAlign": "middle"
+                },
+                "zIndex": 8
+              },
+              {
+                "id": "tide-opening-subtitle",
+                "kind": "text",
+                "layout": {
+                  "anchor": "center",
+                  "h": 0.11,
+                  "unit": "norm",
+                  "w": 0.66,
+                  "x": 0.5,
+                  "y": 0.665
+                },
+                "motion": [
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": -0.26999999999999996,
+                        "v": 0.92
+                      },
+                      {
+                        "t": 0.42,
+                        "v": 0.94
+                      },
+                      {
+                        "easing": "easeIn",
+                        "t": 7.98,
+                        "v": 0.94
+                      },
+                      {
+                        "t": 8.33,
+                        "v": 0.15
+                      }
+                    ],
+                    "property": "opacity"
+                  },
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": -0.26999999999999996,
+                        "v": 0
+                      },
+                      {
+                        "t": 0.42,
+                        "v": 0
+                      }
+                    ],
+                    "property": "y"
+                  }
+                ],
+                "name": "Supporting Subtitle",
+                "text": "Low tide exposes six hours of quiet stone",
+                "textStyle": {
+                  "align": "center",
+                  "color": "#5A5851",
+                  "fontFamily": "\"DM Sans\", \"Inter\", system-ui, sans-serif",
+                  "fontSize": 32,
+                  "fontWeight": 400,
+                  "lineHeight": 1.32,
+                  "maxLines": 3,
+                  "role": "subtitle",
+                  "verticalAlign": "middle"
+                },
+                "zIndex": 8
+              },
+              {
+                "id": "tide-opening-rail",
+                "kind": "shape",
+                "layout": {
+                  "anchor": "center",
+                  "h": 0.005,
+                  "unit": "norm",
+                  "w": 0.82,
+                  "x": 0.5,
+                  "y": 0.935
+                },
+                "motion": [
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "linear",
+                        "t": 0,
+                        "v": 0
+                      },
+                      {
+                        "t": 8.33,
+                        "v": 1
+                      }
+                    ],
+                    "property": "progress"
+                  }
+                ],
+                "name": "Scene Progress Rail",
+                "shapeStyle": {
+                  "cornerRadius": 3,
+                  "fill": "#236B58",
+                  "shape": "progress_rail",
+                  "stroke": "#1C1B18",
+                  "strokeOpacity": 0.12
+                },
+                "zIndex": 9
+              }
+            ],
+            "notes": "Cool slate horizon band, wet basalt geometry, calm central focal ring.",
+            "preRollSec": 0.5,
+            "role": "hook",
+            "start": 0,
+            "transitionIn": {
+              "durationSec": 0,
+              "kind": "cut"
+            }
+          },
+          {
+            "camera": {
+              "x": [
+                {
+                  "easing": "easeInOut",
+                  "t": 0,
+                  "v": -14
+                },
+                {
+                  "t": 6.55,
+                  "v": 10
+                }
+              ],
+              "zoom": [
+                {
+                  "easing": "easeInOut",
+                  "t": 0,
+                  "v": 1
+                },
+                {
+                  "t": 6.55,
+                  "v": 1.025
+                }
+              ]
+            },
+            "cueRefs": [
+              "sc-2",
+              "vc-2"
+            ],
+            "end": 14.88,
+            "id": "mineral-grain",
+            "label": "Reading the Grain",
+            "layers": [
+              {
+                "id": "mineral-grain-bg",
+                "kind": "shape",
+                "layout": {
+                  "anchor": "top-left",
+                  "h": 1,
+                  "unit": "norm",
+                  "w": 1,
+                  "x": 0,
+                  "y": 0
+                },
+                "motion": [],
+                "name": "Backdrop Surface",
+                "shapeStyle": {
+                  "fill": "#F3F1EC",
+                  "fillOpacity": 1,
+                  "shape": "rect"
+                },
+                "zIndex": 0
+              },
+              {
+                "id": "mineral-grain-glow",
+                "kind": "shape",
+                "layout": {
+                  "anchor": "center",
+                  "h": 0.9,
+                  "unit": "norm",
+                  "w": 0.75,
+                  "x": 0.28,
+                  "y": 0.32
+                },
+                "motion": [
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "easeInOut",
+                        "t": 0,
+                        "v": 0.96
+                      },
+                      {
+                        "easing": "easeInOut",
+                        "t": 3.275,
+                        "v": 1.06
+                      },
+                      {
+                        "t": 6.55,
+                        "v": 0.98
+                      }
+                    ],
+                    "property": "scale"
+                  },
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "easeInOut",
+                        "t": 0,
+                        "v": -36
+                      },
+                      {
+                        "t": 6.55,
+                        "v": 36
+                      }
+                    ],
+                    "property": "x"
+                  }
+                ],
+                "name": "Ambient Light Glow",
+                "shapeStyle": {
+                  "fill": "#236B58",
+                  "fillOpacity": 0.16,
+                  "secondaryColor": "#B57B40",
+                  "shape": "glow"
+                },
+                "zIndex": 1
+              },
+              {
+                "id": "mineral-grain-grid",
+                "kind": "shape",
+                "layout": {
+                  "anchor": "top-left",
+                  "h": 1,
+                  "unit": "norm",
+                  "w": 1,
+                  "x": 0,
+                  "y": 0
+                },
+                "motion": [],
+                "name": "Structural Grid",
+                "shapeStyle": {
+                  "columns": 12,
+                  "rows": 7,
+                  "shape": "grid",
+                  "stroke": "#1C1B18",
+                  "strokeOpacity": 0.045,
+                  "strokeWidth": 1
+                },
+                "zIndex": 2
+              },
+              {
+                "assetSlot": "slot-mineral-grain-visual",
+                "id": "mineral-grain-media-slot",
+                "kind": "image",
+                "layout": {
+                  "anchor": "center",
+                  "fit": "cover",
+                  "h": 0.46,
+                  "unit": "norm",
+                  "w": 0.34,
+                  "x": 0.76,
+                  "y": 0.45
+                },
+                "motion": [
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": 0,
+                        "v": 0.1
+                      },
+                      {
+                        "t": 0.72,
+                        "v": 0.95
+                      },
+                      {
+                        "easing": "easeIn",
+                        "t": 6.2,
+                        "v": 0.95
+                      },
+                      {
+                        "t": 6.55,
+                        "v": 0.15
+                      }
+                    ],
+                    "property": "opacity"
+                  },
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "easeInOut",
+                        "t": 0,
+                        "v": 1
+                      },
+                      {
+                        "t": 6.55,
+                        "v": 1.04
+                      }
+                    ],
+                    "property": "scale"
+                  }
+                ],
+                "name": "Scene Visual Slot",
+                "zIndex": 4
+              },
+              {
+                "id": "mineral-grain-rule",
+                "kind": "shape",
+                "layout": {
+                  "anchor": "center-left",
+                  "h": 0.004,
+                  "unit": "norm",
+                  "w": 0.042,
+                  "x": 0.09,
+                  "y": 0.295
+                },
+                "motion": [
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": 0,
+                        "v": 0.1
+                      },
+                      {
+                        "t": 0.72,
+                        "v": 1
+                      }
+                    ],
+                    "property": "scaleX"
+                  }
+                ],
+                "name": "Accent Rule",
+                "shapeStyle": {
+                  "cornerRadius": 2,
+                  "fill": "#236B58",
+                  "fillOpacity": 0.95,
+                  "shape": "rounded_rect"
+                },
+                "zIndex": 6
+              },
+              {
+                "id": "mineral-grain-eyebrow",
+                "kind": "text",
+                "layout": {
+                  "anchor": "center-left",
+                  "h": 0.05,
+                  "unit": "norm",
+                  "w": 0.46,
+                  "x": 0.09,
+                  "y": 0.34
+                },
+                "motion": [
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": 0,
+                        "v": 0
+                      },
+                      {
+                        "t": 0.72,
+                        "v": 0.92
+                      },
+                      {
+                        "easing": "easeIn",
+                        "t": 6.2,
+                        "v": 0.92
+                      },
+                      {
+                        "t": 6.55,
+                        "v": 0.15
+                      }
+                    ],
+                    "property": "opacity"
+                  },
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": 0,
+                        "v": 16
+                      },
+                      {
+                        "t": 0.72,
+                        "v": 0
+                      }
+                    ],
+                    "property": "y"
+                  }
+                ],
+                "name": "Scene Role Label",
+                "text": "BUILD",
+                "textStyle": {
+                  "align": "left",
+                  "color": "#236B58",
+                  "fontFamily": "\"JetBrains Mono\", \"IBM Plex Mono\", monospace",
+                  "fontSize": 20,
+                  "fontWeight": 700,
+                  "letterSpacing": 3.2,
+                  "maxLines": 1,
+                  "role": "eyebrow",
+                  "uppercase": true,
+                  "verticalAlign": "middle"
+                },
+                "zIndex": 7
+              },
+              {
+                "id": "mineral-grain-headline",
+                "kind": "text",
+                "layout": {
+                  "anchor": "center-left",
+                  "h": 0.22,
+                  "unit": "norm",
+                  "w": 0.5,
+                  "x": 0.09,
+                  "y": 0.465
+                },
+                "motion": [
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": 0,
+                        "v": 0
+                      },
+                      {
+                        "t": 0.72,
+                        "v": 1
+                      },
+                      {
+                        "easing": "easeIn",
+                        "t": 6.2,
+                        "v": 1
+                      },
+                      {
+                        "t": 6.55,
+                        "v": 0.15
+                      }
+                    ],
+                    "property": "opacity"
+                  },
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": 0,
+                        "v": 28
+                      },
+                      {
+                        "t": 0.72,
+                        "v": 0
+                      }
+                    ],
+                    "property": "y"
+                  }
+                ],
+                "name": "Primary Headline",
+                "text": "Reading the Grain",
+                "textStyle": {
+                  "align": "left",
+                  "color": "#1C1B18",
+                  "fontFamily": "\"Space Grotesk\", \"DM Sans\", \"Inter\", sans-serif",
+                  "fontSize": 70,
+                  "fontWeight": 700,
+                  "letterSpacing": -1.6,
+                  "lineHeight": 1.08,
+                  "maxLines": 3,
+                  "role": "headline",
+                  "verticalAlign": "middle"
+                },
+                "zIndex": 8
+              },
+              {
+                "id": "mineral-grain-subtitle",
+                "kind": "text",
+                "layout": {
+                  "anchor": "center-left",
+                  "h": 0.12,
+                  "unit": "norm",
+                  "w": 0.47,
+                  "x": 0.09,
+                  "y": 0.625
+                },
+                "motion": [
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": 0.08,
+                        "v": 0
+                      },
+                      {
+                        "t": 0.84,
+                        "v": 0.94
+                      },
+                      {
+                        "easing": "easeIn",
+                        "t": 6.2,
+                        "v": 0.94
+                      },
+                      {
+                        "t": 6.55,
+                        "v": 0.15
+                      }
+                    ],
+                    "property": "opacity"
+                  },
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": 0.08,
+                        "v": 18
+                      },
+                      {
+                        "t": 0.84,
+                        "v": 0
+                      }
+                    ],
+                    "property": "y"
+                  }
+                ],
+                "name": "Supporting Subtitle",
+                "text": "Grazing light separates salt crust from volcanic rock",
+                "textStyle": {
+                  "align": "left",
+                  "color": "#5A5851",
+                  "fontFamily": "\"DM Sans\", \"Inter\", system-ui, sans-serif",
+                  "fontSize": 32,
+                  "fontWeight": 400,
+                  "lineHeight": 1.32,
+                  "maxLines": 3,
+                  "role": "subtitle",
+                  "verticalAlign": "middle"
+                },
+                "zIndex": 8
+              },
+              {
+                "id": "mineral-grain-rail",
+                "kind": "shape",
+                "layout": {
+                  "anchor": "center",
+                  "h": 0.005,
+                  "unit": "norm",
+                  "w": 0.82,
+                  "x": 0.5,
+                  "y": 0.935
+                },
+                "motion": [
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "linear",
+                        "t": 0,
+                        "v": 0
+                      },
+                      {
+                        "t": 6.55,
+                        "v": 1
+                      }
+                    ],
+                    "property": "progress"
+                  }
+                ],
+                "name": "Scene Progress Rail",
+                "shapeStyle": {
+                  "cornerRadius": 3,
+                  "fill": "#236B58",
+                  "shape": "progress_rail",
+                  "stroke": "#1C1B18",
+                  "strokeOpacity": 0.12
+                },
+                "zIndex": 9
+              }
+            ],
+            "notes": "Slow horizontal drift across layered mineral lines with warm amber rim highlight.",
+            "role": "build",
+            "start": 8.33,
+            "transitionIn": {
+              "durationSec": 0.55,
+              "easing": "sleekInOut",
+              "kind": "wipe_left"
+            }
+          },
+          {
+            "camera": {
+              "y": [
+                {
+                  "easing": "sleekOut",
+                  "t": 0,
+                  "v": 12
+                },
+                {
+                  "t": 8.02,
+                  "v": -6
+                }
+              ],
+              "zoom": [
+                {
+                  "easing": "sleekOut",
+                  "t": 0,
+                  "v": 1.05
+                },
+                {
+                  "t": 8.02,
+                  "v": 1
+                }
+              ]
+            },
+            "cueRefs": [
+              "sc-3",
+              "vc-3"
+            ],
+            "end": 22.9,
+            "id": "turning-clock",
+            "label": "The Turning Clock",
+            "layers": [
+              {
+                "id": "turning-clock-bg",
+                "kind": "shape",
+                "layout": {
+                  "anchor": "top-left",
+                  "h": 1,
+                  "unit": "norm",
+                  "w": 1,
+                  "x": 0,
+                  "y": 0
+                },
+                "motion": [],
+                "name": "Backdrop Surface",
+                "shapeStyle": {
+                  "fill": "#1D223B",
+                  "fillOpacity": 1,
+                  "shape": "rect"
+                },
+                "zIndex": 0
+              },
+              {
+                "id": "turning-clock-glow",
+                "kind": "shape",
+                "layout": {
+                  "anchor": "center",
+                  "h": 0.9,
+                  "unit": "norm",
+                  "w": 0.75,
+                  "x": 0.28,
+                  "y": 0.32
+                },
+                "motion": [
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "easeInOut",
+                        "t": 0,
+                        "v": 0.96
+                      },
+                      {
+                        "easing": "easeInOut",
+                        "t": 4.01,
+                        "v": 1.06
+                      },
+                      {
+                        "t": 8.02,
+                        "v": 0.98
+                      }
+                    ],
+                    "property": "scale"
+                  },
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "easeInOut",
+                        "t": 0,
+                        "v": -36
+                      },
+                      {
+                        "t": 8.02,
+                        "v": 36
+                      }
+                    ],
+                    "property": "x"
+                  }
+                ],
+                "name": "Ambient Light Glow",
+                "shapeStyle": {
+                  "fill": "#B57B40",
+                  "fillOpacity": 0.24,
+                  "secondaryColor": "#B57B40",
+                  "shape": "glow"
+                },
+                "zIndex": 1
+              },
+              {
+                "id": "turning-clock-grid",
+                "kind": "shape",
+                "layout": {
+                  "anchor": "top-left",
+                  "h": 1,
+                  "unit": "norm",
+                  "w": 1,
+                  "x": 0,
+                  "y": 0
+                },
+                "motion": [],
+                "name": "Structural Grid",
+                "shapeStyle": {
+                  "columns": 12,
+                  "rows": 7,
+                  "shape": "grid",
+                  "stroke": "#F6F4EF",
+                  "strokeOpacity": 0.08,
+                  "strokeWidth": 1
+                },
+                "zIndex": 2
+              },
+              {
+                "assetSlot": "slot-turning-clock-visual",
+                "id": "turning-clock-media-slot",
+                "kind": "video",
+                "layout": {
+                  "anchor": "center",
+                  "fit": "cover",
+                  "h": 0.46,
+                  "unit": "norm",
+                  "w": 0.34,
+                  "x": 0.76,
+                  "y": 0.45
+                },
+                "motion": [
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": 0,
+                        "v": 0.1
+                      },
+                      {
+                        "t": 0.72,
+                        "v": 0.95
+                      },
+                      {
+                        "easing": "easeIn",
+                        "t": 7.67,
+                        "v": 0.95
+                      },
+                      {
+                        "t": 8.02,
+                        "v": 0.15
+                      }
+                    ],
+                    "property": "opacity"
+                  },
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "easeInOut",
+                        "t": 0,
+                        "v": 1
+                      },
+                      {
+                        "t": 8.02,
+                        "v": 1.04
+                      }
+                    ],
+                    "property": "scale"
+                  }
+                ],
+                "name": "Scene Visual Slot",
+                "zIndex": 4
+              },
+              {
+                "id": "turning-clock-rule",
+                "kind": "shape",
+                "layout": {
+                  "anchor": "center-left",
+                  "h": 0.004,
+                  "unit": "norm",
+                  "w": 0.042,
+                  "x": 0.09,
+                  "y": 0.295
+                },
+                "motion": [
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": 0,
+                        "v": 0.1
+                      },
+                      {
+                        "t": 0.72,
+                        "v": 1
+                      }
+                    ],
+                    "property": "scaleX"
+                  }
+                ],
+                "name": "Accent Rule",
+                "shapeStyle": {
+                  "cornerRadius": 2,
+                  "fill": "#B57B40",
+                  "fillOpacity": 0.95,
+                  "shape": "rounded_rect"
+                },
+                "zIndex": 6
+              },
+              {
+                "id": "turning-clock-eyebrow",
+                "kind": "text",
+                "layout": {
+                  "anchor": "center-left",
+                  "h": 0.05,
+                  "unit": "norm",
+                  "w": 0.46,
+                  "x": 0.09,
+                  "y": 0.34
+                },
+                "motion": [
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": 0,
+                        "v": 0
+                      },
+                      {
+                        "t": 0.72,
+                        "v": 0.92
+                      },
+                      {
+                        "easing": "easeIn",
+                        "t": 7.67,
+                        "v": 0.92
+                      },
+                      {
+                        "t": 8.02,
+                        "v": 0.15
+                      }
+                    ],
+                    "property": "opacity"
+                  },
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": 0,
+                        "v": 16
+                      },
+                      {
+                        "t": 0.72,
+                        "v": 0
+                      }
+                    ],
+                    "property": "y"
+                  }
+                ],
+                "name": "Scene Role Label",
+                "text": "TURN",
+                "textStyle": {
+                  "align": "left",
+                  "color": "#B57B40",
+                  "fontFamily": "\"JetBrains Mono\", \"IBM Plex Mono\", monospace",
+                  "fontSize": 20,
+                  "fontWeight": 700,
+                  "letterSpacing": 3.2,
+                  "maxLines": 1,
+                  "role": "eyebrow",
+                  "uppercase": true,
+                  "verticalAlign": "middle"
+                },
+                "zIndex": 7
+              },
+              {
+                "id": "turning-clock-headline",
+                "kind": "text",
+                "layout": {
+                  "anchor": "center-left",
+                  "h": 0.22,
+                  "unit": "norm",
+                  "w": 0.5,
+                  "x": 0.09,
+                  "y": 0.465
+                },
+                "motion": [
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": 0,
+                        "v": 0
+                      },
+                      {
+                        "t": 0.72,
+                        "v": 1
+                      },
+                      {
+                        "easing": "easeIn",
+                        "t": 7.67,
+                        "v": 1
+                      },
+                      {
+                        "t": 8.02,
+                        "v": 0.15
+                      }
+                    ],
+                    "property": "opacity"
+                  },
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": 0,
+                        "v": 28
+                      },
+                      {
+                        "t": 0.72,
+                        "v": 0
+                      }
+                    ],
+                    "property": "y"
+                  }
+                ],
+                "name": "Primary Headline",
+                "text": "The Turning Clock",
+                "textStyle": {
+                  "align": "left",
+                  "color": "#F6F4EF",
+                  "fontFamily": "\"Space Grotesk\", \"DM Sans\", \"Inter\", sans-serif",
+                  "fontSize": 70,
+                  "fontWeight": 700,
+                  "letterSpacing": -1.6,
+                  "lineHeight": 1.08,
+                  "maxLines": 3,
+                  "role": "headline",
+                  "verticalAlign": "middle"
+                },
+                "zIndex": 8
+              },
+              {
+                "id": "turning-clock-subtitle",
+                "kind": "text",
+                "layout": {
+                  "anchor": "center-left",
+                  "h": 0.12,
+                  "unit": "norm",
+                  "w": 0.47,
+                  "x": 0.09,
+                  "y": 0.625
+                },
+                "motion": [
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": 0.08,
+                        "v": 0
+                      },
+                      {
+                        "t": 0.84,
+                        "v": 0.94
+                      },
+                      {
+                        "easing": "easeIn",
+                        "t": 7.67,
+                        "v": 0.94
+                      },
+                      {
+                        "t": 8.02,
+                        "v": 0.15
+                      }
+                    ],
+                    "property": "opacity"
+                  },
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": 0.08,
+                        "v": 18
+                      },
+                      {
+                        "t": 0.84,
+                        "v": 0
+                      }
+                    ],
+                    "property": "y"
+                  }
+                ],
+                "name": "Supporting Subtitle",
+                "text": "Slack water lasts barely eleven minutes",
+                "textStyle": {
+                  "align": "left",
+                  "color": "#C6CDD8",
+                  "fontFamily": "\"DM Sans\", \"Inter\", system-ui, sans-serif",
+                  "fontSize": 32,
+                  "fontWeight": 400,
+                  "lineHeight": 1.32,
+                  "maxLines": 3,
+                  "role": "subtitle",
+                  "verticalAlign": "middle"
+                },
+                "zIndex": 8
+              },
+              {
+                "id": "turning-clock-rail",
+                "kind": "shape",
+                "layout": {
+                  "anchor": "center",
+                  "h": 0.005,
+                  "unit": "norm",
+                  "w": 0.82,
+                  "x": 0.5,
+                  "y": 0.935
+                },
+                "motion": [
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "linear",
+                        "t": 0,
+                        "v": 0
+                      },
+                      {
+                        "t": 8.02,
+                        "v": 1
+                      }
+                    ],
+                    "property": "progress"
+                  }
+                ],
+                "name": "Scene Progress Rail",
+                "shapeStyle": {
+                  "cornerRadius": 3,
+                  "fill": "#B57B40",
+                  "shape": "progress_rail",
+                  "stroke": "#F6F4EF",
+                  "strokeOpacity": 0.18
+                },
+                "zIndex": 9
+              }
+            ],
+            "notes": "Deep indigo contrast frame with measured vertical pulse marking slack tide.",
+            "paletteOverride": {
+              "bg": "#1D223B"
+            },
+            "role": "turn",
+            "start": 14.88,
+            "transitionIn": {
+              "durationSec": 0.65,
+              "easing": "sleekInOut",
+              "kind": "iris_open"
+            }
+          },
+          {
+            "camera": {
+              "zoom": [
+                {
+                  "easing": "sleekOut",
+                  "t": 0,
+                  "v": 1.02
+                },
+                {
+                  "t": 7.25,
+                  "v": 1
+                }
+              ]
+            },
+            "cueRefs": [
+              "sc-4",
+              "vc-4"
+            ],
+            "end": 30.15,
+            "id": "horizon-resolve",
+            "label": "Two Clocks",
+            "layers": [
+              {
+                "id": "horizon-resolve-bg",
+                "kind": "shape",
+                "layout": {
+                  "anchor": "top-left",
+                  "h": 1,
+                  "unit": "norm",
+                  "w": 1,
+                  "x": 0,
+                  "y": 0
+                },
+                "motion": [],
+                "name": "Backdrop Surface",
+                "shapeStyle": {
+                  "fill": "#F3F1EC",
+                  "fillOpacity": 1,
+                  "shape": "rect"
+                },
+                "zIndex": 0
+              },
+              {
+                "id": "horizon-resolve-glow",
+                "kind": "shape",
+                "layout": {
+                  "anchor": "center",
+                  "h": 0.9,
+                  "unit": "norm",
+                  "w": 0.75,
+                  "x": 0.5,
+                  "y": 0.36
+                },
+                "motion": [
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "easeInOut",
+                        "t": 0,
+                        "v": 0.96
+                      },
+                      {
+                        "easing": "easeInOut",
+                        "t": 3.625,
+                        "v": 1.06
+                      },
+                      {
+                        "t": 7.25,
+                        "v": 0.98
+                      }
+                    ],
+                    "property": "scale"
+                  },
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "easeInOut",
+                        "t": 0,
+                        "v": -36
+                      },
+                      {
+                        "t": 7.25,
+                        "v": 36
+                      }
+                    ],
+                    "property": "x"
+                  }
+                ],
+                "name": "Ambient Light Glow",
+                "shapeStyle": {
+                  "fill": "#236B58",
+                  "fillOpacity": 0.16,
+                  "secondaryColor": "#B57B40",
+                  "shape": "glow"
+                },
+                "zIndex": 1
+              },
+              {
+                "id": "horizon-resolve-grid",
+                "kind": "shape",
+                "layout": {
+                  "anchor": "top-left",
+                  "h": 1,
+                  "unit": "norm",
+                  "w": 1,
+                  "x": 0,
+                  "y": 0
+                },
+                "motion": [],
+                "name": "Structural Grid",
+                "shapeStyle": {
+                  "columns": 12,
+                  "rows": 7,
+                  "shape": "grid",
+                  "stroke": "#1C1B18",
+                  "strokeOpacity": 0.045,
+                  "strokeWidth": 1
+                },
+                "zIndex": 2
+              },
+              {
+                "assetSlot": "slot-horizon-resolve-visual",
+                "id": "horizon-resolve-media-slot",
+                "kind": "video",
+                "layout": {
+                  "anchor": "center",
+                  "fit": "cover",
+                  "h": 0.22,
+                  "unit": "norm",
+                  "w": 0.28,
+                  "x": 0.5,
+                  "y": 0.22
+                },
+                "motion": [
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": 0,
+                        "v": 0.1
+                      },
+                      {
+                        "t": 0.72,
+                        "v": 0.95
+                      },
+                      {
+                        "easing": "easeIn",
+                        "t": 7.2,
+                        "v": 0.95
+                      },
+                      {
+                        "t": 7.25,
+                        "v": 1
+                      }
+                    ],
+                    "property": "opacity"
+                  },
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "easeInOut",
+                        "t": 0,
+                        "v": 1
+                      },
+                      {
+                        "t": 7.25,
+                        "v": 1.04
+                      }
+                    ],
+                    "property": "scale"
+                  }
+                ],
+                "name": "Scene Visual Slot",
+                "zIndex": 4
+              },
+              {
+                "id": "horizon-resolve-rule",
+                "kind": "shape",
+                "layout": {
+                  "anchor": "center",
+                  "h": 0.004,
+                  "unit": "norm",
+                  "w": 0.042,
+                  "x": 0.5,
+                  "y": 0.372
+                },
+                "motion": [
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": 0,
+                        "v": 0.1
+                      },
+                      {
+                        "t": 0.72,
+                        "v": 1
+                      }
+                    ],
+                    "property": "scaleX"
+                  }
+                ],
+                "name": "Accent Rule",
+                "shapeStyle": {
+                  "cornerRadius": 2,
+                  "fill": "#236B58",
+                  "fillOpacity": 0.95,
+                  "shape": "rounded_rect"
+                },
+                "zIndex": 6
+              },
+              {
+                "id": "horizon-resolve-eyebrow",
+                "kind": "text",
+                "layout": {
+                  "anchor": "center",
+                  "h": 0.05,
+                  "unit": "norm",
+                  "w": 0.65,
+                  "x": 0.5,
+                  "y": 0.415
+                },
+                "motion": [
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": 0,
+                        "v": 0
+                      },
+                      {
+                        "t": 0.72,
+                        "v": 0.92
+                      },
+                      {
+                        "easing": "easeIn",
+                        "t": 7.2,
+                        "v": 0.92
+                      },
+                      {
+                        "t": 7.25,
+                        "v": 1
+                      }
+                    ],
+                    "property": "opacity"
+                  },
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": 0,
+                        "v": 16
+                      },
+                      {
+                        "t": 0.72,
+                        "v": 0
+                      }
+                    ],
+                    "property": "y"
+                  }
+                ],
+                "name": "Scene Role Label",
+                "text": "RESOLVE",
+                "textStyle": {
+                  "align": "center",
+                  "color": "#236B58",
+                  "fontFamily": "\"JetBrains Mono\", \"IBM Plex Mono\", monospace",
+                  "fontSize": 20,
+                  "fontWeight": 700,
+                  "letterSpacing": 3.2,
+                  "maxLines": 1,
+                  "role": "eyebrow",
+                  "uppercase": true,
+                  "verticalAlign": "middle"
+                },
+                "zIndex": 7
+              },
+              {
+                "id": "horizon-resolve-headline",
+                "kind": "text",
+                "layout": {
+                  "anchor": "center",
+                  "h": 0.19,
+                  "unit": "norm",
+                  "w": 0.76,
+                  "x": 0.5,
+                  "y": 0.52
+                },
+                "motion": [
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": 0,
+                        "v": 0
+                      },
+                      {
+                        "t": 0.72,
+                        "v": 1
+                      },
+                      {
+                        "easing": "easeIn",
+                        "t": 7.2,
+                        "v": 1
+                      },
+                      {
+                        "t": 7.25,
+                        "v": 1
+                      }
+                    ],
+                    "property": "opacity"
+                  },
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": 0,
+                        "v": 28
+                      },
+                      {
+                        "t": 0.72,
+                        "v": 0
+                      }
+                    ],
+                    "property": "y"
+                  }
+                ],
+                "name": "Primary Headline",
+                "text": "Low Tide Archive",
+                "textStyle": {
+                  "align": "center",
+                  "color": "#1C1B18",
+                  "fontFamily": "\"Space Grotesk\", \"DM Sans\", \"Inter\", sans-serif",
+                  "fontSize": 82,
+                  "fontWeight": 700,
+                  "letterSpacing": -1.6,
+                  "lineHeight": 1.08,
+                  "maxLines": 3,
+                  "role": "headline",
+                  "verticalAlign": "middle"
+                },
+                "zIndex": 8
+              },
+              {
+                "id": "horizon-resolve-subtitle",
+                "kind": "text",
+                "layout": {
+                  "anchor": "center",
+                  "h": 0.11,
+                  "unit": "norm",
+                  "w": 0.66,
+                  "x": 0.5,
+                  "y": 0.665
+                },
+                "motion": [
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": 0.08,
+                        "v": 0
+                      },
+                      {
+                        "t": 0.84,
+                        "v": 0.94
+                      },
+                      {
+                        "easing": "easeIn",
+                        "t": 7.2,
+                        "v": 0.94
+                      },
+                      {
+                        "t": 7.25,
+                        "v": 1
+                      }
+                    ],
+                    "property": "opacity"
+                  },
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "sleekOut",
+                        "t": 0.08,
+                        "v": 18
+                      },
+                      {
+                        "t": 0.84,
+                        "v": 0
+                      }
+                    ],
+                    "property": "y"
+                  }
+                ],
+                "name": "Supporting Subtitle",
+                "text": "Every shoreline keeps two clocks.",
+                "textStyle": {
+                  "align": "center",
+                  "color": "#5A5851",
+                  "fontFamily": "\"DM Sans\", \"Inter\", system-ui, sans-serif",
+                  "fontSize": 32,
+                  "fontWeight": 400,
+                  "lineHeight": 1.32,
+                  "maxLines": 3,
+                  "role": "subtitle",
+                  "verticalAlign": "middle"
+                },
+                "zIndex": 8
+              },
+              {
+                "id": "horizon-resolve-rail",
+                "kind": "shape",
+                "layout": {
+                  "anchor": "center",
+                  "h": 0.005,
+                  "unit": "norm",
+                  "w": 0.82,
+                  "x": 0.5,
+                  "y": 0.935
+                },
+                "motion": [
+                  {
+                    "keyframes": [
+                      {
+                        "easing": "linear",
+                        "t": 0,
+                        "v": 0
+                      },
+                      {
+                        "t": 7.25,
+                        "v": 1
+                      }
+                    ],
+                    "property": "progress"
+                  }
+                ],
+                "name": "Scene Progress Rail",
+                "shapeStyle": {
+                  "cornerRadius": 3,
+                  "fill": "#236B58",
+                  "shape": "progress_rail",
+                  "stroke": "#1C1B18",
+                  "strokeOpacity": 0.12
+                },
+                "zIndex": 9
+              }
+            ],
+            "notes": "Warm daylight surface settling into generous whitespace and clear title hold.",
+            "role": "resolve",
+            "start": 22.9,
+            "transitionIn": {
+              "durationSec": 0.75,
+              "easing": "sleekInOut",
+              "kind": "crossfade"
+            }
+          }
+        ]
+      },
+      "version": "1.0.0"
+    },
+    "exportProfile": {
+      "format": "mp4",
+      "fps": 24,
+      "includeAudio": true,
+      "quality": "normal",
+      "resolution": "480p"
+    },
+    "sourceCode": "// MV1 compiled into MVN2 (doc-coastal-light)\n",
+    "palette": {
+      "cream": "#F3F1EC",
+      "ink": "#1C1B18",
+      "emerald": "#236B58",
+      "emeraldLight": "#D4E2DA",
+      "amber": "#B57B40",
+      "cyan": "#26D0FE",
+      "indigo": "#1D223B",
+      "violet": "#6F3BE8",
+      "obsidian": "#0C0E12",
+      "sunriseTop": "#1D223B",
+      "sunriseMid": "#B57B40",
+      "sunriseGold": "#FFD166"
+    }
+  },
+  "renderPlan": {
+    "planVersion": "1.0.0",
+    "engineId": "moven-render-plan-v1",
+    "id": "doc-coastal-light",
+    "title": "Low Tide Archive",
+    "subtitle": "How morning light rewrites a coastline in forty minutes",
+    "author": "",
+    "seed": 163583,
+    "stageWidth": 1920,
+    "stageHeight": 1080,
+    "aspect": "16:9",
+    "fps": 24,
+    "duration": 30.15,
+    "style": {
+      "grainAmount": 0.03,
+      "motionStyle": "atmospheric",
+      "palette": {
+        "accent": "#B57B40",
+        "bg": "#F3F1EC",
+        "highlight": "#D4E2DA",
+        "indigo": "#1D223B",
+        "ink": "#1C1B18",
+        "muted": "#5A5851",
+        "obsidian": "#0C0E12",
+        "primary": "#236B58",
+        "surface": "#E6E4DC"
+      },
+      "safeArea": false,
+      "showChrome": true,
+      "typography": {
+        "bodyFont": "\"DM Sans\", \"Inter\", system-ui, sans-serif",
+        "bodyWeight": 400,
+        "displayFont": "\"Space Grotesk\", \"DM Sans\", \"Inter\", sans-serif",
+        "monoFont": "\"JetBrains Mono\", \"IBM Plex Mono\", monospace",
+        "titleWeight": 700
+      }
+    },
+    "scenes": [
+      {
+        "id": "tide-opening",
+        "label": "Before First Light",
+        "role": "hook",
+        "start": 0,
+        "end": 8.33,
+        "duration": 8.33,
+        "preRollSec": 0.5,
+        "transitionIn": {
+          "durationSec": 0,
+          "kind": "cut"
+        },
+        "backgroundColor": "#F3F1EC",
+        "palette": {
+          "accent": "#B57B40",
+          "bg": "#F3F1EC",
+          "highlight": "#D4E2DA",
+          "indigo": "#1D223B",
+          "ink": "#1C1B18",
+          "muted": "#5A5851",
+          "obsidian": "#0C0E12",
+          "primary": "#236B58",
+          "surface": "#E6E4DC"
+        },
+        "camera": {
+          "focusX": [
+            {
+              "t": 0,
+              "v": 0.5
+            }
+          ],
+          "focusY": [
+            {
+              "t": 0,
+              "v": 0.48
+            }
+          ],
+          "zoom": [
+            {
+              "easing": "sleekOut",
+              "t": 0,
+              "v": 1.03
+            },
+            {
+              "t": 8.33,
+              "v": 1
+            }
+          ]
+        },
+        "layers": [
+          {
+            "id": "tide-opening-bg",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Backdrop Surface",
+            "shapeStyle": {
+              "fill": "#F3F1EC",
+              "fillOpacity": 1,
+              "shape": "rect"
+            },
+            "zIndex": 0
+          },
+          {
+            "id": "tide-opening-glow",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.9,
+              "unit": "norm",
+              "w": 0.75,
+              "x": 0.5,
+              "y": 0.36
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": 0.96
+                  },
+                  {
+                    "easing": "easeInOut",
+                    "t": 4.165,
+                    "v": 1.06
+                  },
+                  {
+                    "t": 8.33,
+                    "v": 0.98
+                  }
+                ],
+                "property": "scale"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": -36
+                  },
+                  {
+                    "t": 8.33,
+                    "v": 36
+                  }
+                ],
+                "property": "x"
+              }
+            ],
+            "name": "Ambient Light Glow",
+            "shapeStyle": {
+              "fill": "#236B58",
+              "fillOpacity": 0.16,
+              "secondaryColor": "#B57B40",
+              "shape": "glow"
+            },
+            "zIndex": 1
+          },
+          {
+            "id": "tide-opening-grid",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Structural Grid",
+            "shapeStyle": {
+              "columns": 12,
+              "rows": 7,
+              "shape": "grid",
+              "stroke": "#1C1B18",
+              "strokeOpacity": 0.045,
+              "strokeWidth": 1
+            },
+            "zIndex": 2
+          },
+          {
+            "assetSlot": "slot-tide-opening-visual",
+            "id": "tide-opening-media-slot",
+            "kind": "video",
+            "layout": {
+              "anchor": "center",
+              "fit": "cover",
+              "h": 0.22,
+              "unit": "norm",
+              "w": 0.28,
+              "x": 0.5,
+              "y": 0.22
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.35,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 0.3,
+                    "v": 0.95
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 7.98,
+                    "v": 0.95
+                  },
+                  {
+                    "t": 8.33,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": 1
+                  },
+                  {
+                    "t": 8.33,
+                    "v": 1.04
+                  }
+                ],
+                "property": "scale"
+              }
+            ],
+            "name": "Scene Visual Slot",
+            "zIndex": 4
+          },
+          {
+            "id": "tide-opening-rule",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.004,
+              "unit": "norm",
+              "w": 0.042,
+              "x": 0.5,
+              "y": 0.372
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.35,
+                    "v": 0.9
+                  },
+                  {
+                    "t": 0.3,
+                    "v": 1
+                  }
+                ],
+                "property": "scaleX"
+              }
+            ],
+            "name": "Accent Rule",
+            "shapeStyle": {
+              "cornerRadius": 2,
+              "fill": "#236B58",
+              "fillOpacity": 0.95,
+              "shape": "rounded_rect"
+            },
+            "zIndex": 6
+          },
+          {
+            "id": "tide-opening-eyebrow",
+            "kind": "text",
+            "layout": {
+              "anchor": "center",
+              "h": 0.05,
+              "unit": "norm",
+              "w": 0.65,
+              "x": 0.5,
+              "y": 0.415
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.35,
+                    "v": 0.9
+                  },
+                  {
+                    "t": 0.3,
+                    "v": 0.92
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 7.98,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 8.33,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.35,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.3,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Scene Role Label",
+            "text": "HOOK",
+            "textStyle": {
+              "align": "center",
+              "color": "#236B58",
+              "fontFamily": "\"JetBrains Mono\", \"IBM Plex Mono\", monospace",
+              "fontSize": 20,
+              "fontWeight": 700,
+              "letterSpacing": 3.2,
+              "maxLines": 1,
+              "role": "eyebrow",
+              "uppercase": true,
+              "verticalAlign": "middle"
+            },
+            "zIndex": 7
+          },
+          {
+            "id": "tide-opening-headline",
+            "kind": "text",
+            "layout": {
+              "anchor": "center",
+              "h": 0.19,
+              "unit": "norm",
+              "w": 0.76,
+              "x": 0.5,
+              "y": 0.52
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.35,
+                    "v": 1
+                  },
+                  {
+                    "t": 0.3,
+                    "v": 1
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 7.98,
+                    "v": 1
+                  },
+                  {
+                    "t": 8.33,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.35,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.3,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Primary Headline",
+            "text": "Before First Light",
+            "textStyle": {
+              "align": "center",
+              "color": "#1C1B18",
+              "fontFamily": "\"Space Grotesk\", \"DM Sans\", \"Inter\", sans-serif",
+              "fontSize": 88,
+              "fontWeight": 700,
+              "letterSpacing": -1.6,
+              "lineHeight": 1.08,
+              "maxLines": 3,
+              "role": "headline",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "tide-opening-subtitle",
+            "kind": "text",
+            "layout": {
+              "anchor": "center",
+              "h": 0.11,
+              "unit": "norm",
+              "w": 0.66,
+              "x": 0.5,
+              "y": 0.665
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.26999999999999996,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 0.42,
+                    "v": 0.94
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 7.98,
+                    "v": 0.94
+                  },
+                  {
+                    "t": 8.33,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.26999999999999996,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.42,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Supporting Subtitle",
+            "text": "Low tide exposes six hours of quiet stone",
+            "textStyle": {
+              "align": "center",
+              "color": "#5A5851",
+              "fontFamily": "\"DM Sans\", \"Inter\", system-ui, sans-serif",
+              "fontSize": 32,
+              "fontWeight": 400,
+              "lineHeight": 1.32,
+              "maxLines": 3,
+              "role": "subtitle",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "tide-opening-rail",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.005,
+              "unit": "norm",
+              "w": 0.82,
+              "x": 0.5,
+              "y": 0.935
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "linear",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 8.33,
+                    "v": 1
+                  }
+                ],
+                "property": "progress"
+              }
+            ],
+            "name": "Scene Progress Rail",
+            "shapeStyle": {
+              "cornerRadius": 3,
+              "fill": "#236B58",
+              "shape": "progress_rail",
+              "stroke": "#1C1B18",
+              "strokeOpacity": 0.12
+            },
+            "zIndex": 9
+          }
+        ],
+        "cueIds": [
+          "sc-1",
+          "vc-1"
+        ],
+        "prevSceneId": null
+      },
+      {
+        "id": "mineral-grain",
+        "label": "Reading the Grain",
+        "role": "build",
+        "start": 8.33,
+        "end": 14.88,
+        "duration": 6.55,
+        "preRollSec": 0,
+        "transitionIn": {
+          "durationSec": 0.55,
+          "easing": "sleekInOut",
+          "kind": "wipe_left"
+        },
+        "backgroundColor": "#F3F1EC",
+        "palette": {
+          "accent": "#B57B40",
+          "bg": "#F3F1EC",
+          "highlight": "#D4E2DA",
+          "indigo": "#1D223B",
+          "ink": "#1C1B18",
+          "muted": "#5A5851",
+          "obsidian": "#0C0E12",
+          "primary": "#236B58",
+          "surface": "#E6E4DC"
+        },
+        "camera": {
+          "x": [
+            {
+              "easing": "easeInOut",
+              "t": 0,
+              "v": -14
+            },
+            {
+              "t": 6.55,
+              "v": 10
+            }
+          ],
+          "zoom": [
+            {
+              "easing": "easeInOut",
+              "t": 0,
+              "v": 1
+            },
+            {
+              "t": 6.55,
+              "v": 1.025
+            }
+          ]
+        },
+        "layers": [
+          {
+            "id": "mineral-grain-bg",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Backdrop Surface",
+            "shapeStyle": {
+              "fill": "#F3F1EC",
+              "fillOpacity": 1,
+              "shape": "rect"
+            },
+            "zIndex": 0
+          },
+          {
+            "id": "mineral-grain-glow",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.9,
+              "unit": "norm",
+              "w": 0.75,
+              "x": 0.28,
+              "y": 0.32
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": 0.96
+                  },
+                  {
+                    "easing": "easeInOut",
+                    "t": 3.275,
+                    "v": 1.06
+                  },
+                  {
+                    "t": 6.55,
+                    "v": 0.98
+                  }
+                ],
+                "property": "scale"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": -36
+                  },
+                  {
+                    "t": 6.55,
+                    "v": 36
+                  }
+                ],
+                "property": "x"
+              }
+            ],
+            "name": "Ambient Light Glow",
+            "shapeStyle": {
+              "fill": "#236B58",
+              "fillOpacity": 0.16,
+              "secondaryColor": "#B57B40",
+              "shape": "glow"
+            },
+            "zIndex": 1
+          },
+          {
+            "id": "mineral-grain-grid",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Structural Grid",
+            "shapeStyle": {
+              "columns": 12,
+              "rows": 7,
+              "shape": "grid",
+              "stroke": "#1C1B18",
+              "strokeOpacity": 0.045,
+              "strokeWidth": 1
+            },
+            "zIndex": 2
+          },
+          {
+            "assetSlot": "slot-mineral-grain-visual",
+            "id": "mineral-grain-media-slot",
+            "kind": "image",
+            "layout": {
+              "anchor": "center",
+              "fit": "cover",
+              "h": 0.46,
+              "unit": "norm",
+              "w": 0.34,
+              "x": 0.76,
+              "y": 0.45
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0.1
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0.95
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 6.2,
+                    "v": 0.95
+                  },
+                  {
+                    "t": 6.55,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": 1
+                  },
+                  {
+                    "t": 6.55,
+                    "v": 1.04
+                  }
+                ],
+                "property": "scale"
+              }
+            ],
+            "name": "Scene Visual Slot",
+            "zIndex": 4
+          },
+          {
+            "id": "mineral-grain-rule",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.004,
+              "unit": "norm",
+              "w": 0.042,
+              "x": 0.09,
+              "y": 0.295
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0.1
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  }
+                ],
+                "property": "scaleX"
+              }
+            ],
+            "name": "Accent Rule",
+            "shapeStyle": {
+              "cornerRadius": 2,
+              "fill": "#236B58",
+              "fillOpacity": 0.95,
+              "shape": "rounded_rect"
+            },
+            "zIndex": 6
+          },
+          {
+            "id": "mineral-grain-eyebrow",
+            "kind": "text",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.05,
+              "unit": "norm",
+              "w": 0.46,
+              "x": 0.09,
+              "y": 0.34
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0.92
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 6.2,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 6.55,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 16
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Scene Role Label",
+            "text": "BUILD",
+            "textStyle": {
+              "align": "left",
+              "color": "#236B58",
+              "fontFamily": "\"JetBrains Mono\", \"IBM Plex Mono\", monospace",
+              "fontSize": 20,
+              "fontWeight": 700,
+              "letterSpacing": 3.2,
+              "maxLines": 1,
+              "role": "eyebrow",
+              "uppercase": true,
+              "verticalAlign": "middle"
+            },
+            "zIndex": 7
+          },
+          {
+            "id": "mineral-grain-headline",
+            "kind": "text",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.22,
+              "unit": "norm",
+              "w": 0.5,
+              "x": 0.09,
+              "y": 0.465
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 6.2,
+                    "v": 1
+                  },
+                  {
+                    "t": 6.55,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 28
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Primary Headline",
+            "text": "Reading the Grain",
+            "textStyle": {
+              "align": "left",
+              "color": "#1C1B18",
+              "fontFamily": "\"Space Grotesk\", \"DM Sans\", \"Inter\", sans-serif",
+              "fontSize": 70,
+              "fontWeight": 700,
+              "letterSpacing": -1.6,
+              "lineHeight": 1.08,
+              "maxLines": 3,
+              "role": "headline",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "mineral-grain-subtitle",
+            "kind": "text",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.12,
+              "unit": "norm",
+              "w": 0.47,
+              "x": 0.09,
+              "y": 0.625
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0.08,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.84,
+                    "v": 0.94
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 6.2,
+                    "v": 0.94
+                  },
+                  {
+                    "t": 6.55,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0.08,
+                    "v": 18
+                  },
+                  {
+                    "t": 0.84,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Supporting Subtitle",
+            "text": "Grazing light separates salt crust from volcanic rock",
+            "textStyle": {
+              "align": "left",
+              "color": "#5A5851",
+              "fontFamily": "\"DM Sans\", \"Inter\", system-ui, sans-serif",
+              "fontSize": 32,
+              "fontWeight": 400,
+              "lineHeight": 1.32,
+              "maxLines": 3,
+              "role": "subtitle",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "mineral-grain-rail",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.005,
+              "unit": "norm",
+              "w": 0.82,
+              "x": 0.5,
+              "y": 0.935
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "linear",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 6.55,
+                    "v": 1
+                  }
+                ],
+                "property": "progress"
+              }
+            ],
+            "name": "Scene Progress Rail",
+            "shapeStyle": {
+              "cornerRadius": 3,
+              "fill": "#236B58",
+              "shape": "progress_rail",
+              "stroke": "#1C1B18",
+              "strokeOpacity": 0.12
+            },
+            "zIndex": 9
+          }
+        ],
+        "cueIds": [
+          "sc-2",
+          "vc-2"
+        ],
+        "prevSceneId": "tide-opening"
+      },
+      {
+        "id": "turning-clock",
+        "label": "The Turning Clock",
+        "role": "turn",
+        "start": 14.88,
+        "end": 22.9,
+        "duration": 8.02,
+        "preRollSec": 0,
+        "transitionIn": {
+          "durationSec": 0.65,
+          "easing": "sleekInOut",
+          "kind": "iris_open"
+        },
+        "backgroundColor": "#1D223B",
+        "palette": {
+          "accent": "#B57B40",
+          "bg": "#1D223B",
+          "highlight": "#D4E2DA",
+          "indigo": "#1D223B",
+          "ink": "#1C1B18",
+          "muted": "#5A5851",
+          "obsidian": "#0C0E12",
+          "primary": "#236B58",
+          "surface": "#E6E4DC"
+        },
+        "camera": {
+          "y": [
+            {
+              "easing": "sleekOut",
+              "t": 0,
+              "v": 12
+            },
+            {
+              "t": 8.02,
+              "v": -6
+            }
+          ],
+          "zoom": [
+            {
+              "easing": "sleekOut",
+              "t": 0,
+              "v": 1.05
+            },
+            {
+              "t": 8.02,
+              "v": 1
+            }
+          ]
+        },
+        "layers": [
+          {
+            "id": "turning-clock-bg",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Backdrop Surface",
+            "shapeStyle": {
+              "fill": "#1D223B",
+              "fillOpacity": 1,
+              "shape": "rect"
+            },
+            "zIndex": 0
+          },
+          {
+            "id": "turning-clock-glow",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.9,
+              "unit": "norm",
+              "w": 0.75,
+              "x": 0.28,
+              "y": 0.32
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": 0.96
+                  },
+                  {
+                    "easing": "easeInOut",
+                    "t": 4.01,
+                    "v": 1.06
+                  },
+                  {
+                    "t": 8.02,
+                    "v": 0.98
+                  }
+                ],
+                "property": "scale"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": -36
+                  },
+                  {
+                    "t": 8.02,
+                    "v": 36
+                  }
+                ],
+                "property": "x"
+              }
+            ],
+            "name": "Ambient Light Glow",
+            "shapeStyle": {
+              "fill": "#B57B40",
+              "fillOpacity": 0.24,
+              "secondaryColor": "#B57B40",
+              "shape": "glow"
+            },
+            "zIndex": 1
+          },
+          {
+            "id": "turning-clock-grid",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Structural Grid",
+            "shapeStyle": {
+              "columns": 12,
+              "rows": 7,
+              "shape": "grid",
+              "stroke": "#F6F4EF",
+              "strokeOpacity": 0.08,
+              "strokeWidth": 1
+            },
+            "zIndex": 2
+          },
+          {
+            "assetSlot": "slot-turning-clock-visual",
+            "id": "turning-clock-media-slot",
+            "kind": "video",
+            "layout": {
+              "anchor": "center",
+              "fit": "cover",
+              "h": 0.46,
+              "unit": "norm",
+              "w": 0.34,
+              "x": 0.76,
+              "y": 0.45
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0.1
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0.95
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 7.67,
+                    "v": 0.95
+                  },
+                  {
+                    "t": 8.02,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": 1
+                  },
+                  {
+                    "t": 8.02,
+                    "v": 1.04
+                  }
+                ],
+                "property": "scale"
+              }
+            ],
+            "name": "Scene Visual Slot",
+            "zIndex": 4
+          },
+          {
+            "id": "turning-clock-rule",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.004,
+              "unit": "norm",
+              "w": 0.042,
+              "x": 0.09,
+              "y": 0.295
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0.1
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  }
+                ],
+                "property": "scaleX"
+              }
+            ],
+            "name": "Accent Rule",
+            "shapeStyle": {
+              "cornerRadius": 2,
+              "fill": "#B57B40",
+              "fillOpacity": 0.95,
+              "shape": "rounded_rect"
+            },
+            "zIndex": 6
+          },
+          {
+            "id": "turning-clock-eyebrow",
+            "kind": "text",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.05,
+              "unit": "norm",
+              "w": 0.46,
+              "x": 0.09,
+              "y": 0.34
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0.92
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 7.67,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 8.02,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 16
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Scene Role Label",
+            "text": "TURN",
+            "textStyle": {
+              "align": "left",
+              "color": "#B57B40",
+              "fontFamily": "\"JetBrains Mono\", \"IBM Plex Mono\", monospace",
+              "fontSize": 20,
+              "fontWeight": 700,
+              "letterSpacing": 3.2,
+              "maxLines": 1,
+              "role": "eyebrow",
+              "uppercase": true,
+              "verticalAlign": "middle"
+            },
+            "zIndex": 7
+          },
+          {
+            "id": "turning-clock-headline",
+            "kind": "text",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.22,
+              "unit": "norm",
+              "w": 0.5,
+              "x": 0.09,
+              "y": 0.465
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 7.67,
+                    "v": 1
+                  },
+                  {
+                    "t": 8.02,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 28
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Primary Headline",
+            "text": "The Turning Clock",
+            "textStyle": {
+              "align": "left",
+              "color": "#F6F4EF",
+              "fontFamily": "\"Space Grotesk\", \"DM Sans\", \"Inter\", sans-serif",
+              "fontSize": 70,
+              "fontWeight": 700,
+              "letterSpacing": -1.6,
+              "lineHeight": 1.08,
+              "maxLines": 3,
+              "role": "headline",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "turning-clock-subtitle",
+            "kind": "text",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.12,
+              "unit": "norm",
+              "w": 0.47,
+              "x": 0.09,
+              "y": 0.625
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0.08,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.84,
+                    "v": 0.94
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 7.67,
+                    "v": 0.94
+                  },
+                  {
+                    "t": 8.02,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0.08,
+                    "v": 18
+                  },
+                  {
+                    "t": 0.84,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Supporting Subtitle",
+            "text": "Slack water lasts barely eleven minutes",
+            "textStyle": {
+              "align": "left",
+              "color": "#C6CDD8",
+              "fontFamily": "\"DM Sans\", \"Inter\", system-ui, sans-serif",
+              "fontSize": 32,
+              "fontWeight": 400,
+              "lineHeight": 1.32,
+              "maxLines": 3,
+              "role": "subtitle",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "turning-clock-rail",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.005,
+              "unit": "norm",
+              "w": 0.82,
+              "x": 0.5,
+              "y": 0.935
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "linear",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 8.02,
+                    "v": 1
+                  }
+                ],
+                "property": "progress"
+              }
+            ],
+            "name": "Scene Progress Rail",
+            "shapeStyle": {
+              "cornerRadius": 3,
+              "fill": "#B57B40",
+              "shape": "progress_rail",
+              "stroke": "#F6F4EF",
+              "strokeOpacity": 0.18
+            },
+            "zIndex": 9
+          }
+        ],
+        "cueIds": [
+          "sc-3",
+          "vc-3"
+        ],
+        "prevSceneId": "mineral-grain"
+      },
+      {
+        "id": "horizon-resolve",
+        "label": "Two Clocks",
+        "role": "resolve",
+        "start": 22.9,
+        "end": 30.15,
+        "duration": 7.25,
+        "preRollSec": 0,
+        "transitionIn": {
+          "durationSec": 0.75,
+          "easing": "sleekInOut",
+          "kind": "crossfade"
+        },
+        "backgroundColor": "#F3F1EC",
+        "palette": {
+          "accent": "#B57B40",
+          "bg": "#F3F1EC",
+          "highlight": "#D4E2DA",
+          "indigo": "#1D223B",
+          "ink": "#1C1B18",
+          "muted": "#5A5851",
+          "obsidian": "#0C0E12",
+          "primary": "#236B58",
+          "surface": "#E6E4DC"
+        },
+        "camera": {
+          "zoom": [
+            {
+              "easing": "sleekOut",
+              "t": 0,
+              "v": 1.02
+            },
+            {
+              "t": 7.25,
+              "v": 1
+            }
+          ]
+        },
+        "layers": [
+          {
+            "id": "horizon-resolve-bg",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Backdrop Surface",
+            "shapeStyle": {
+              "fill": "#F3F1EC",
+              "fillOpacity": 1,
+              "shape": "rect"
+            },
+            "zIndex": 0
+          },
+          {
+            "id": "horizon-resolve-glow",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.9,
+              "unit": "norm",
+              "w": 0.75,
+              "x": 0.5,
+              "y": 0.36
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": 0.96
+                  },
+                  {
+                    "easing": "easeInOut",
+                    "t": 3.625,
+                    "v": 1.06
+                  },
+                  {
+                    "t": 7.25,
+                    "v": 0.98
+                  }
+                ],
+                "property": "scale"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": -36
+                  },
+                  {
+                    "t": 7.25,
+                    "v": 36
+                  }
+                ],
+                "property": "x"
+              }
+            ],
+            "name": "Ambient Light Glow",
+            "shapeStyle": {
+              "fill": "#236B58",
+              "fillOpacity": 0.16,
+              "secondaryColor": "#B57B40",
+              "shape": "glow"
+            },
+            "zIndex": 1
+          },
+          {
+            "id": "horizon-resolve-grid",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Structural Grid",
+            "shapeStyle": {
+              "columns": 12,
+              "rows": 7,
+              "shape": "grid",
+              "stroke": "#1C1B18",
+              "strokeOpacity": 0.045,
+              "strokeWidth": 1
+            },
+            "zIndex": 2
+          },
+          {
+            "assetSlot": "slot-horizon-resolve-visual",
+            "id": "horizon-resolve-media-slot",
+            "kind": "video",
+            "layout": {
+              "anchor": "center",
+              "fit": "cover",
+              "h": 0.22,
+              "unit": "norm",
+              "w": 0.28,
+              "x": 0.5,
+              "y": 0.22
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0.1
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0.95
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 7.2,
+                    "v": 0.95
+                  },
+                  {
+                    "t": 7.25,
+                    "v": 1
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": 1
+                  },
+                  {
+                    "t": 7.25,
+                    "v": 1.04
+                  }
+                ],
+                "property": "scale"
+              }
+            ],
+            "name": "Scene Visual Slot",
+            "zIndex": 4
+          },
+          {
+            "id": "horizon-resolve-rule",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.004,
+              "unit": "norm",
+              "w": 0.042,
+              "x": 0.5,
+              "y": 0.372
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0.1
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  }
+                ],
+                "property": "scaleX"
+              }
+            ],
+            "name": "Accent Rule",
+            "shapeStyle": {
+              "cornerRadius": 2,
+              "fill": "#236B58",
+              "fillOpacity": 0.95,
+              "shape": "rounded_rect"
+            },
+            "zIndex": 6
+          },
+          {
+            "id": "horizon-resolve-eyebrow",
+            "kind": "text",
+            "layout": {
+              "anchor": "center",
+              "h": 0.05,
+              "unit": "norm",
+              "w": 0.65,
+              "x": 0.5,
+              "y": 0.415
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0.92
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 7.2,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 7.25,
+                    "v": 1
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 16
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Scene Role Label",
+            "text": "RESOLVE",
+            "textStyle": {
+              "align": "center",
+              "color": "#236B58",
+              "fontFamily": "\"JetBrains Mono\", \"IBM Plex Mono\", monospace",
+              "fontSize": 20,
+              "fontWeight": 700,
+              "letterSpacing": 3.2,
+              "maxLines": 1,
+              "role": "eyebrow",
+              "uppercase": true,
+              "verticalAlign": "middle"
+            },
+            "zIndex": 7
+          },
+          {
+            "id": "horizon-resolve-headline",
+            "kind": "text",
+            "layout": {
+              "anchor": "center",
+              "h": 0.19,
+              "unit": "norm",
+              "w": 0.76,
+              "x": 0.5,
+              "y": 0.52
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 7.2,
+                    "v": 1
+                  },
+                  {
+                    "t": 7.25,
+                    "v": 1
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 28
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Primary Headline",
+            "text": "Low Tide Archive",
+            "textStyle": {
+              "align": "center",
+              "color": "#1C1B18",
+              "fontFamily": "\"Space Grotesk\", \"DM Sans\", \"Inter\", sans-serif",
+              "fontSize": 82,
+              "fontWeight": 700,
+              "letterSpacing": -1.6,
+              "lineHeight": 1.08,
+              "maxLines": 3,
+              "role": "headline",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "horizon-resolve-subtitle",
+            "kind": "text",
+            "layout": {
+              "anchor": "center",
+              "h": 0.11,
+              "unit": "norm",
+              "w": 0.66,
+              "x": 0.5,
+              "y": 0.665
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0.08,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.84,
+                    "v": 0.94
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 7.2,
+                    "v": 0.94
+                  },
+                  {
+                    "t": 7.25,
+                    "v": 1
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0.08,
+                    "v": 18
+                  },
+                  {
+                    "t": 0.84,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Supporting Subtitle",
+            "text": "Every shoreline keeps two clocks.",
+            "textStyle": {
+              "align": "center",
+              "color": "#5A5851",
+              "fontFamily": "\"DM Sans\", \"Inter\", system-ui, sans-serif",
+              "fontSize": 32,
+              "fontWeight": 400,
+              "lineHeight": 1.32,
+              "maxLines": 3,
+              "role": "subtitle",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "horizon-resolve-rail",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.005,
+              "unit": "norm",
+              "w": 0.82,
+              "x": 0.5,
+              "y": 0.935
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "linear",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 7.25,
+                    "v": 1
+                  }
+                ],
+                "property": "progress"
+              }
+            ],
+            "name": "Scene Progress Rail",
+            "shapeStyle": {
+              "cornerRadius": 3,
+              "fill": "#236B58",
+              "shape": "progress_rail",
+              "stroke": "#1C1B18",
+              "strokeOpacity": 0.12
+            },
+            "zIndex": 9
+          }
+        ],
+        "cueIds": [
+          "sc-4",
+          "vc-4"
+        ],
+        "prevSceneId": "turning-clock"
+      }
+    ],
+    "captions": [
+      {
+        "id": "vc-1",
+        "sceneId": "tide-opening",
+        "start": 0,
+        "end": 7.63,
+        "text": "At five fifteen, the basalt shelf still holds the night. Nothing announces the change yet.",
+        "emphasis": "quiet"
+      },
+      {
+        "id": "vc-2",
+        "sceneId": "mineral-grain",
+        "start": 8.33,
+        "end": 14.43,
+        "text": "As sunlight skims low across the ridge, every seam turns into relief.",
+        "emphasis": "warm"
+      },
+      {
+        "id": "vc-3",
+        "sceneId": "turning-clock",
+        "start": 14.88,
+        "end": 22,
+        "text": "Then the wind drops two degrees. The water stops retreating and begins to return.",
+        "emphasis": "tense"
+      },
+      {
+        "id": "vc-4",
+        "sceneId": "horizon-resolve",
+        "start": 22.9,
+        "end": 29,
+        "text": "By six, the map is erased again. Every shoreline keeps two clocks.",
+        "emphasis": "warm"
+      }
+    ],
+    "voiceCues": [
+      {
+        "emphasis": "quiet",
+        "end": 7.63,
+        "id": "vc-1",
+        "sceneId": "tide-opening",
+        "start": 0,
+        "textRef": "At five fifteen, the basalt shelf still holds the night. Nothing announces the change yet.",
+        "voiceName": "Aoede"
+      },
+      {
+        "emphasis": "warm",
+        "end": 14.43,
+        "id": "vc-2",
+        "sceneId": "mineral-grain",
+        "start": 8.33,
+        "textRef": "As sunlight skims low across the ridge, every seam turns into relief.",
+        "voiceName": "Aoede"
+      },
+      {
+        "emphasis": "tense",
+        "end": 22,
+        "id": "vc-3",
+        "sceneId": "turning-clock",
+        "start": 14.88,
+        "textRef": "Then the wind drops two degrees. The water stops retreating and begins to return.",
+        "voiceName": "Aoede"
+      },
+      {
+        "emphasis": "warm",
+        "end": 29,
+        "id": "vc-4",
+        "sceneId": "horizon-resolve",
+        "start": 22.9,
+        "textRef": "By six, the map is erased again. Every shoreline keeps two clocks.",
+        "voiceName": "Aoede"
+      }
+    ],
+    "soundCues": [
+      {
+        "at": 0.08,
+        "gain": 0.42,
+        "id": "sc-1",
+        "sceneId": "tide-opening",
+        "type": "type_click"
+      },
+      {
+        "at": 8.41,
+        "gain": 0.42,
+        "id": "sc-2",
+        "sceneId": "mineral-grain",
+        "type": "chime_bloom"
+      },
+      {
+        "at": 14.96,
+        "gain": 0.42,
+        "id": "sc-3",
+        "sceneId": "turning-clock",
+        "type": "chime_bloom"
+      },
+      {
+        "at": 22.98,
+        "gain": 0.42,
+        "id": "sc-4",
+        "sceneId": "horizon-resolve",
+        "type": "brand_resolve"
+      }
+    ],
+    "music": {
+      "bpm": 88,
+      "duckUnderVoiceDb": -9,
+      "fadeInSec": 0.8,
+      "fadeOutSec": 1.6,
+      "gain": 0.34,
+      "startSec": 0,
+      "trackSlot": "slot-music-bed"
+    },
+    "assets": [
+      {
+        "id": "slot-horizon-resolve-visual",
+        "kind": "video",
+        "query": "Calm sunlit ocean horizon receding slowly",
+        "source": "unresolved",
+        "status": "fallback_warning",
+        "fallback": {
+          "color": "#E6E4DC",
+          "label": "Calm sunlit ocean horizon receding slowly",
+          "mode": "procedural_frame",
+          "secondaryColor": "#236B58"
+        }
+      },
+      {
+        "id": "slot-mineral-grain-visual",
+        "kind": "image",
+        "query": "Macro texture of wet hexagonal basalt",
+        "source": "unresolved",
+        "status": "fallback_warning",
+        "fallback": {
+          "color": "#E6E4DC",
+          "label": "Macro texture of wet hexagonal basalt",
+          "mode": "procedural_frame",
+          "secondaryColor": "#236B58"
+        }
+      },
+      {
+        "id": "slot-music-bed",
+        "kind": "audio_music",
+        "query": "documentary observational calm tactile",
+        "source": "procedural",
+        "status": "procedural",
+        "fallback": {
+          "label": "Procedural score bed",
+          "mode": "hide"
+        }
+      },
+      {
+        "id": "slot-tide-opening-visual",
+        "kind": "video",
+        "query": "Wide pre-dawn coastline with still tidepools",
+        "source": "unresolved",
+        "status": "fallback_warning",
+        "fallback": {
+          "color": "#E6E4DC",
+          "label": "Wide pre-dawn coastline with still tidepools",
+          "mode": "procedural_frame",
+          "secondaryColor": "#236B58"
+        }
+      },
+      {
+        "id": "slot-turning-clock-visual",
+        "kind": "video",
+        "query": "Tidewater creeping over dry flat rock",
+        "source": "unresolved",
+        "status": "fallback_warning",
+        "fallback": {
+          "color": "#E6E4DC",
+          "label": "Tidewater creeping over dry flat rock",
+          "mode": "procedural_frame",
+          "secondaryColor": "#236B58"
+        }
+      }
+    ],
+    "exports": {
+      "format": "mp4",
+      "fps": 24,
+      "includeAudio": true,
+      "quality": "normal",
+      "resolution": "480p"
+    },
+    "sourceHash": "98607e73bbcca4fd",
+    "mvsRef": {
+      "id": "doc-coastal-light",
+      "title": "Low Tide Archive",
+      "version": "1.0.0"
+    }
+  },
+  "assetManifest": [
+    {
+      "id": "slot-horizon-resolve-visual",
+      "kind": "video",
+      "query": "Calm sunlit ocean horizon receding slowly",
+      "source": "unresolved",
+      "status": "fallback_warning",
+      "fallback": {
+        "color": "#E6E4DC",
+        "label": "Calm sunlit ocean horizon receding slowly",
+        "mode": "procedural_frame",
+        "secondaryColor": "#236B58"
+      }
+    },
+    {
+      "id": "slot-mineral-grain-visual",
+      "kind": "image",
+      "query": "Macro texture of wet hexagonal basalt",
+      "source": "unresolved",
+      "status": "fallback_warning",
+      "fallback": {
+        "color": "#E6E4DC",
+        "label": "Macro texture of wet hexagonal basalt",
+        "mode": "procedural_frame",
+        "secondaryColor": "#236B58"
+      }
+    },
+    {
+      "id": "slot-music-bed",
+      "kind": "audio_music",
+      "query": "documentary observational calm tactile",
+      "source": "procedural",
+      "status": "procedural",
+      "fallback": {
+        "label": "Procedural score bed",
+        "mode": "hide"
+      }
+    },
+    {
+      "id": "slot-tide-opening-visual",
+      "kind": "video",
+      "query": "Wide pre-dawn coastline with still tidepools",
+      "source": "unresolved",
+      "status": "fallback_warning",
+      "fallback": {
+        "color": "#E6E4DC",
+        "label": "Wide pre-dawn coastline with still tidepools",
+        "mode": "procedural_frame",
+        "secondaryColor": "#236B58"
+      }
+    },
+    {
+      "id": "slot-turning-clock-visual",
+      "kind": "video",
+      "query": "Tidewater creeping over dry flat rock",
+      "source": "unresolved",
+      "status": "fallback_warning",
+      "fallback": {
+        "color": "#E6E4DC",
+        "label": "Tidewater creeping over dry flat rock",
+        "mode": "procedural_frame",
+        "secondaryColor": "#236B58"
+      }
+    }
+  ],
+  "captionTrack": [
+    {
+      "id": "vc-1",
+      "sceneId": "tide-opening",
+      "start": 0,
+      "end": 7.63,
+      "text": "At five fifteen, the basalt shelf still holds the night. Nothing announces the change yet.",
+      "emphasis": "quiet"
+    },
+    {
+      "id": "vc-2",
+      "sceneId": "mineral-grain",
+      "start": 8.33,
+      "end": 14.43,
+      "text": "As sunlight skims low across the ridge, every seam turns into relief.",
+      "emphasis": "warm"
+    },
+    {
+      "id": "vc-3",
+      "sceneId": "turning-clock",
+      "start": 14.88,
+      "end": 22,
+      "text": "Then the wind drops two degrees. The water stops retreating and begins to return.",
+      "emphasis": "tense"
+    },
+    {
+      "id": "vc-4",
+      "sceneId": "horizon-resolve",
+      "start": 22.9,
+      "end": 29,
+      "text": "By six, the map is erased again. Every shoreline keeps two clocks.",
+      "emphasis": "warm"
+    }
+  ],
+  "exportProfile": {
+    "format": "mp4",
+    "fps": 24,
+    "includeAudio": true,
+    "quality": "normal",
+    "resolution": "480p"
+  },
+  "scriptRef": {
+    "id": "doc-coastal-light",
+    "version": "1.0.0",
+    "title": "Low Tide Archive"
+  },
+  "ops": [
+    {
+      "op": "ASSET_BIND",
+      "t": 0,
+      "targetId": "slot-horizon-resolve-visual",
+      "payload": "fallback_warning"
+    },
+    {
+      "op": "ASSET_BIND",
+      "t": 0,
+      "targetId": "slot-mineral-grain-visual",
+      "payload": "fallback_warning"
+    },
+    {
+      "op": "ASSET_BIND",
+      "t": 0,
+      "targetId": "slot-music-bed",
+      "payload": "procedural"
+    },
+    {
+      "op": "ASSET_BIND",
+      "t": 0,
+      "targetId": "slot-tide-opening-visual",
+      "payload": "fallback_warning"
+    },
+    {
+      "op": "ASSET_BIND",
+      "t": 0,
+      "targetId": "slot-turning-clock-visual",
+      "payload": "fallback_warning"
+    },
+    {
+      "op": "SCENE_ENTER",
+      "t": 0,
+      "targetId": "tide-opening",
+      "payload": "hook"
+    },
+    {
+      "op": "TRANSITION",
+      "t": 0,
+      "targetId": "tide-opening",
+      "payload": "cut"
+    },
+    {
+      "op": "VOICE_CUE",
+      "t": 0,
+      "targetId": "vc-1",
+      "payload": "At five fifteen, the basalt shelf still holds the night. Nothing announces the change yet."
+    },
+    {
+      "op": "AUDIO_CUE",
+      "t": 0.08,
+      "targetId": "sc-1",
+      "payload": "type_click"
+    },
+    {
+      "op": "SCENE_ENTER",
+      "t": 8.33,
+      "targetId": "mineral-grain",
+      "payload": "build"
+    },
+    {
+      "op": "SCENE_EXIT",
+      "t": 8.33,
+      "targetId": "tide-opening"
+    },
+    {
+      "op": "TRANSITION",
+      "t": 8.33,
+      "targetId": "mineral-grain",
+      "payload": "emerald_wipe"
+    },
+    {
+      "op": "VOICE_CUE",
+      "t": 8.33,
+      "targetId": "vc-2",
+      "payload": "As sunlight skims low across the ridge, every seam turns into relief."
+    },
+    {
+      "op": "AUDIO_CUE",
+      "t": 8.41,
+      "targetId": "sc-2",
+      "payload": "chime_bloom"
+    },
+    {
+      "op": "SCENE_ENTER",
+      "t": 14.88,
+      "targetId": "turning-clock",
+      "payload": "turn"
+    },
+    {
+      "op": "SCENE_EXIT",
+      "t": 14.88,
+      "targetId": "mineral-grain"
+    },
+    {
+      "op": "TRANSITION",
+      "t": 14.88,
+      "targetId": "turning-clock",
+      "payload": "iris_zoom_out"
+    },
+    {
+      "op": "VOICE_CUE",
+      "t": 14.88,
+      "targetId": "vc-3",
+      "payload": "Then the wind drops two degrees. The water stops retreating and begins to return."
+    },
+    {
+      "op": "AUDIO_CUE",
+      "t": 14.96,
+      "targetId": "sc-3",
+      "payload": "chime_bloom"
+    },
+    {
+      "op": "SCENE_ENTER",
+      "t": 22.9,
+      "targetId": "horizon-resolve",
+      "payload": "resolve"
+    },
+    {
+      "op": "SCENE_EXIT",
+      "t": 22.9,
+      "targetId": "turning-clock"
+    },
+    {
+      "op": "TRANSITION",
+      "t": 22.9,
+      "targetId": "horizon-resolve",
+      "payload": "cross_morph"
+    },
+    {
+      "op": "VOICE_CUE",
+      "t": 22.9,
+      "targetId": "vc-4",
+      "payload": "By six, the map is erased again. Every shoreline keeps two clocks."
+    },
+    {
+      "op": "AUDIO_CUE",
+      "t": 22.98,
+      "targetId": "sc-4",
+      "payload": "brand_resolve"
+    },
+    {
+      "op": "SCENE_EXIT",
+      "t": 30.15,
+      "targetId": "horizon-resolve"
+    }
+  ],
+  "splines": [],
+  "audit": {
+    "score": 93,
+    "passed": true,
+    "checks": [
+      {
+        "id": "frame0-thumbnail",
+        "label": "Frame 0 Thumbnail Readiness",
+        "status": "pass",
+        "detail": "Opening scene pre-rolled -0.50s with intentional foreground content at t=0."
+      },
+      {
+        "id": "anti-flash-safety",
+        "label": "Scene Timing & Pacing Safety",
+        "status": "pass",
+        "detail": "All 4 scenes >= 1.0s (0.13 cuts/s average)."
+      },
+      {
+        "id": "end-card-hold",
+        "label": "Closing Scene Hold (>= 3.0s)",
+        "status": "pass",
+        "detail": "Closing scene \"Low Tide Archive\" holds for 7.3s."
+      },
+      {
+        "id": "duration-envelope",
+        "label": "Content-Driven Extent",
+        "status": "pass",
+        "detail": "30.1s (storytelling) · determined by material, no clock cap."
+      },
+      {
+        "id": "caption-readability",
+        "label": "Caption Readability & Bounds",
+        "status": "pass",
+        "detail": "4 caption cue(s) cleanly bounded and wrap-safe."
+      },
+      {
+        "id": "motion-bounds",
+        "label": "Transition & Camera Bounds",
+        "status": "pass",
+        "detail": "All 4 scene transitions and camera tracks are bounded within scene windows."
+      },
+      {
+        "id": "asset-slot-readiness",
+        "label": "Asset Slot & Fallback Readiness",
+        "status": "warn",
+        "detail": "4 unresolved asset slot(s) use visible safe fallbacks (Stage 2 binds real media)."
+      },
+      {
+        "id": "export-profile-ready",
+        "label": "Export Profile Readiness",
+        "status": "pass",
+        "detail": "MP4 · 480p · 24 fps · normal"
+      },
+      {
+        "id": "score-loudness-arc",
+        "label": "Beat-Grid Score & Loudness Arc",
+        "status": "warn",
+        "detail": "No compiled musical score attached (foley/caption-safe baseline)."
+      },
+      {
+        "id": "chapters",
+        "label": "Listener-Friendly Chapters",
+        "status": "pass",
+        "detail": "4 navigable chapters defined."
+      }
+    ]
+  },
+  "metrics": {
+    "actCount": 4,
+    "voiceCueCount": 4,
+    "soundCueCount": 4,
+    "assetCount": 5,
+    "bytecodeOpCount": 25,
+    "splineTableCount": 0,
+    "layerCount": 36,
+    "captionCount": 4,
+    "compiledBytes": 51758,
+    "complexityClass": "O(n log n) compile / O(log n + m) frame"
+  }
+}

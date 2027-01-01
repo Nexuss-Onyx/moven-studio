@@ -18,6 +18,9 @@ Add when needed:
 
 - [`DECISION.md`](../DECISION.md) — full settings catalog, for Stages 2 and 3
 - [`Skills/`](Skills/README.md) — one Method skill + one Purpose skill, for creative depth
+- [`SKILLS_MVS.md`](SKILLS_MVS.md) — `.mvs` v1 script & meaning API reference (Stage 1)
+- [`SKILLS_MV.md`](SKILLS_MV.md) — `.mv` v1 motion & clip language API reference (Stage 1)
+- [`SKILLS_MVN.md`](SKILLS_MVN.md) — `.mvn` v2.1 package contract & export parity reference (Stage 1)
 - [`TODO.md`](../TODO.md) — what is built, what is pending, and locked decisions
 
 **Rule of priority:** the constitution in `System-Prompt.md` §2 and the hard bans in `TOOLS.md` §7 come first. Approved reports from the current session come next. Then `TOOLS.md`, `DECISION.md`, the active stage file, and the skills.

@@ -1,0 +1,146 @@
+{
+  "generatedAt": "2027-01-01T09:19:27.451Z",
+  "stage": "Stage 1 — Film Language & Motion",
+  "fixtureId": "doc-coastal-light",
+  "title": "Low Tide Archive",
+  "checksum": "8620862334e46482",
+  "doubleCompileMatch": true,
+  "roundTripMatch": true,
+  "auditScore": 93,
+  "auditPassed": true,
+  "auditChecks": [
+    {
+      "id": "frame0-thumbnail",
+      "label": "Frame 0 Thumbnail Readiness",
+      "status": "pass",
+      "detail": "Opening scene pre-rolled -0.50s with intentional foreground content at t=0."
+    },
+    {
+      "id": "anti-flash-safety",
+      "label": "Scene Timing & Pacing Safety",
+      "status": "pass",
+      "detail": "All 4 scenes >= 1.0s (0.13 cuts/s average)."
+    },
+    {
+      "id": "end-card-hold",
+      "label": "Closing Scene Hold (>= 3.0s)",
+      "status": "pass",
+      "detail": "Closing scene \"Low Tide Archive\" holds for 7.3s."
+    },
+    {
+      "id": "duration-envelope",
+      "label": "Content-Driven Extent",
+      "status": "pass",
+      "detail": "30.1s (storytelling) · determined by material, no clock cap."
+    },
+    {
+      "id": "caption-readability",
+      "label": "Caption Readability & Bounds",
+      "status": "pass",
+      "detail": "4 caption cue(s) cleanly bounded and wrap-safe."
+    },
+    {
+      "id": "motion-bounds",
+      "label": "Transition & Camera Bounds",
+      "status": "pass",
+      "detail": "All 4 scene transitions and camera tracks are bounded within scene windows."
+    },
+    {
+      "id": "asset-slot-readiness",
+      "label": "Asset Slot & Fallback Readiness",
+      "status": "warn",
+      "detail": "4 unresolved asset slot(s) use visible safe fallbacks (Stage 2 binds real media)."
+    },
+    {
+      "id": "export-profile-ready",
+      "label": "Export Profile Readiness",
+      "status": "pass",
+      "detail": "MP4 · 480p · 24 fps · normal"
+    },
+    {
+      "id": "score-loudness-arc",
+      "label": "Beat-Grid Score & Loudness Arc",
+      "status": "warn",
+      "detail": "No compiled musical score attached (foley/caption-safe baseline)."
+    },
+    {
+      "id": "chapters",
+      "label": "Listener-Friendly Chapters",
+      "status": "pass",
+      "detail": "4 navigable chapters defined."
+    }
+  ],
+  "durationSec": 30.15,
+  "sceneCount": 4,
+  "layerCount": 36,
+  "captionCount": 4,
+  "assetSlotCount": 5,
+  "frameHashes": [
+    {
+      "label": "start",
+      "timeSec": 0,
+      "frameIndex": 0,
+      "activeSceneId": "tide-opening",
+      "frameHash": "4cab4a7fe58e63cf",
+      "reopenedHashMatch": true,
+      "warningCount": 1
+    },
+    {
+      "label": "mid",
+      "timeSec": 15.075,
+      "frameIndex": 362,
+      "activeSceneId": "turning-clock",
+      "frameHash": "e5ac5f96f8e5a512",
+      "reopenedHashMatch": true,
+      "warningCount": 2
+    },
+    {
+      "label": "end",
+      "timeSec": 30.15,
+      "frameIndex": 724,
+      "activeSceneId": "horizon-resolve",
+      "frameHash": "4926bb2e863af96f",
+      "reopenedHashMatch": true,
+      "warningCount": 1
+    }
+  ],
+  "export": {
+    "engine": "remotion-renderer",
+    "path": "archive/stage1-proof/film-export.mp4",
+    "width": 854,
+    "height": 480,
+    "fps": 24,
+    "renderedFrames": 96,
+    "fullFilmFrames": 724,
+    "fileBytes": 80239,
+    "outputSha256": "444db0eca222ba118db061fcb4b8a47d08e564c41f7fdfbe6439153e05885e71",
+    "ffprobe": {
+      "programs": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 854,
+          "height": 480,
+          "pix_fmt": "yuvj420p",
+          "r_frame_rate": "24/1",
+          "duration": "4.000000",
+          "nb_frames": "96",
+          "side_data_list": [
+            {}
+          ]
+        }
+      ],
+      "format": {
+        "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+        "duration": "4.000000",
+        "size": "80239"
+      }
+    }
+  },
+  "artifacts": {
+    "mvs": "archive/stage1-proof/film.mvs",
+    "mv": "archive/stage1-proof/film.mv",
+    "mvn": "archive/stage1-proof/film.mvn",
+    "mp4": "archive/stage1-proof/film-export.mp4"
+  }
+}

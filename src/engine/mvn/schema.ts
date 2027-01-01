@@ -11,10 +11,18 @@
  */
 
 import type { CompiledScore } from '../audio/score';
+import type {
+  CompiledAssetEntry,
+  CompiledCaptionEntry,
+  MotionRenderPlan,
+  MvAspectRatio,
+  MvExportProfile,
+  MvProgram,
+} from '../mv/schema';
 import type { FilmAuditReport } from './auditor';
 
 export const MVN_MAGIC = 'MVN2';
-export const MVN_VERSION = '2.0.0';
+export const MVN_VERSION = '2.1.0';
 
 export interface MvnChapter {
   id: string;
@@ -152,6 +160,13 @@ export interface MvnAssetRef {
   fallbackPreset?: string;
 }
 
+export interface MvnScriptRef {
+  id: string;
+  version: string;
+  title: string;
+  mvsChecksum?: string;
+}
+
 export interface MvnSourceProgram {
   id: string;
   title: string;
@@ -159,9 +174,11 @@ export interface MvnSourceProgram {
   type: VideoType;
   /** Rendering engine preset. Only the data-driven scene graph renderer is supported. */
   rendererPreset: RenderBackendPreset;
-  duration: number; // <= 60s target for v1 (engine supports longer streams)
+  /** Explicit versioned render engine id */
+  engineId?: 'moven-render-plan-v1' | 'generic_scene_graph';
+  duration: number; // Content-driven extent (no artificial runtime ceiling)
   bpm: number;
-  aspect: '16:9' | '9:16' | '1:1';
+  aspect: MvAspectRatio;
   defaultResolution: ResolutionId;
   defaultFps: FpsPreset;
   seed: number;
@@ -178,6 +195,12 @@ export interface MvnSourceProgram {
   voiceCues: VoiceCue[];
   soundCues: SoundCue[];
   assets: MvnAssetRef[];
+  /** Optional lineage reference to source `.mvs` script */
+  scriptRef?: MvnScriptRef;
+  /** Optional Stage 1 `.mv` source program compiled into this bundle */
+  motionProgram?: MvProgram;
+  /** Optional export profile metadata */
+  exportProfile?: MvExportProfile;
   /** Custom DSL expression header representing the programmable frame code */
   sourceCode: string;
   palette: {
@@ -225,6 +248,8 @@ export interface CompiledMvnMetrics {
   assetCount: number;
   bytecodeOpCount: number;
   splineTableCount: number;
+  layerCount: number;
+  captionCount: number;
   compiledBytes: number;
   complexityClass: 'O(n log n) compile / O(log n + m) frame';
 }
@@ -234,7 +259,18 @@ export interface CompiledMvnFile {
   version: typeof MVN_VERSION;
   checksum: string;
   compiledAt: string;
+  engineId?: 'moven-render-plan-v1' | 'generic_scene_graph';
   program: MvnSourceProgram;
+  /** Stage 1 deterministic motion render plan (authoritative for preview & export) */
+  renderPlan?: MotionRenderPlan;
+  /** Resolved asset slot manifest entries with fallback status */
+  assetManifest?: CompiledAssetEntry[];
+  /** Normalized caption track for frame renderer & export subtitles */
+  captionTrack?: CompiledCaptionEntry[];
+  /** Export profile defaults carried inside the bundle */
+  exportProfile?: MvExportProfile;
+  /** Optional lineage reference to source `.mvs` script */
+  scriptRef?: MvnScriptRef;
   ops: MvnBytecodeOp[];
   splines: SerializedSpline[];
   audit: FilmAuditReport;

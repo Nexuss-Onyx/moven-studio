@@ -1,0 +1,2040 @@
+// MV1 | MOVEN MOTION v1.0.0 | ID info-grid-resilience
+{
+  "assets": [
+    {
+      "fallback": {
+        "color": "#EFECE5",
+        "label": "Clean aerial view of well-lit neighborhood at du",
+        "mode": "procedural_frame",
+        "secondaryColor": "#1A5C45"
+      },
+      "id": "slot-civic-resolve-visual",
+      "kind": "image",
+      "query": "Clean aerial view of well-lit neighborhood at dusk",
+      "required": false,
+      "source": "unresolved",
+      "tags": [
+        "resolve",
+        "assured",
+        "authoritative",
+        "measured"
+      ]
+    },
+    {
+      "fallback": {
+        "color": "#EFECE5",
+        "label": "Modern clean substation and battery array in day",
+        "mode": "procedural_frame",
+        "secondaryColor": "#1A5C45"
+      },
+      "id": "slot-islanding-step-visual",
+      "kind": "video",
+      "query": "Modern clean substation and battery array in daylight",
+      "required": true,
+      "source": "unresolved",
+      "tags": [
+        "build",
+        "structured",
+        "authoritative",
+        "measured"
+      ]
+    },
+    {
+      "fallback": {
+        "label": "Procedural score bed",
+        "mode": "hide"
+      },
+      "id": "slot-music-bed",
+      "kind": "audio_music",
+      "query": "informative_formality authoritative measured transparent",
+      "required": false,
+      "source": "procedural",
+      "tags": [
+        "authoritative",
+        "measured",
+        "transparent",
+        "civic",
+        "informative_formality"
+      ]
+    }
+  ],
+  "audio": {
+    "music": {
+      "bpm": 96,
+      "duckUnderVoiceDb": -9,
+      "fadeInSec": 0.8,
+      "fadeOutSec": 1.6,
+      "gain": 0.34,
+      "startSec": 0,
+      "trackSlot": "slot-music-bed"
+    },
+    "soundCues": [
+      {
+        "at": 0.08,
+        "gain": 0.42,
+        "id": "sc-1",
+        "sceneId": "outage-context",
+        "type": "type_click"
+      },
+      {
+        "at": 6.02,
+        "gain": 0.42,
+        "id": "sc-2",
+        "sceneId": "islanding-step",
+        "type": "chime_bloom"
+      },
+      {
+        "at": 12.66,
+        "gain": 0.42,
+        "id": "sc-3",
+        "sceneId": "verified-uptime",
+        "type": "chime_bloom"
+      },
+      {
+        "at": 19.55,
+        "gain": 0.42,
+        "id": "sc-4",
+        "sceneId": "civic-resolve",
+        "type": "brand_resolve"
+      }
+    ],
+    "voiceCues": [
+      {
+        "emphasis": "steady",
+        "end": 5.24,
+        "id": "vc-1",
+        "sceneId": "outage-context",
+        "start": 0,
+        "textRef": "A single storm-damaged corridor can darken an entire district within seconds.",
+        "voiceName": "Orus"
+      },
+      {
+        "emphasis": "bright",
+        "end": 12.13,
+        "id": "vc-2",
+        "sceneId": "islanding-step",
+        "start": 5.94,
+        "textRef": "Microgrid controllers detect instability, decouple cleanly, and shift critical loads to local storage.",
+        "voiceName": "Orus"
+      },
+      {
+        "emphasis": "steady",
+        "end": 18.77,
+        "id": "vc-3",
+        "sceneId": "verified-uptime",
+        "start": 12.58,
+        "textRef": "Across twelve pilot districts, essential circuits maintained uninterrupted service through peak weather events.",
+        "voiceName": "Orus"
+      },
+      {
+        "emphasis": "warm",
+        "end": 23.76,
+        "id": "vc-4",
+        "sceneId": "civic-resolve",
+        "start": 19.47,
+        "textRef": "Strong infrastructure starts block by block. Resilience begins locally.",
+        "voiceName": "Orus"
+      }
+    ]
+  },
+  "exports": {
+    "format": "mp4",
+    "fps": 30,
+    "includeAudio": true,
+    "quality": "normal",
+    "resolution": "720p"
+  },
+  "meta": {
+    "aspect": "16:9",
+    "author": "",
+    "fps": 30,
+    "id": "info-grid-resilience",
+    "mvsRef": {
+      "id": "info-grid-resilience",
+      "title": "How Microgrids Stay Online",
+      "version": "1.0.0"
+    },
+    "resolution": "720p",
+    "seed": 131916,
+    "stage": "rough",
+    "subtitle": "Annual technical briefing on local energy resilience",
+    "title": "How Microgrids Stay Online"
+  },
+  "mv": "MV1",
+  "style": {
+    "grainAmount": 0.015,
+    "motionStyle": "editorial",
+    "palette": {
+      "accent": "#C98A2E",
+      "bg": "#F7F5F0",
+      "highlight": "#E2D6BF",
+      "indigo": "#1B243A",
+      "ink": "#171917",
+      "muted": "#525852",
+      "obsidian": "#0E1211",
+      "primary": "#1A5C45",
+      "surface": "#EFECE5"
+    },
+    "safeArea": false,
+    "showChrome": true,
+    "typography": {
+      "bodyFont": "\"DM Sans\", \"Inter\", system-ui, sans-serif",
+      "bodyWeight": 400,
+      "displayFont": "\"Space Grotesk\", \"DM Sans\", \"Inter\", sans-serif",
+      "monoFont": "\"JetBrains Mono\", \"IBM Plex Mono\", monospace",
+      "titleWeight": 700
+    }
+  },
+  "timeline": {
+    "durationMode": "content",
+    "scenes": [
+      {
+        "camera": {
+          "focusX": [
+            {
+              "t": 0,
+              "v": 0.5
+            }
+          ],
+          "focusY": [
+            {
+              "t": 0,
+              "v": 0.48
+            }
+          ],
+          "zoom": [
+            {
+              "easing": "sleekOut",
+              "t": 0,
+              "v": 1.03
+            },
+            {
+              "t": 5.94,
+              "v": 1
+            }
+          ]
+        },
+        "cueRefs": [
+          "sc-1",
+          "vc-1"
+        ],
+        "end": 5.94,
+        "id": "outage-context",
+        "label": "When the Main Line Fails",
+        "layers": [
+          {
+            "id": "outage-context-bg",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Backdrop Surface",
+            "shapeStyle": {
+              "fill": "#F7F5F0",
+              "fillOpacity": 1,
+              "shape": "rect"
+            },
+            "zIndex": 0
+          },
+          {
+            "id": "outage-context-glow",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.9,
+              "unit": "norm",
+              "w": 0.75,
+              "x": 0.5,
+              "y": 0.36
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": 0.96
+                  },
+                  {
+                    "easing": "easeInOut",
+                    "t": 2.97,
+                    "v": 1.06
+                  },
+                  {
+                    "t": 5.94,
+                    "v": 0.98
+                  }
+                ],
+                "property": "scale"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": -36
+                  },
+                  {
+                    "t": 5.94,
+                    "v": 36
+                  }
+                ],
+                "property": "x"
+              }
+            ],
+            "name": "Ambient Light Glow",
+            "shapeStyle": {
+              "fill": "#1A5C45",
+              "fillOpacity": 0.16,
+              "secondaryColor": "#C98A2E",
+              "shape": "glow"
+            },
+            "zIndex": 1
+          },
+          {
+            "id": "outage-context-grid",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Structural Grid",
+            "shapeStyle": {
+              "columns": 12,
+              "rows": 7,
+              "shape": "grid",
+              "stroke": "#171917",
+              "strokeOpacity": 0.045,
+              "strokeWidth": 1
+            },
+            "zIndex": 2
+          },
+          {
+            "id": "outage-context-motif",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 200,
+              "unit": "px",
+              "w": 200,
+              "x": 0.5,
+              "y": 0.22
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "linear",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 5.94,
+                    "v": 48
+                  }
+                ],
+                "property": "rotationDeg"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.35,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 0.3,
+                    "v": 1
+                  }
+                ],
+                "property": "scale"
+              }
+            ],
+            "name": "Aperture Motif",
+            "shapeStyle": {
+              "fill": "#171917",
+              "secondaryColor": "#C98A2E",
+              "shape": "aperture",
+              "stroke": "#1A5C45",
+              "strokeWidth": 3
+            },
+            "zIndex": 4
+          },
+          {
+            "id": "outage-context-rule",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.004,
+              "unit": "norm",
+              "w": 0.042,
+              "x": 0.5,
+              "y": 0.372
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.35,
+                    "v": 0.9
+                  },
+                  {
+                    "t": 0.3,
+                    "v": 1
+                  }
+                ],
+                "property": "scaleX"
+              }
+            ],
+            "name": "Accent Rule",
+            "shapeStyle": {
+              "cornerRadius": 2,
+              "fill": "#1A5C45",
+              "fillOpacity": 0.95,
+              "shape": "rounded_rect"
+            },
+            "zIndex": 6
+          },
+          {
+            "id": "outage-context-eyebrow",
+            "kind": "text",
+            "layout": {
+              "anchor": "center",
+              "h": 0.05,
+              "unit": "norm",
+              "w": 0.65,
+              "x": 0.5,
+              "y": 0.415
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.35,
+                    "v": 0.9
+                  },
+                  {
+                    "t": 0.3,
+                    "v": 0.92
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 5.590000000000001,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 5.94,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.35,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.3,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Scene Role Label",
+            "text": "HOOK",
+            "textStyle": {
+              "align": "center",
+              "color": "#1A5C45",
+              "fontFamily": "\"JetBrains Mono\", \"IBM Plex Mono\", monospace",
+              "fontSize": 20,
+              "fontWeight": 700,
+              "letterSpacing": 3.2,
+              "maxLines": 1,
+              "role": "eyebrow",
+              "uppercase": true,
+              "verticalAlign": "middle"
+            },
+            "zIndex": 7
+          },
+          {
+            "id": "outage-context-headline",
+            "kind": "text",
+            "layout": {
+              "anchor": "center",
+              "h": 0.19,
+              "unit": "norm",
+              "w": 0.76,
+              "x": 0.5,
+              "y": 0.52
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.35,
+                    "v": 1
+                  },
+                  {
+                    "t": 0.3,
+                    "v": 1
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 5.590000000000001,
+                    "v": 1
+                  },
+                  {
+                    "t": 5.94,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.35,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.3,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Primary Headline",
+            "text": "When the Main Line Fails",
+            "textStyle": {
+              "align": "center",
+              "color": "#171917",
+              "fontFamily": "\"Space Grotesk\", \"DM Sans\", \"Inter\", sans-serif",
+              "fontSize": 88,
+              "fontWeight": 700,
+              "letterSpacing": -1.6,
+              "lineHeight": 1.08,
+              "maxLines": 3,
+              "role": "headline",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "outage-context-subtitle",
+            "kind": "text",
+            "layout": {
+              "anchor": "center",
+              "h": 0.11,
+              "unit": "norm",
+              "w": 0.66,
+              "x": 0.5,
+              "y": 0.665
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.26999999999999996,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 0.42,
+                    "v": 0.94
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 5.590000000000001,
+                    "v": 0.94
+                  },
+                  {
+                    "t": 5.94,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.26999999999999996,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.42,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Supporting Subtitle",
+            "text": "Centralized grids propagate local disruptions rapidly",
+            "textStyle": {
+              "align": "center",
+              "color": "#525852",
+              "fontFamily": "\"DM Sans\", \"Inter\", system-ui, sans-serif",
+              "fontSize": 32,
+              "fontWeight": 400,
+              "lineHeight": 1.32,
+              "maxLines": 3,
+              "role": "subtitle",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "outage-context-rail",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.005,
+              "unit": "norm",
+              "w": 0.82,
+              "x": 0.5,
+              "y": 0.935
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "linear",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 5.94,
+                    "v": 1
+                  }
+                ],
+                "property": "progress"
+              }
+            ],
+            "name": "Scene Progress Rail",
+            "shapeStyle": {
+              "cornerRadius": 3,
+              "fill": "#1A5C45",
+              "shape": "progress_rail",
+              "stroke": "#171917",
+              "strokeOpacity": 0.12
+            },
+            "zIndex": 9
+          }
+        ],
+        "notes": "Clean architectural grid frame highlighting isolated focal node.",
+        "preRollSec": 0.5,
+        "role": "hook",
+        "start": 0,
+        "transitionIn": {
+          "durationSec": 0,
+          "kind": "cut"
+        }
+      },
+      {
+        "camera": {
+          "x": [
+            {
+              "easing": "easeInOut",
+              "t": 0,
+              "v": -14
+            },
+            {
+              "t": 6.64,
+              "v": 10
+            }
+          ],
+          "zoom": [
+            {
+              "easing": "easeInOut",
+              "t": 0,
+              "v": 1
+            },
+            {
+              "t": 6.64,
+              "v": 1.025
+            }
+          ]
+        },
+        "cueRefs": [
+          "sc-2",
+          "vc-2"
+        ],
+        "end": 12.58,
+        "id": "islanding-step",
+        "label": "Automatic Islanding",
+        "layers": [
+          {
+            "id": "islanding-step-bg",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Backdrop Surface",
+            "shapeStyle": {
+              "fill": "#F7F5F0",
+              "fillOpacity": 1,
+              "shape": "rect"
+            },
+            "zIndex": 0
+          },
+          {
+            "id": "islanding-step-glow",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.9,
+              "unit": "norm",
+              "w": 0.75,
+              "x": 0.28,
+              "y": 0.32
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": 0.96
+                  },
+                  {
+                    "easing": "easeInOut",
+                    "t": 3.32,
+                    "v": 1.06
+                  },
+                  {
+                    "t": 6.64,
+                    "v": 0.98
+                  }
+                ],
+                "property": "scale"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": -36
+                  },
+                  {
+                    "t": 6.64,
+                    "v": 36
+                  }
+                ],
+                "property": "x"
+              }
+            ],
+            "name": "Ambient Light Glow",
+            "shapeStyle": {
+              "fill": "#1A5C45",
+              "fillOpacity": 0.16,
+              "secondaryColor": "#C98A2E",
+              "shape": "glow"
+            },
+            "zIndex": 1
+          },
+          {
+            "id": "islanding-step-grid",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Structural Grid",
+            "shapeStyle": {
+              "columns": 12,
+              "rows": 7,
+              "shape": "grid",
+              "stroke": "#171917",
+              "strokeOpacity": 0.045,
+              "strokeWidth": 1
+            },
+            "zIndex": 2
+          },
+          {
+            "assetSlot": "slot-islanding-step-visual",
+            "id": "islanding-step-media-slot",
+            "kind": "video",
+            "layout": {
+              "anchor": "center",
+              "fit": "cover",
+              "h": 0.46,
+              "unit": "norm",
+              "w": 0.34,
+              "x": 0.76,
+              "y": 0.45
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0.1
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0.95
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 6.29,
+                    "v": 0.95
+                  },
+                  {
+                    "t": 6.64,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": 1
+                  },
+                  {
+                    "t": 6.64,
+                    "v": 1.04
+                  }
+                ],
+                "property": "scale"
+              }
+            ],
+            "name": "Scene Visual Slot",
+            "zIndex": 4
+          },
+          {
+            "id": "islanding-step-rule",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.004,
+              "unit": "norm",
+              "w": 0.042,
+              "x": 0.09,
+              "y": 0.295
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0.1
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  }
+                ],
+                "property": "scaleX"
+              }
+            ],
+            "name": "Accent Rule",
+            "shapeStyle": {
+              "cornerRadius": 2,
+              "fill": "#1A5C45",
+              "fillOpacity": 0.95,
+              "shape": "rounded_rect"
+            },
+            "zIndex": 6
+          },
+          {
+            "id": "islanding-step-eyebrow",
+            "kind": "text",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.05,
+              "unit": "norm",
+              "w": 0.46,
+              "x": 0.09,
+              "y": 0.34
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0.92
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 6.29,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 6.64,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 16
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Scene Role Label",
+            "text": "BUILD",
+            "textStyle": {
+              "align": "left",
+              "color": "#1A5C45",
+              "fontFamily": "\"JetBrains Mono\", \"IBM Plex Mono\", monospace",
+              "fontSize": 20,
+              "fontWeight": 700,
+              "letterSpacing": 3.2,
+              "maxLines": 1,
+              "role": "eyebrow",
+              "uppercase": true,
+              "verticalAlign": "middle"
+            },
+            "zIndex": 7
+          },
+          {
+            "id": "islanding-step-headline",
+            "kind": "text",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.22,
+              "unit": "norm",
+              "w": 0.5,
+              "x": 0.09,
+              "y": 0.465
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 6.29,
+                    "v": 1
+                  },
+                  {
+                    "t": 6.64,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 28
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Primary Headline",
+            "text": "Automatic Islanding",
+            "textStyle": {
+              "align": "left",
+              "color": "#171917",
+              "fontFamily": "\"Space Grotesk\", \"DM Sans\", \"Inter\", sans-serif",
+              "fontSize": 70,
+              "fontWeight": 700,
+              "letterSpacing": -1.6,
+              "lineHeight": 1.08,
+              "maxLines": 3,
+              "role": "headline",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "islanding-step-subtitle",
+            "kind": "text",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.12,
+              "unit": "norm",
+              "w": 0.47,
+              "x": 0.09,
+              "y": 0.625
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0.08,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.84,
+                    "v": 0.94
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 6.29,
+                    "v": 0.94
+                  },
+                  {
+                    "t": 6.64,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0.08,
+                    "v": 18
+                  },
+                  {
+                    "t": 0.84,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Supporting Subtitle",
+            "text": "Sub-second isolation protects clinics, water, and transit",
+            "textStyle": {
+              "align": "left",
+              "color": "#525852",
+              "fontFamily": "\"DM Sans\", \"Inter\", system-ui, sans-serif",
+              "fontSize": 32,
+              "fontWeight": 400,
+              "lineHeight": 1.32,
+              "maxLines": 3,
+              "role": "subtitle",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "islanding-step-rail",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.005,
+              "unit": "norm",
+              "w": 0.82,
+              "x": 0.5,
+              "y": 0.935
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "linear",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 6.64,
+                    "v": 1
+                  }
+                ],
+                "property": "progress"
+              }
+            ],
+            "name": "Scene Progress Rail",
+            "shapeStyle": {
+              "cornerRadius": 3,
+              "fill": "#1A5C45",
+              "shape": "progress_rail",
+              "stroke": "#171917",
+              "strokeOpacity": 0.12
+            },
+            "zIndex": 9
+          }
+        ],
+        "notes": "Layered geometric ring separation indicating clean local boundary.",
+        "role": "build",
+        "start": 5.94,
+        "transitionIn": {
+          "durationSec": 0.55,
+          "easing": "sleekInOut",
+          "kind": "wipe_left"
+        }
+      },
+      {
+        "camera": {
+          "x": [
+            {
+              "easing": "easeInOut",
+              "t": 0,
+              "v": -14
+            },
+            {
+              "t": 6.89,
+              "v": 10
+            }
+          ],
+          "zoom": [
+            {
+              "easing": "easeInOut",
+              "t": 0,
+              "v": 1
+            },
+            {
+              "t": 6.89,
+              "v": 1.025
+            }
+          ]
+        },
+        "cueRefs": [
+          "sc-3",
+          "vc-3"
+        ],
+        "end": 19.47,
+        "id": "verified-uptime",
+        "label": "Verified Performance",
+        "layers": [
+          {
+            "id": "verified-uptime-bg",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Backdrop Surface",
+            "shapeStyle": {
+              "fill": "#F7F5F0",
+              "fillOpacity": 1,
+              "shape": "rect"
+            },
+            "zIndex": 0
+          },
+          {
+            "id": "verified-uptime-glow",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.9,
+              "unit": "norm",
+              "w": 0.75,
+              "x": 0.28,
+              "y": 0.32
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": 0.96
+                  },
+                  {
+                    "easing": "easeInOut",
+                    "t": 3.445,
+                    "v": 1.06
+                  },
+                  {
+                    "t": 6.89,
+                    "v": 0.98
+                  }
+                ],
+                "property": "scale"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": -36
+                  },
+                  {
+                    "t": 6.89,
+                    "v": 36
+                  }
+                ],
+                "property": "x"
+              }
+            ],
+            "name": "Ambient Light Glow",
+            "shapeStyle": {
+              "fill": "#1A5C45",
+              "fillOpacity": 0.16,
+              "secondaryColor": "#C98A2E",
+              "shape": "glow"
+            },
+            "zIndex": 1
+          },
+          {
+            "id": "verified-uptime-grid",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Structural Grid",
+            "shapeStyle": {
+              "columns": 12,
+              "rows": 7,
+              "shape": "grid",
+              "stroke": "#171917",
+              "strokeOpacity": 0.045,
+              "strokeWidth": 1
+            },
+            "zIndex": 2
+          },
+          {
+            "id": "verified-uptime-motif",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 320,
+              "unit": "px",
+              "w": 320,
+              "x": 0.77,
+              "y": 0.45
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "linear",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 6.89,
+                    "v": 48
+                  }
+                ],
+                "property": "rotationDeg"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  }
+                ],
+                "property": "scale"
+              }
+            ],
+            "name": "Aperture Motif",
+            "shapeStyle": {
+              "fill": "#171917",
+              "secondaryColor": "#C98A2E",
+              "shape": "aperture",
+              "stroke": "#1A5C45",
+              "strokeWidth": 3
+            },
+            "zIndex": 4
+          },
+          {
+            "id": "verified-uptime-rule",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.004,
+              "unit": "norm",
+              "w": 0.042,
+              "x": 0.09,
+              "y": 0.295
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0.1
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  }
+                ],
+                "property": "scaleX"
+              }
+            ],
+            "name": "Accent Rule",
+            "shapeStyle": {
+              "cornerRadius": 2,
+              "fill": "#1A5C45",
+              "fillOpacity": 0.95,
+              "shape": "rounded_rect"
+            },
+            "zIndex": 6
+          },
+          {
+            "id": "verified-uptime-eyebrow",
+            "kind": "text",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.05,
+              "unit": "norm",
+              "w": 0.46,
+              "x": 0.09,
+              "y": 0.34
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0.92
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 6.54,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 6.89,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 16
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Scene Role Label",
+            "text": "PROOF",
+            "textStyle": {
+              "align": "left",
+              "color": "#1A5C45",
+              "fontFamily": "\"JetBrains Mono\", \"IBM Plex Mono\", monospace",
+              "fontSize": 20,
+              "fontWeight": 700,
+              "letterSpacing": 3.2,
+              "maxLines": 1,
+              "role": "eyebrow",
+              "uppercase": true,
+              "verticalAlign": "middle"
+            },
+            "zIndex": 7
+          },
+          {
+            "id": "verified-uptime-headline",
+            "kind": "text",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.22,
+              "unit": "norm",
+              "w": 0.5,
+              "x": 0.09,
+              "y": 0.465
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 6.54,
+                    "v": 1
+                  },
+                  {
+                    "t": 6.89,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 28
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Primary Headline",
+            "text": "Verified Performance",
+            "textStyle": {
+              "align": "left",
+              "color": "#171917",
+              "fontFamily": "\"Space Grotesk\", \"DM Sans\", \"Inter\", sans-serif",
+              "fontSize": 70,
+              "fontWeight": 700,
+              "letterSpacing": -1.6,
+              "lineHeight": 1.08,
+              "maxLines": 3,
+              "role": "headline",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "verified-uptime-subtitle",
+            "kind": "text",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.12,
+              "unit": "norm",
+              "w": 0.47,
+              "x": 0.09,
+              "y": 0.625
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0.08,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.84,
+                    "v": 0.94
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 6.54,
+                    "v": 0.94
+                  },
+                  {
+                    "t": 6.89,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0.08,
+                    "v": 18
+                  },
+                  {
+                    "t": 0.84,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Supporting Subtitle",
+            "text": "12 pilot districts · continuous essential service",
+            "textStyle": {
+              "align": "left",
+              "color": "#525852",
+              "fontFamily": "\"DM Sans\", \"Inter\", system-ui, sans-serif",
+              "fontSize": 32,
+              "fontWeight": 400,
+              "lineHeight": 1.32,
+              "maxLines": 3,
+              "role": "subtitle",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "verified-uptime-rail",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.005,
+              "unit": "norm",
+              "w": 0.82,
+              "x": 0.5,
+              "y": 0.935
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "linear",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 6.89,
+                    "v": 1
+                  }
+                ],
+                "property": "progress"
+              }
+            ],
+            "name": "Scene Progress Rail",
+            "shapeStyle": {
+              "cornerRadius": 3,
+              "fill": "#1A5C45",
+              "shape": "progress_rail",
+              "stroke": "#171917",
+              "strokeOpacity": 0.12
+            },
+            "zIndex": 9
+          }
+        ],
+        "notes": "Structured evidence layout with steady accent bar and clear typography.",
+        "role": "proof",
+        "start": 12.58,
+        "transitionIn": {
+          "durationSec": 0.6,
+          "easing": "sleekOut",
+          "kind": "camera_handoff"
+        }
+      },
+      {
+        "camera": {
+          "zoom": [
+            {
+              "easing": "sleekOut",
+              "t": 0,
+              "v": 1.02
+            },
+            {
+              "t": 5.44,
+              "v": 1
+            }
+          ]
+        },
+        "cueRefs": [
+          "sc-4",
+          "vc-4"
+        ],
+        "end": 24.91,
+        "id": "civic-resolve",
+        "label": "Resilience Begins Locally",
+        "layers": [
+          {
+            "id": "civic-resolve-bg",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Backdrop Surface",
+            "shapeStyle": {
+              "fill": "#F7F5F0",
+              "fillOpacity": 1,
+              "shape": "rect"
+            },
+            "zIndex": 0
+          },
+          {
+            "id": "civic-resolve-glow",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.9,
+              "unit": "norm",
+              "w": 0.75,
+              "x": 0.5,
+              "y": 0.36
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": 0.96
+                  },
+                  {
+                    "easing": "easeInOut",
+                    "t": 2.72,
+                    "v": 1.06
+                  },
+                  {
+                    "t": 5.44,
+                    "v": 0.98
+                  }
+                ],
+                "property": "scale"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": -36
+                  },
+                  {
+                    "t": 5.44,
+                    "v": 36
+                  }
+                ],
+                "property": "x"
+              }
+            ],
+            "name": "Ambient Light Glow",
+            "shapeStyle": {
+              "fill": "#1A5C45",
+              "fillOpacity": 0.16,
+              "secondaryColor": "#C98A2E",
+              "shape": "glow"
+            },
+            "zIndex": 1
+          },
+          {
+            "id": "civic-resolve-grid",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Structural Grid",
+            "shapeStyle": {
+              "columns": 12,
+              "rows": 7,
+              "shape": "grid",
+              "stroke": "#171917",
+              "strokeOpacity": 0.045,
+              "strokeWidth": 1
+            },
+            "zIndex": 2
+          },
+          {
+            "assetSlot": "slot-civic-resolve-visual",
+            "id": "civic-resolve-media-slot",
+            "kind": "image",
+            "layout": {
+              "anchor": "center",
+              "fit": "cover",
+              "h": 0.22,
+              "unit": "norm",
+              "w": 0.28,
+              "x": 0.5,
+              "y": 0.22
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0.1
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0.95
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 5.390000000000001,
+                    "v": 0.95
+                  },
+                  {
+                    "t": 5.44,
+                    "v": 1
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": 1
+                  },
+                  {
+                    "t": 5.44,
+                    "v": 1.04
+                  }
+                ],
+                "property": "scale"
+              }
+            ],
+            "name": "Scene Visual Slot",
+            "zIndex": 4
+          },
+          {
+            "id": "civic-resolve-rule",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.004,
+              "unit": "norm",
+              "w": 0.042,
+              "x": 0.5,
+              "y": 0.372
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0.1
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  }
+                ],
+                "property": "scaleX"
+              }
+            ],
+            "name": "Accent Rule",
+            "shapeStyle": {
+              "cornerRadius": 2,
+              "fill": "#1A5C45",
+              "fillOpacity": 0.95,
+              "shape": "rounded_rect"
+            },
+            "zIndex": 6
+          },
+          {
+            "id": "civic-resolve-eyebrow",
+            "kind": "text",
+            "layout": {
+              "anchor": "center",
+              "h": 0.05,
+              "unit": "norm",
+              "w": 0.65,
+              "x": 0.5,
+              "y": 0.415
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0.92
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 5.390000000000001,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 5.44,
+                    "v": 1
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 16
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Scene Role Label",
+            "text": "RESOLVE",
+            "textStyle": {
+              "align": "center",
+              "color": "#1A5C45",
+              "fontFamily": "\"JetBrains Mono\", \"IBM Plex Mono\", monospace",
+              "fontSize": 20,
+              "fontWeight": 700,
+              "letterSpacing": 3.2,
+              "maxLines": 1,
+              "role": "eyebrow",
+              "uppercase": true,
+              "verticalAlign": "middle"
+            },
+            "zIndex": 7
+          },
+          {
+            "id": "civic-resolve-headline",
+            "kind": "text",
+            "layout": {
+              "anchor": "center",
+              "h": 0.19,
+              "unit": "norm",
+              "w": 0.76,
+              "x": 0.5,
+              "y": 0.52
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 5.390000000000001,
+                    "v": 1
+                  },
+                  {
+                    "t": 5.44,
+                    "v": 1
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 28
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Primary Headline",
+            "text": "Resilience Begins Locally",
+            "textStyle": {
+              "align": "center",
+              "color": "#171917",
+              "fontFamily": "\"Space Grotesk\", \"DM Sans\", \"Inter\", sans-serif",
+              "fontSize": 82,
+              "fontWeight": 700,
+              "letterSpacing": -1.6,
+              "lineHeight": 1.08,
+              "maxLines": 3,
+              "role": "headline",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "civic-resolve-subtitle",
+            "kind": "text",
+            "layout": {
+              "anchor": "center",
+              "h": 0.11,
+              "unit": "norm",
+              "w": 0.66,
+              "x": 0.5,
+              "y": 0.665
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0.08,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.84,
+                    "v": 0.94
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 5.390000000000001,
+                    "v": 0.94
+                  },
+                  {
+                    "t": 5.44,
+                    "v": 1
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0.08,
+                    "v": 18
+                  },
+                  {
+                    "t": 0.84,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Supporting Subtitle",
+            "text": "Annual Technical Briefing",
+            "textStyle": {
+              "align": "center",
+              "color": "#525852",
+              "fontFamily": "\"DM Sans\", \"Inter\", system-ui, sans-serif",
+              "fontSize": 32,
+              "fontWeight": 400,
+              "lineHeight": 1.32,
+              "maxLines": 3,
+              "role": "subtitle",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "civic-resolve-rail",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.005,
+              "unit": "norm",
+              "w": 0.82,
+              "x": 0.5,
+              "y": 0.935
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "linear",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 5.44,
+                    "v": 1
+                  }
+                ],
+                "property": "progress"
+              }
+            ],
+            "name": "Scene Progress Rail",
+            "shapeStyle": {
+              "cornerRadius": 3,
+              "fill": "#1A5C45",
+              "shape": "progress_rail",
+              "stroke": "#171917",
+              "strokeOpacity": 0.12
+            },
+            "zIndex": 9
+          }
+        ],
+        "notes": "Balanced closing title card with calm horizon tone and steady hold.",
+        "role": "resolve",
+        "start": 19.47,
+        "transitionIn": {
+          "durationSec": 0.75,
+          "easing": "sleekInOut",
+          "kind": "crossfade"
+        }
+      }
+    ]
+  },
+  "version": "1.0.0"
+}

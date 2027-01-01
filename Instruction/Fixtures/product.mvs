@@ -1,0 +1,150 @@
+// MVS1 | MOVEN SCRIPT v1.0.0 | ID prod-cadence-timer
+{
+  "brief": {
+    "audience": "Writers, engineers, and studio teams seeking distraction-free work blocks.",
+    "brandName": "Cadence",
+    "idea": "Product launch film introducing a silent aluminum desk timer that replaces phone notifications with one tactile turn.",
+    "keyDetails": "Show the noisy problem, the tactile turn of the dial, the silent visual countdown ring, and the calm finished session.",
+    "tagline": "Turn to begin."
+  },
+  "captions": {
+    "enabled": true,
+    "styleHint": "minimal_center"
+  },
+  "id": "prod-cadence-timer",
+  "intent": {
+    "corePromise": "Start focus in one physical gesture without picking up a screen.",
+    "emotionalArc": "Cluttered friction -> physical simplicity -> measurable proof -> assured calm.",
+    "method": "narrative",
+    "purpose": "product_ad",
+    "toneKeywords": [
+      "crisp",
+      "tactile",
+      "confident",
+      "minimal"
+    ]
+  },
+  "metadata": {
+    "authoringSource": "fixture",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "revision": 1,
+    "tags": [
+      "product",
+      "narrative",
+      "hardware",
+      "minimal"
+    ],
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "mvs": "MVS1",
+  "scenes": [
+    {
+      "assetHints": [
+        {
+          "description": "Clean overhead desk bathed in soft daylight",
+          "id": "screen-friction-hint-1",
+          "kind": "video",
+          "mood": "crisp",
+          "required": true
+        }
+      ],
+      "emphasis": "steady",
+      "id": "screen-friction",
+      "label": "Stop Checking the Clock",
+      "narration": {
+        "displayText": "Every time you glance at a screen for the time, something else steals the next ten minutes.",
+        "spokenText": "Every time you glance at a screen for the time, <breath> something else steals the next ten minutes."
+      },
+      "onScreenText": {
+        "headline": "Stop Checking the Clock",
+        "subtitle": "One glance breaks twenty minutes of focus"
+      },
+      "pauseIntent": "breath_catch",
+      "role": "hook",
+      "visualIntent": "High-contrast minimal opening frame with clean geometric dial silhouette."
+    },
+    {
+      "assetHints": [
+        {
+          "description": "Matte aluminum rotary dial detail on stone surface",
+          "id": "one-turn-hint-1",
+          "kind": "image",
+          "mood": "industrial",
+          "required": true
+        }
+      ],
+      "emphasis": "bright",
+      "id": "one-turn",
+      "label": "One Machined Turn",
+      "narration": {
+        "displayText": "Cadence gives time a physical edge. Turn the ring once, and the session starts.",
+        "spokenText": "Cadence gives time a physical edge. <breath> Turn the ring once, and the session starts."
+      },
+      "onScreenText": {
+        "headline": "One Machined Turn",
+        "subtitle": "Anodized aluminum dial with zero ticking sound"
+      },
+      "pauseIntent": "thought_settle",
+      "role": "build",
+      "visualIntent": "Circular precision ring rotating smoothly into active arc state."
+    },
+    {
+      "assetHints": [
+        {
+          "description": "Minimal circular countdown indicator diagram",
+          "id": "silent-proof-hint-1",
+          "kind": "graphic",
+          "mood": "clean",
+          "required": false
+        }
+      ],
+      "emphasis": "bright",
+      "id": "silent-proof",
+      "label": "Built to Disappear",
+      "narration": {
+        "displayText": "No apps. No alerts. Just a quiet arc closing at the corner of your eye.",
+        "spokenText": "No apps. No alerts. Just a quiet arc closing at the corner of your eye."
+      },
+      "onScreenText": {
+        "headline": "Built to Disappear",
+        "subtitle": "Zero notifications · 90-day USB-C battery"
+      },
+      "pauseIntent": "breath_catch",
+      "role": "proof",
+      "visualIntent": "Structured split composition with clean metric markers and steady progress arc."
+    },
+    {
+      "assetHints": [
+        {
+          "description": "Hero studio shot of desk timer centered on clean backdrop",
+          "id": "turn-to-begin-hint-1",
+          "kind": "image",
+          "mood": "assured",
+          "required": true
+        }
+      ],
+      "emphasis": "triumphant",
+      "id": "turn-to-begin",
+      "label": "Cadence",
+      "narration": {
+        "displayText": "Cadence. Turn to begin.",
+        "spokenText": "Cadence. <breath> Turn to begin."
+      },
+      "onScreenText": {
+        "headline": "Cadence",
+        "subtitle": "Turn to begin."
+      },
+      "pauseIntent": "landing_hold",
+      "role": "resolve",
+      "visualIntent": "Centered closing lockup with generous breathing room and calm ring settle."
+    }
+  ],
+  "subtitle": "A machined dial built for uninterrupted deep work",
+  "title": "Cadence Desk Timer",
+  "version": "1.0.0",
+  "voice": {
+    "language": "en-US",
+    "paceNotes": "Crisp, grounded cadence with tight breaths and clean consonant endings.",
+    "voiceName": "Charon"
+  }
+}

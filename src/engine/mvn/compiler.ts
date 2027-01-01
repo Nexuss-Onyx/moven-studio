@@ -1,42 +1,346 @@
 /**
- * Moven `.mvn` Compiler, Validator & Single-File Serializer
+ * Moven `.mvn` Compiler, Validator & Single-File Serializer (v2.1)
  *
- * Compiles declarative + procedural source programs into deterministic single-file
- * `.mvn` bundles with:
- * - O(n) C² Natural Cubic Spline coefficient caching (Thomas algorithm)
+ * Accepts either:
+ * 1. Stage 1 `.mv` `MvProgram` via `compileMvToMvn(mvProgram, options?)`
+ * 2. Legacy `MvnSourceProgram` via `compileMvn(program)` (synthesizes canonical `MotionRenderPlan`)
+ *
+ * Guarantees:
+ * - Deterministic FNV-1a checksum over the full deterministic payload
+ * - O(n) C² Natural Cubic Spline coefficient caching
  * - O(n log n) sorted bytecode instruction schedule
- * - O(log n + m) runtime active-interval culling index
- * - Deterministic FNV-1a integrity checksum
+ * - Backward-compatible `MVN1` / legacy `MVN2` deserialization & migration
  */
 
 import { buildNaturalCubicSpline, IntervalIndex } from '../math';
-import { auditMvnProgram } from './auditor';
 import {
-  CompiledMvnFile,
+  buildSceneLayersFromTemplate,
+  buildTemplateCamera,
+  compileMvToRenderPlan,
+  type MotionRenderPlan,
+  type MvPalette,
+  type MvProgram,
+  type MvTransitionKind,
+} from '../mv';
+import { auditMvnProgram } from './auditor';
+import { computeChecksum } from './hash';
+import {
   MVN_MAGIC,
   MVN_VERSION,
-  MvnBytecodeOp,
-  MvnCompileResult,
-  MvnDiagnostic,
-  MvnSceneAct,
-  MvnSourceProgram,
-  SerializedSpline,
+  type CompiledMvnFile,
+  type FpsPreset,
+  type MvnBytecodeOp,
+  type MvnCompileResult,
+  type MvnDiagnostic,
+  type MvnSceneAct,
+  type MvnScriptRef,
+  type MvnSourceProgram,
+  type SerializedSpline,
+  type TransitionType,
 } from './schema';
 
-/**
- * Deterministic 32-bit FNV-1a hash formatted as 8-char hex (safe in browser & Node).
- */
-export function computeChecksum(input: string): string {
-  let h1 = 0x811c9dc5 >>> 0;
-  let h2 = 0x01000193 >>> 0;
-  for (let i = 0; i < input.length; i++) {
-    const ch = input.charCodeAt(i);
-    h1 ^= ch;
-    h1 = Math.imul(h1, 0x01000193) >>> 0;
-    h2 ^= ch + (i & 0xff);
-    h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+export { computeChecksum };
+
+const ALLOWED_LEGACY_TRANSITIONS = new Set<TransitionType>([
+  'cut',
+  'emerald_wipe',
+  'iris_zoom_out',
+  'camera_pull',
+  'hard_obsidian',
+  'sunrise_bloom',
+  'iris_cream_clear',
+  'cross_morph',
+]);
+
+function toLegacyTransition(kind: MvTransitionKind): TransitionType {
+  if (ALLOWED_LEGACY_TRANSITIONS.has(kind as TransitionType)) return kind as TransitionType;
+  switch (kind) {
+    case 'wipe_left':
+    case 'wipe_right':
+    case 'wipe_up':
+    case 'wipe_down':
+      return 'emerald_wipe';
+    case 'iris_open':
+    case 'iris_close':
+      return 'iris_zoom_out';
+    case 'camera_handoff':
+      return 'camera_pull';
+    case 'fade':
+    case 'crossfade':
+    case 'morph_handoff':
+    default:
+      return 'cross_morph';
   }
-  return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+}
+
+function nearestFpsPreset(fps: number): FpsPreset {
+  const presets: FpsPreset[] = [24, 30, 48, 60, 120];
+  let best: FpsPreset = 30;
+  let minDiff = Infinity;
+  for (const p of presets) {
+    const diff = Math.abs(p - fps);
+    if (diff < minDiff) {
+      minDiff = diff;
+      best = p;
+    }
+  }
+  return best;
+}
+
+/**
+ * Synthesize a canonical `MotionRenderPlan` from a legacy `MvnSourceProgram`
+ * so legacy bundles run through the exact same data-driven renderer.
+ */
+export function synthesizeRenderPlanFromLegacy(program: MvnSourceProgram): MotionRenderPlan {
+  const pal: MvPalette = {
+    bg: program.palette.cream || '#F7F5F0',
+    surface: '#EFECE5',
+    primary: program.palette.emerald || '#1A5C45',
+    accent: program.palette.amber || '#C98A2E',
+    ink: program.palette.ink || '#171917',
+    muted: '#525852',
+    highlight: program.palette.emeraldLight || '#8CF4A5',
+    indigo: program.palette.indigo || '#1B243A',
+    obsidian: program.palette.obsidian || '#0E1211',
+  };
+  const typography = {
+    displayFont: '"Space Grotesk", "DM Sans", sans-serif',
+    bodyFont: '"DM Sans", "Inter", sans-serif',
+    monoFont: '"JetBrains Mono", monospace',
+    titleWeight: 700,
+    bodyWeight: 400,
+  };
+
+  const sortedActs = [...program.acts].sort((a, b) => a.start - b.start);
+  const scenes = sortedActs.map((act, idx) => {
+    const dur = Math.max(0.001, Number((act.end - act.start).toFixed(4)));
+    const scenePal: MvPalette = {
+      ...pal,
+      bg: act.palette.bg || pal.bg,
+      primary: act.palette.primary || pal.primary,
+      accent: act.palette.accent || pal.accent,
+      ink: act.palette.ink || pal.ink,
+    };
+    const isFirst = idx === 0;
+    const isLast = idx === sortedActs.length - 1;
+    const layers = buildSceneLayersFromTemplate({
+      sceneId: act.id,
+      role: act.role,
+      duration: dur,
+      eyebrow: act.role,
+      headline: act.title || program.title,
+      subtitle: act.subtitle || '',
+      palette: scenePal,
+      typography,
+      isFirst,
+      isLast,
+    });
+    return {
+      id: act.id,
+      label: act.title,
+      role: act.role,
+      start: act.start,
+      end: act.end,
+      duration: dur,
+      preRollSec: act.preRollSec ?? 0,
+      transitionIn: {
+        kind: act.transitionIn,
+        durationSec: act.transitionIn === 'cut' ? 0 : 0.55,
+        easing: 'sleekInOut' as const,
+      },
+      backgroundColor: scenePal.bg,
+      palette: scenePal,
+      camera: buildTemplateCamera(act.role, dur),
+      layers,
+      cueIds: [],
+      prevSceneId: idx > 0 ? sortedActs[idx - 1].id : null,
+    };
+  });
+
+  const captions = program.voiceCues
+    .filter((vc) => vc.text.trim().length > 0)
+    .map((vc) => ({
+      id: vc.id,
+      sceneId: sortedActs.find((a) => vc.start >= a.start && vc.start <= a.end)?.id ?? sortedActs[0]?.id ?? 'scene-1',
+      start: vc.start,
+      end: vc.end,
+      text: vc.text.trim(),
+      emphasis: vc.emphasis === 'calm' ? ('quiet' as const) : vc.emphasis,
+    }));
+
+  const stageW = program.aspect === '9:16' ? 1080 : program.aspect === '1:1' ? 1080 : program.aspect === '4:5' ? 1080 : 1920;
+  const stageH = program.aspect === '9:16' ? 1920 : program.aspect === '1:1' ? 1080 : program.aspect === '4:5' ? 1350 : 1080;
+
+  return {
+    planVersion: '1.0.0',
+    engineId: 'moven-render-plan-v1',
+    id: program.id,
+    title: program.title,
+    subtitle: program.subtitle,
+    author: program.author,
+    seed: program.seed,
+    stageWidth: stageW,
+    stageHeight: stageH,
+    aspect: program.aspect,
+    fps: program.defaultFps,
+    duration: program.duration,
+    style: {
+      palette: pal,
+      typography,
+      motionStyle: 'editorial',
+      safeArea: false,
+      showChrome: true,
+      grainAmount: 0.015,
+    },
+    scenes,
+    captions,
+    voiceCues: program.voiceCues.map((vc) => ({
+      id: vc.id,
+      sceneId: sortedActs.find((a) => vc.start >= a.start && vc.start <= a.end)?.id ?? sortedActs[0]?.id ?? 'scene-1',
+      textRef: vc.text,
+      start: vc.start,
+      end: vc.end,
+      emphasis: vc.emphasis === 'calm' ? 'quiet' : vc.emphasis,
+    })),
+    soundCues: program.soundCues.map((sc) => ({
+      id: sc.id,
+      type: sc.type,
+      at: sc.time,
+      gain: sc.gain ?? 0.42,
+      pitch: sc.pitch,
+    })),
+    assets: program.assets.map((a) => ({
+      id: a.id,
+      kind: a.kind === 'audio' ? 'audio_music' : a.kind === 'vector' || a.kind === 'shader' ? 'graphic' : a.kind,
+      query: a.query,
+      source: a.source === 'inline' ? 'local' : a.source,
+      resolvedUri: a.uri,
+      status: a.source === 'procedural' ? 'procedural' : a.uri ? 'resolved' : 'fallback_warning',
+      fallback: {
+        mode: 'procedural_frame',
+        label: a.fallbackPreset || a.query || a.id,
+      },
+    })),
+    exports: program.exportProfile ?? {
+      format: 'mp4',
+      quality: 'normal',
+      resolution: program.defaultResolution,
+      fps: program.defaultFps,
+      includeAudio: true,
+    },
+    sourceHash: computeChecksum(JSON.stringify({ id: program.id, acts: sortedActs, voiceCues: program.voiceCues })),
+    mvsRef: program.scriptRef,
+  };
+}
+
+/**
+ * Convert a `.mv` `MvProgram` into an `MvnSourceProgram` envelope while preserving
+ * the exact original `motionProgram` for lossless compilation and round-tripping.
+ */
+export function mvProgramToMvnSource(
+  mv: MvProgram,
+  options?: { scriptRef?: MvnScriptRef }
+): MvnSourceProgram {
+  const scenes = [...mv.timeline.scenes].sort((a, b) => a.start - b.start);
+  const totalDuration = Number(Math.max(0.1, scenes.reduce((max, s) => Math.max(max, s.end), 0)).toFixed(4));
+  const pal = mv.style.palette;
+
+  const acts: MvnSceneAct[] = scenes.map((s) => {
+    const headlineLayer = s.layers.find((l) => l.kind === 'text' && l.textStyle?.role === 'headline');
+    const subLayer = s.layers.find((l) => l.kind === 'text' && l.textStyle?.role === 'subtitle');
+    return {
+      id: s.id,
+      title: headlineLayer?.text || s.label,
+      role: s.role,
+      start: s.start,
+      end: s.end,
+      preRollSec: s.preRollSec,
+      transitionIn: toLegacyTransition(s.transitionIn.kind),
+      subtitle: subLayer?.text || '',
+      palette: {
+        bg: s.paletteOverride?.bg ?? s.backgroundColor ?? pal.bg,
+        primary: s.paletteOverride?.primary ?? pal.primary,
+        accent: s.paletteOverride?.accent ?? pal.accent,
+        ink: s.paletteOverride?.ink ?? (s.role === 'turn' || s.role === 'climax' ? '#F6F4EF' : pal.ink),
+      },
+    };
+  });
+
+  const scriptRef: MvnScriptRef | undefined =
+    options?.scriptRef ??
+    (mv.meta.mvsRef
+      ? {
+          id: mv.meta.mvsRef.id,
+          version: mv.meta.mvsRef.version,
+          title: mv.meta.mvsRef.title,
+        }
+      : undefined);
+
+  return {
+    id: mv.meta.id,
+    title: mv.meta.title,
+    subtitle: mv.meta.subtitle,
+    type: 'storytelling',
+    rendererPreset: 'generic_scene_graph',
+    engineId: 'moven-render-plan-v1',
+    duration: totalDuration,
+    bpm: mv.audio.music?.bpm ?? 96,
+    aspect: mv.meta.aspect,
+    defaultResolution: mv.meta.resolution,
+    defaultFps: nearestFpsPreset(mv.meta.fps),
+    seed: mv.meta.seed,
+    author: mv.meta.author ?? '',
+    voiceFlavor: 'storyteller_warm',
+    languagePreset: 'declarative-json',
+    stage: mv.meta.stage,
+    chapters: acts.map((a) => ({ id: a.id, title: a.title, t: a.start })),
+    acts,
+    voiceCues: mv.audio.voiceCues.map((vc) => ({
+      id: vc.id,
+      start: vc.start,
+      end: vc.end,
+      text: vc.textRef,
+      emphasis: vc.emphasis === 'quiet' || vc.emphasis === 'steady' ? 'calm' : vc.emphasis,
+    })),
+    soundCues: mv.audio.soundCues.map((sc) => ({
+      id: sc.id,
+      time: sc.at,
+      type: sc.type,
+      gain: sc.gain,
+      pitch: sc.pitch,
+    })),
+    assets: mv.assets.map((slot) => ({
+      id: slot.id,
+      kind:
+        slot.kind === 'audio_music' || slot.kind === 'audio_sfx' || slot.kind === 'voice'
+          ? 'audio'
+          : slot.kind === 'overlay' || slot.kind === 'graphic'
+            ? 'vector'
+            : slot.kind,
+      query: slot.query,
+      source: slot.source === 'procedural' ? 'procedural' : slot.source === 'local' ? 'inline' : 'moven-assets',
+      uri: slot.resolvedUri,
+      fallbackPreset: slot.fallback.label,
+    })),
+    scriptRef,
+    motionProgram: mv,
+    exportProfile: mv.exports,
+    sourceCode: `// MV1 compiled into MVN2 (${mv.meta.id})\n`,
+    palette: {
+      cream: pal.bg,
+      ink: pal.ink,
+      emerald: pal.primary,
+      emeraldLight: pal.highlight,
+      amber: pal.accent,
+      cyan: '#26D0FE',
+      indigo: pal.indigo,
+      violet: '#6F3BE8',
+      obsidian: pal.obsidian,
+      sunriseTop: pal.indigo,
+      sunriseMid: pal.accent,
+      sunriseGold: '#FFD166',
+    },
+  };
 }
 
 export function validateSourceProgram(program: MvnSourceProgram): MvnDiagnostic[] {
@@ -74,13 +378,66 @@ export function validateSourceProgram(program: MvnSourceProgram): MvnDiagnostic[
 }
 
 /**
- * Compile a MvnSourceProgram into a single self-contained `.mvn` bundle.
+ * Compile a Stage 1 `.mv` program directly into a deterministic `.mvn` bundle.
  */
-export function compileMvn(program: MvnSourceProgram): MvnCompileResult {
+export function compileMvToMvn(
+  mv: MvProgram,
+  options?: { scriptRef?: MvnScriptRef }
+): MvnCompileResult {
+  const planRes = compileMvToRenderPlan(mv);
+  if (!planRes.ok || !planRes.plan) {
+    return {
+      ok: false,
+      bundle: null,
+      diagnostics: planRes.diagnostics.map((d) => ({
+        level: d.level,
+        code: d.code,
+        message: `[${d.path}] ${d.message}`,
+      })),
+    };
+  }
+  const sourceProgram = mvProgramToMvnSource(mv, options);
+  const compiled = compileMvn(sourceProgram, { renderPlanOverride: planRes.plan });
+  return {
+    ok: compiled.ok,
+    bundle: compiled.bundle,
+    diagnostics: [
+      ...planRes.diagnostics
+        .filter((d) => d.level === 'warning')
+        .map((d) => ({ level: d.level, code: d.code, message: `[${d.path}] ${d.message}` })),
+      ...compiled.diagnostics,
+    ],
+  };
+}
+
+/**
+ * Compile an `MvnSourceProgram` (or legacy program) into a single self-contained `.mvn` bundle.
+ */
+export function compileMvn(
+  program: MvnSourceProgram,
+  options?: { renderPlanOverride?: MotionRenderPlan }
+): MvnCompileResult {
   const diagnostics = validateSourceProgram(program);
-  const hasError = diagnostics.some((d) => d.level === 'error');
-  if (hasError) {
+  if (diagnostics.some((d) => d.level === 'error')) {
     return { ok: false, bundle: null, diagnostics };
+  }
+
+  // Produce authoritative MotionRenderPlan
+  let renderPlan: MotionRenderPlan | undefined = options?.renderPlanOverride;
+  if (!renderPlan) {
+    if (program.motionProgram) {
+      const planRes = compileMvToRenderPlan(program.motionProgram);
+      if (planRes.ok && planRes.plan) {
+        renderPlan = planRes.plan;
+      } else {
+        for (const d of planRes.diagnostics.filter((x) => x.level === 'error')) {
+          diagnostics.push({ level: 'error', code: d.code, message: `[${d.path}] ${d.message}` });
+        }
+        return { ok: false, bundle: null, diagnostics };
+      }
+    } else {
+      renderPlan = synthesizeRenderPlanFromLegacy(program);
+    }
   }
 
   const ops: MvnBytecodeOp[] = [];
@@ -128,19 +485,20 @@ export function compileMvn(program: MvnSourceProgram): MvnCompileResult {
   for (const sc of program.soundCues) {
     ops.push({ op: 'AUDIO_CUE', t: sc.time, targetId: sc.id, payload: sc.type });
   }
-  for (const asset of program.assets) {
-    ops.push({ op: 'ASSET_BIND', t: 0, targetId: asset.id, payload: asset.source });
+  for (const asset of renderPlan.assets) {
+    ops.push({ op: 'ASSET_BIND', t: 0, targetId: asset.id, payload: asset.status });
   }
 
   // O(n log n) deterministic bytecode timeline ordering
-  ops.sort((a, b) => a.t - b.t || a.op.localeCompare(b.op));
+  ops.sort((a, b) => a.t - b.t || a.op.localeCompare(b.op) || a.targetId.localeCompare(b.targetId));
 
   if (diagnostics.some((d) => d.level === 'error')) {
     return { ok: false, bundle: null, diagnostics };
   }
 
-  const audit = auditMvnProgram(program);
-  const payloadForHash = JSON.stringify({ program, ops, splines });
+  const audit = auditMvnProgram(program, renderPlan);
+  const layerCount = renderPlan.scenes.reduce((sum, s) => sum + s.layers.length, 0);
+  const payloadForHash = JSON.stringify({ program, renderPlan, ops, splines });
   const checksum = computeChecksum(payloadForHash);
 
   const bundle: CompiledMvnFile = {
@@ -148,7 +506,16 @@ export function compileMvn(program: MvnSourceProgram): MvnCompileResult {
     version: MVN_VERSION,
     checksum,
     compiledAt: new Date().toISOString(),
-    program,
+    engineId: 'moven-render-plan-v1',
+    program: {
+      ...program,
+      engineId: 'moven-render-plan-v1',
+    },
+    renderPlan,
+    assetManifest: renderPlan.assets,
+    captionTrack: renderPlan.captions,
+    exportProfile: renderPlan.exports,
+    scriptRef: program.scriptRef,
     ops,
     splines,
     audit,
@@ -156,9 +523,11 @@ export function compileMvn(program: MvnSourceProgram): MvnCompileResult {
       actCount: program.acts.length,
       voiceCueCount: program.voiceCues.length,
       soundCueCount: program.soundCues.length + (program.score?.events.length ?? 0),
-      assetCount: program.assets.length,
+      assetCount: renderPlan.assets.length,
       bytecodeOpCount: ops.length,
       splineTableCount: splines.length,
+      layerCount,
+      captionCount: renderPlan.captions.length,
       compiledBytes: payloadForHash.length,
       complexityClass: 'O(n log n) compile / O(log n + m) frame',
     },
@@ -167,7 +536,7 @@ export function compileMvn(program: MvnSourceProgram): MvnCompileResult {
   diagnostics.push({
     level: 'info',
     code: 'MVN_OK',
-    message: `Compiled ${program.acts.length} acts, ${ops.length} ops, ${splines.length} splines · Audit ${audit.score}/100 (${checksum.slice(0, 8)}).`,
+    message: `Compiled ${program.acts.length} scenes, ${layerCount} layers, ${ops.length} ops · Audit ${audit.score}/100 (${checksum.slice(0, 8)}).`,
   });
 
   return { ok: true, bundle, diagnostics };
@@ -182,7 +551,7 @@ export function serializeMvn(bundle: CompiledMvnFile): string {
 }
 
 /**
- * Parse and integrity-verify a `.mvn` single file.
+ * Parse, migrate (MVN1 / legacy MVN2), and integrity-verify a `.mvn` single file.
  */
 export function deserializeMvn(raw: string): MvnCompileResult {
   const diagnostics: MvnDiagnostic[] = [];
@@ -204,7 +573,15 @@ export function deserializeMvn(raw: string): MvnCompileResult {
       diagnostics: [{ level: 'error', code: 'MVN_E011', message: `Invalid magic header: expected ${MVN_MAGIC} (or MVN1).` }],
     };
   }
-  // Re-validate and re-compile to guarantee runtime spline & checksum safety
+  if ((parsed.magic as string) === 'MVN1') {
+    diagnostics.push({
+      level: 'info',
+      code: 'MVN_MIGRATE_V1',
+      message: 'Migrated legacy MVN1 bundle to MVN2 with synthesized MotionRenderPlan.',
+    });
+  }
+
+  // Re-validate and re-compile to guarantee runtime spline, renderPlan & checksum safety
   const recompiled = compileMvn(parsed.program);
   if (recompiled.ok && recompiled.bundle && parsed.checksum && recompiled.bundle.checksum !== parsed.checksum) {
     diagnostics.push({

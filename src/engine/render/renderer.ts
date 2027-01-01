@@ -5,34 +5,42 @@
  * Zero mutable simulation state between frames: scrubbing backward, jumping to
  * arbitrary timestamps, or exporting at any resolution yields pixel-exact frames.
  *
- * This renderer is 100% data-driven. It reads only the compiled MvnSourceProgram
- * (acts, palette, voiceCues, chapters, assets) and draws generic cinematic scenes.
- * There are NO hardcoded demo films, brands, or preset story templates.
+ * Uses `MotionRenderPlan` directly (synthesizing a canonical plan on the fly for
+ * legacy bundles without `renderPlan`). Both Remotion preview and headless export
+ * call this exact single source of truth.
  */
 
 import { IntervalIndex } from '../math';
-import { CompiledMvnFile, MvnSceneAct } from '../mvn/schema';
-import { createActIndex } from '../mvn/compiler';
-import { STAGE_H, STAGE_W } from './primitives';
+import { evaluateRenderPlanFrame, type MotionRenderPlan } from '../mv';
+import { createActIndex, synthesizeRenderPlanFromLegacy } from '../mvn/compiler';
+import type { CompiledMvnFile, MvnSceneAct } from '../mvn/schema';
 import { drawSafeZoneGuide } from './kit';
-import { renderGenericSceneFrame } from './genericScenes';
+import { renderEvaluatedPlanFrame, type RenderPlanOptions } from './renderPlan';
 
 export interface ActiveActInfo {
   act: MvnSceneAct | null;
   progress: number;
   activeCount: number;
+  warnings?: string[];
 }
 
 export class MovenRenderer {
   private cachedBundleChecksum: string | null = null;
   private actIndex: IntervalIndex<MvnSceneAct> | null = null;
+  private cachedPlan: MotionRenderPlan | null = null;
 
-  getActiveAct(bundle: CompiledMvnFile, timeSec: number): ActiveActInfo {
-    if (this.cachedBundleChecksum !== bundle.checksum || !this.actIndex) {
+  private ensureCache(bundle: CompiledMvnFile): MotionRenderPlan {
+    if (this.cachedBundleChecksum !== bundle.checksum || !this.actIndex || !this.cachedPlan) {
       this.actIndex = createActIndex(bundle);
+      this.cachedPlan = bundle.renderPlan ?? synthesizeRenderPlanFromLegacy(bundle.program);
       this.cachedBundleChecksum = bundle.checksum;
     }
-    const active = this.actIndex.query(timeSec);
+    return this.cachedPlan;
+  }
+
+  getActiveAct(bundle: CompiledMvnFile, timeSec: number): ActiveActInfo {
+    this.ensureCache(bundle);
+    const active = this.actIndex!.query(timeSec);
     const act = active[active.length - 1] ?? null;
     const progress = act
       ? Math.max(0, Math.min(1, (timeSec - act.start) / Math.max(0.001, act.end - act.start)))
@@ -49,19 +57,22 @@ export class MovenRenderer {
     ctx: CanvasRenderingContext2D,
     canvasWidth: number,
     canvasHeight: number,
-    opts?: { showSafeZones?: boolean }
+    opts?: { showSafeZones?: boolean; imageCache?: RenderPlanOptions['imageCache'] }
   ): ActiveActInfo {
-    const t = Math.max(0, Math.min(bundle.program.duration, timeSec));
+    const plan = this.ensureCache(bundle);
+    const t = Math.max(0, Math.min(plan.duration, Number.isFinite(timeSec) ? timeSec : 0));
     const activeInfo = this.getActiveAct(bundle, t);
+    const frameState = evaluateRenderPlanFrame(plan, t);
 
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvasWidth, canvasHeight);
 
-    // Scale logical 1920x1080 stage to requested export dimensions (e.g. 3840x2160 4K)
-    const scale = Math.min(canvasWidth / STAGE_W, canvasHeight / STAGE_H);
-    const offsetX = (canvasWidth - STAGE_W * scale) / 2;
-    const offsetY = (canvasHeight - STAGE_H * scale) / 2;
+    const stageW = plan.stageWidth;
+    const stageH = plan.stageHeight;
+    const scale = Math.min(canvasWidth / stageW, canvasHeight / stageH);
+    const offsetX = (canvasWidth - stageW * scale) / 2;
+    const offsetY = (canvasHeight - stageH * scale) / 2;
 
     ctx.fillStyle = '#0D0F0E';
     ctx.fillRect(0, 0, canvasWidth, canvasHeight);
@@ -69,24 +80,30 @@ export class MovenRenderer {
     ctx.translate(offsetX, offsetY);
     ctx.scale(scale, scale);
 
-    // Clip to logical stage
     ctx.beginPath();
-    ctx.rect(0, 0, STAGE_W, STAGE_H);
+    ctx.rect(0, 0, stageW, stageH);
     ctx.clip();
 
     try {
-      renderGenericSceneFrame(ctx, bundle, t, activeInfo);
+      renderEvaluatedPlanFrame(ctx, plan, frameState, {
+        showSafeZones: opts?.showSafeZones,
+        imageCache: opts?.imageCache,
+      });
 
       if (opts?.showSafeZones) {
         drawSafeZoneGuide(
           ctx,
-          bundle.program.aspect === '9:16' ? '9:16_reels' : bundle.program.aspect === '1:1' ? '1:1' : '16:9'
+          plan.aspect === '9:16' ? '9:16_reels' : plan.aspect === '1:1' ? '1:1' : '16:9'
         );
       }
     } finally {
       ctx.restore();
     }
-    return activeInfo;
+
+    return {
+      ...activeInfo,
+      warnings: frameState.warnings,
+    };
   }
 }
 
@@ -96,7 +113,7 @@ export function renderMovenFrame(
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
-  opts?: { showSafeZones?: boolean }
+  opts?: { showSafeZones?: boolean; imageCache?: RenderPlanOptions['imageCache'] }
 ): ActiveActInfo {
   const renderer = new MovenRenderer();
   return renderer.renderFrame(bundle, timeSec, ctx, width, height, opts);

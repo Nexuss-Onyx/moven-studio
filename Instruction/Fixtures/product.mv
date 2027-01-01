@@ -1,0 +1,2063 @@
+// MV1 | MOVEN MOTION v1.0.0 | ID prod-cadence-timer
+{
+  "assets": [
+    {
+      "fallback": {
+        "label": "Procedural score bed",
+        "mode": "hide"
+      },
+      "id": "slot-music-bed",
+      "kind": "audio_music",
+      "query": "product_ad crisp tactile confident",
+      "required": false,
+      "source": "procedural",
+      "tags": [
+        "crisp",
+        "tactile",
+        "confident",
+        "minimal",
+        "product_ad"
+      ]
+    },
+    {
+      "fallback": {
+        "color": "#ECEFF2",
+        "label": "Matte aluminum rotary dial detail on stone surfa",
+        "mode": "procedural_frame",
+        "secondaryColor": "#0F9D67"
+      },
+      "id": "slot-one-turn-visual",
+      "kind": "image",
+      "query": "Matte aluminum rotary dial detail on stone surface",
+      "required": true,
+      "source": "unresolved",
+      "tags": [
+        "build",
+        "industrial",
+        "crisp",
+        "tactile"
+      ]
+    },
+    {
+      "fallback": {
+        "color": "#ECEFF2",
+        "label": "Clean overhead desk bathed in soft daylight",
+        "mode": "procedural_frame",
+        "secondaryColor": "#0F9D67"
+      },
+      "id": "slot-screen-friction-visual",
+      "kind": "video",
+      "query": "Clean overhead desk bathed in soft daylight",
+      "required": true,
+      "source": "unresolved",
+      "tags": [
+        "hook",
+        "crisp",
+        "crisp",
+        "tactile"
+      ]
+    },
+    {
+      "fallback": {
+        "color": "#ECEFF2",
+        "label": "Hero studio shot of desk timer centered on clean",
+        "mode": "procedural_frame",
+        "secondaryColor": "#0F9D67"
+      },
+      "id": "slot-turn-to-begin-visual",
+      "kind": "image",
+      "query": "Hero studio shot of desk timer centered on clean backdrop",
+      "required": true,
+      "source": "unresolved",
+      "tags": [
+        "resolve",
+        "assured",
+        "crisp",
+        "tactile"
+      ]
+    }
+  ],
+  "audio": {
+    "music": {
+      "bpm": 104,
+      "duckUnderVoiceDb": -9,
+      "fadeInSec": 0.8,
+      "fadeOutSec": 1.6,
+      "gain": 0.34,
+      "startSec": 0,
+      "trackSlot": "slot-music-bed"
+    },
+    "soundCues": [
+      {
+        "at": 0.08,
+        "gain": 0.42,
+        "id": "sc-1",
+        "sceneId": "screen-friction",
+        "type": "type_click"
+      },
+      {
+        "at": 7.92,
+        "gain": 0.42,
+        "id": "sc-2",
+        "sceneId": "one-turn",
+        "type": "chime_bloom"
+      },
+      {
+        "at": 14.71,
+        "gain": 0.42,
+        "id": "sc-3",
+        "sceneId": "silent-proof",
+        "type": "chime_bloom"
+      },
+      {
+        "at": 21.68,
+        "gain": 0.42,
+        "id": "sc-4",
+        "sceneId": "turn-to-begin",
+        "type": "brand_resolve"
+      }
+    ],
+    "voiceCues": [
+      {
+        "emphasis": "steady",
+        "end": 7.39,
+        "id": "vc-1",
+        "sceneId": "screen-friction",
+        "start": 0,
+        "textRef": "Every time you glance at a screen for the time, something else steals the next ten minutes.",
+        "voiceName": "Charon"
+      },
+      {
+        "emphasis": "bright",
+        "end": 13.93,
+        "id": "vc-2",
+        "sceneId": "one-turn",
+        "start": 7.84,
+        "textRef": "Cadence gives time a physical edge. Turn the ring once, and the session starts.",
+        "voiceName": "Charon"
+      },
+      {
+        "emphasis": "bright",
+        "end": 21.15,
+        "id": "vc-3",
+        "sceneId": "silent-proof",
+        "start": 14.63,
+        "textRef": "No apps. No alerts. Just a quiet arc closing at the corner of your eye.",
+        "voiceName": "Charon"
+      },
+      {
+        "emphasis": "triumphant",
+        "end": 24.05,
+        "id": "vc-4",
+        "sceneId": "turn-to-begin",
+        "start": 21.6,
+        "textRef": "Cadence. Turn to begin.",
+        "voiceName": "Charon"
+      }
+    ]
+  },
+  "exports": {
+    "format": "mp4",
+    "fps": 30,
+    "includeAudio": true,
+    "quality": "normal",
+    "resolution": "720p"
+  },
+  "meta": {
+    "aspect": "16:9",
+    "author": "Cadence",
+    "fps": 30,
+    "id": "prod-cadence-timer",
+    "mvsRef": {
+      "id": "prod-cadence-timer",
+      "title": "Cadence Desk Timer",
+      "version": "1.0.0"
+    },
+    "resolution": "720p",
+    "seed": 738448,
+    "stage": "rough",
+    "subtitle": "A machined dial built for uninterrupted deep work",
+    "title": "Cadence Desk Timer"
+  },
+  "mv": "MV1",
+  "style": {
+    "grainAmount": 0.015,
+    "motionStyle": "kinetic",
+    "palette": {
+      "accent": "#D97706",
+      "bg": "#F9F8F6",
+      "highlight": "#D9F5E8",
+      "indigo": "#1E293B",
+      "ink": "#141518",
+      "muted": "#525965",
+      "obsidian": "#0B0D10",
+      "primary": "#0F9D67",
+      "surface": "#ECEFF2"
+    },
+    "safeArea": false,
+    "showChrome": true,
+    "typography": {
+      "bodyFont": "\"DM Sans\", \"Inter\", system-ui, sans-serif",
+      "bodyWeight": 400,
+      "displayFont": "\"Space Grotesk\", \"DM Sans\", \"Inter\", sans-serif",
+      "monoFont": "\"JetBrains Mono\", \"IBM Plex Mono\", monospace",
+      "titleWeight": 700
+    }
+  },
+  "timeline": {
+    "durationMode": "content",
+    "scenes": [
+      {
+        "camera": {
+          "focusX": [
+            {
+              "t": 0,
+              "v": 0.5
+            }
+          ],
+          "focusY": [
+            {
+              "t": 0,
+              "v": 0.48
+            }
+          ],
+          "zoom": [
+            {
+              "easing": "sleekOut",
+              "t": 0,
+              "v": 1.03
+            },
+            {
+              "t": 7.84,
+              "v": 1
+            }
+          ]
+        },
+        "cueRefs": [
+          "sc-1",
+          "vc-1"
+        ],
+        "end": 7.84,
+        "id": "screen-friction",
+        "label": "Stop Checking the Clock",
+        "layers": [
+          {
+            "id": "screen-friction-bg",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Backdrop Surface",
+            "shapeStyle": {
+              "fill": "#F9F8F6",
+              "fillOpacity": 1,
+              "shape": "rect"
+            },
+            "zIndex": 0
+          },
+          {
+            "id": "screen-friction-glow",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.9,
+              "unit": "norm",
+              "w": 0.75,
+              "x": 0.5,
+              "y": 0.36
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": 0.96
+                  },
+                  {
+                    "easing": "easeInOut",
+                    "t": 3.92,
+                    "v": 1.06
+                  },
+                  {
+                    "t": 7.84,
+                    "v": 0.98
+                  }
+                ],
+                "property": "scale"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": -36
+                  },
+                  {
+                    "t": 7.84,
+                    "v": 36
+                  }
+                ],
+                "property": "x"
+              }
+            ],
+            "name": "Ambient Light Glow",
+            "shapeStyle": {
+              "fill": "#0F9D67",
+              "fillOpacity": 0.16,
+              "secondaryColor": "#D97706",
+              "shape": "glow"
+            },
+            "zIndex": 1
+          },
+          {
+            "id": "screen-friction-grid",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Structural Grid",
+            "shapeStyle": {
+              "columns": 12,
+              "rows": 7,
+              "shape": "grid",
+              "stroke": "#141518",
+              "strokeOpacity": 0.045,
+              "strokeWidth": 1
+            },
+            "zIndex": 2
+          },
+          {
+            "assetSlot": "slot-screen-friction-visual",
+            "id": "screen-friction-media-slot",
+            "kind": "video",
+            "layout": {
+              "anchor": "center",
+              "fit": "cover",
+              "h": 0.22,
+              "unit": "norm",
+              "w": 0.28,
+              "x": 0.5,
+              "y": 0.22
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.35,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 0.3,
+                    "v": 0.95
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 7.49,
+                    "v": 0.95
+                  },
+                  {
+                    "t": 7.84,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": 1
+                  },
+                  {
+                    "t": 7.84,
+                    "v": 1.04
+                  }
+                ],
+                "property": "scale"
+              }
+            ],
+            "name": "Scene Visual Slot",
+            "zIndex": 4
+          },
+          {
+            "id": "screen-friction-rule",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.004,
+              "unit": "norm",
+              "w": 0.042,
+              "x": 0.5,
+              "y": 0.372
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.35,
+                    "v": 0.9
+                  },
+                  {
+                    "t": 0.3,
+                    "v": 1
+                  }
+                ],
+                "property": "scaleX"
+              }
+            ],
+            "name": "Accent Rule",
+            "shapeStyle": {
+              "cornerRadius": 2,
+              "fill": "#0F9D67",
+              "fillOpacity": 0.95,
+              "shape": "rounded_rect"
+            },
+            "zIndex": 6
+          },
+          {
+            "id": "screen-friction-eyebrow",
+            "kind": "text",
+            "layout": {
+              "anchor": "center",
+              "h": 0.05,
+              "unit": "norm",
+              "w": 0.65,
+              "x": 0.5,
+              "y": 0.415
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.35,
+                    "v": 0.9
+                  },
+                  {
+                    "t": 0.3,
+                    "v": 0.92
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 7.49,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 7.84,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.35,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.3,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Scene Role Label",
+            "text": "HOOK",
+            "textStyle": {
+              "align": "center",
+              "color": "#0F9D67",
+              "fontFamily": "\"JetBrains Mono\", \"IBM Plex Mono\", monospace",
+              "fontSize": 20,
+              "fontWeight": 700,
+              "letterSpacing": 3.2,
+              "maxLines": 1,
+              "role": "eyebrow",
+              "uppercase": true,
+              "verticalAlign": "middle"
+            },
+            "zIndex": 7
+          },
+          {
+            "id": "screen-friction-headline",
+            "kind": "text",
+            "layout": {
+              "anchor": "center",
+              "h": 0.19,
+              "unit": "norm",
+              "w": 0.76,
+              "x": 0.5,
+              "y": 0.52
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.35,
+                    "v": 1
+                  },
+                  {
+                    "t": 0.3,
+                    "v": 1
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 7.49,
+                    "v": 1
+                  },
+                  {
+                    "t": 7.84,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.35,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.3,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Primary Headline",
+            "text": "Stop Checking the Clock",
+            "textStyle": {
+              "align": "center",
+              "color": "#141518",
+              "fontFamily": "\"Space Grotesk\", \"DM Sans\", \"Inter\", sans-serif",
+              "fontSize": 88,
+              "fontWeight": 700,
+              "letterSpacing": -1.6,
+              "lineHeight": 1.08,
+              "maxLines": 3,
+              "role": "headline",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "screen-friction-subtitle",
+            "kind": "text",
+            "layout": {
+              "anchor": "center",
+              "h": 0.11,
+              "unit": "norm",
+              "w": 0.66,
+              "x": 0.5,
+              "y": 0.665
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.26999999999999996,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 0.42,
+                    "v": 0.94
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 7.49,
+                    "v": 0.94
+                  },
+                  {
+                    "t": 7.84,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.26999999999999996,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.42,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Supporting Subtitle",
+            "text": "One glance breaks twenty minutes of focus",
+            "textStyle": {
+              "align": "center",
+              "color": "#525965",
+              "fontFamily": "\"DM Sans\", \"Inter\", system-ui, sans-serif",
+              "fontSize": 32,
+              "fontWeight": 400,
+              "lineHeight": 1.32,
+              "maxLines": 3,
+              "role": "subtitle",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "screen-friction-rail",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.005,
+              "unit": "norm",
+              "w": 0.82,
+              "x": 0.5,
+              "y": 0.935
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "linear",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 7.84,
+                    "v": 1
+                  }
+                ],
+                "property": "progress"
+              }
+            ],
+            "name": "Scene Progress Rail",
+            "shapeStyle": {
+              "cornerRadius": 3,
+              "fill": "#0F9D67",
+              "shape": "progress_rail",
+              "stroke": "#141518",
+              "strokeOpacity": 0.12
+            },
+            "zIndex": 9
+          }
+        ],
+        "notes": "High-contrast minimal opening frame with clean geometric dial silhouette.",
+        "preRollSec": 0.5,
+        "role": "hook",
+        "start": 0,
+        "transitionIn": {
+          "durationSec": 0,
+          "kind": "cut"
+        }
+      },
+      {
+        "camera": {
+          "x": [
+            {
+              "easing": "easeInOut",
+              "t": 0,
+              "v": -14
+            },
+            {
+              "t": 6.79,
+              "v": 10
+            }
+          ],
+          "zoom": [
+            {
+              "easing": "easeInOut",
+              "t": 0,
+              "v": 1
+            },
+            {
+              "t": 6.79,
+              "v": 1.025
+            }
+          ]
+        },
+        "cueRefs": [
+          "sc-2",
+          "vc-2"
+        ],
+        "end": 14.63,
+        "id": "one-turn",
+        "label": "One Machined Turn",
+        "layers": [
+          {
+            "id": "one-turn-bg",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Backdrop Surface",
+            "shapeStyle": {
+              "fill": "#F9F8F6",
+              "fillOpacity": 1,
+              "shape": "rect"
+            },
+            "zIndex": 0
+          },
+          {
+            "id": "one-turn-glow",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.9,
+              "unit": "norm",
+              "w": 0.75,
+              "x": 0.28,
+              "y": 0.32
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": 0.96
+                  },
+                  {
+                    "easing": "easeInOut",
+                    "t": 3.395,
+                    "v": 1.06
+                  },
+                  {
+                    "t": 6.79,
+                    "v": 0.98
+                  }
+                ],
+                "property": "scale"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": -36
+                  },
+                  {
+                    "t": 6.79,
+                    "v": 36
+                  }
+                ],
+                "property": "x"
+              }
+            ],
+            "name": "Ambient Light Glow",
+            "shapeStyle": {
+              "fill": "#0F9D67",
+              "fillOpacity": 0.16,
+              "secondaryColor": "#D97706",
+              "shape": "glow"
+            },
+            "zIndex": 1
+          },
+          {
+            "id": "one-turn-grid",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Structural Grid",
+            "shapeStyle": {
+              "columns": 12,
+              "rows": 7,
+              "shape": "grid",
+              "stroke": "#141518",
+              "strokeOpacity": 0.045,
+              "strokeWidth": 1
+            },
+            "zIndex": 2
+          },
+          {
+            "assetSlot": "slot-one-turn-visual",
+            "id": "one-turn-media-slot",
+            "kind": "image",
+            "layout": {
+              "anchor": "center",
+              "fit": "cover",
+              "h": 0.46,
+              "unit": "norm",
+              "w": 0.34,
+              "x": 0.76,
+              "y": 0.45
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0.1
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0.95
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 6.44,
+                    "v": 0.95
+                  },
+                  {
+                    "t": 6.79,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": 1
+                  },
+                  {
+                    "t": 6.79,
+                    "v": 1.04
+                  }
+                ],
+                "property": "scale"
+              }
+            ],
+            "name": "Scene Visual Slot",
+            "zIndex": 4
+          },
+          {
+            "id": "one-turn-rule",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.004,
+              "unit": "norm",
+              "w": 0.042,
+              "x": 0.09,
+              "y": 0.295
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0.1
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  }
+                ],
+                "property": "scaleX"
+              }
+            ],
+            "name": "Accent Rule",
+            "shapeStyle": {
+              "cornerRadius": 2,
+              "fill": "#0F9D67",
+              "fillOpacity": 0.95,
+              "shape": "rounded_rect"
+            },
+            "zIndex": 6
+          },
+          {
+            "id": "one-turn-eyebrow",
+            "kind": "text",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.05,
+              "unit": "norm",
+              "w": 0.46,
+              "x": 0.09,
+              "y": 0.34
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0.92
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 6.44,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 6.79,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 16
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Scene Role Label",
+            "text": "BUILD",
+            "textStyle": {
+              "align": "left",
+              "color": "#0F9D67",
+              "fontFamily": "\"JetBrains Mono\", \"IBM Plex Mono\", monospace",
+              "fontSize": 20,
+              "fontWeight": 700,
+              "letterSpacing": 3.2,
+              "maxLines": 1,
+              "role": "eyebrow",
+              "uppercase": true,
+              "verticalAlign": "middle"
+            },
+            "zIndex": 7
+          },
+          {
+            "id": "one-turn-headline",
+            "kind": "text",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.22,
+              "unit": "norm",
+              "w": 0.5,
+              "x": 0.09,
+              "y": 0.465
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 6.44,
+                    "v": 1
+                  },
+                  {
+                    "t": 6.79,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 28
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Primary Headline",
+            "text": "One Machined Turn",
+            "textStyle": {
+              "align": "left",
+              "color": "#141518",
+              "fontFamily": "\"Space Grotesk\", \"DM Sans\", \"Inter\", sans-serif",
+              "fontSize": 70,
+              "fontWeight": 700,
+              "letterSpacing": -1.6,
+              "lineHeight": 1.08,
+              "maxLines": 3,
+              "role": "headline",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "one-turn-subtitle",
+            "kind": "text",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.12,
+              "unit": "norm",
+              "w": 0.47,
+              "x": 0.09,
+              "y": 0.625
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0.08,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.84,
+                    "v": 0.94
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 6.44,
+                    "v": 0.94
+                  },
+                  {
+                    "t": 6.79,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0.08,
+                    "v": 18
+                  },
+                  {
+                    "t": 0.84,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Supporting Subtitle",
+            "text": "Anodized aluminum dial with zero ticking sound",
+            "textStyle": {
+              "align": "left",
+              "color": "#525965",
+              "fontFamily": "\"DM Sans\", \"Inter\", system-ui, sans-serif",
+              "fontSize": 32,
+              "fontWeight": 400,
+              "lineHeight": 1.32,
+              "maxLines": 3,
+              "role": "subtitle",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "one-turn-rail",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.005,
+              "unit": "norm",
+              "w": 0.82,
+              "x": 0.5,
+              "y": 0.935
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "linear",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 6.79,
+                    "v": 1
+                  }
+                ],
+                "property": "progress"
+              }
+            ],
+            "name": "Scene Progress Rail",
+            "shapeStyle": {
+              "cornerRadius": 3,
+              "fill": "#0F9D67",
+              "shape": "progress_rail",
+              "stroke": "#141518",
+              "strokeOpacity": 0.12
+            },
+            "zIndex": 9
+          }
+        ],
+        "notes": "Circular precision ring rotating smoothly into active arc state.",
+        "role": "build",
+        "start": 7.84,
+        "transitionIn": {
+          "durationSec": 0.55,
+          "easing": "sleekInOut",
+          "kind": "wipe_left"
+        }
+      },
+      {
+        "camera": {
+          "x": [
+            {
+              "easing": "easeInOut",
+              "t": 0,
+              "v": -14
+            },
+            {
+              "t": 6.97,
+              "v": 10
+            }
+          ],
+          "zoom": [
+            {
+              "easing": "easeInOut",
+              "t": 0,
+              "v": 1
+            },
+            {
+              "t": 6.97,
+              "v": 1.025
+            }
+          ]
+        },
+        "cueRefs": [
+          "sc-3",
+          "vc-3"
+        ],
+        "end": 21.6,
+        "id": "silent-proof",
+        "label": "Built to Disappear",
+        "layers": [
+          {
+            "id": "silent-proof-bg",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Backdrop Surface",
+            "shapeStyle": {
+              "fill": "#F9F8F6",
+              "fillOpacity": 1,
+              "shape": "rect"
+            },
+            "zIndex": 0
+          },
+          {
+            "id": "silent-proof-glow",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.9,
+              "unit": "norm",
+              "w": 0.75,
+              "x": 0.28,
+              "y": 0.32
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": 0.96
+                  },
+                  {
+                    "easing": "easeInOut",
+                    "t": 3.485,
+                    "v": 1.06
+                  },
+                  {
+                    "t": 6.97,
+                    "v": 0.98
+                  }
+                ],
+                "property": "scale"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": -36
+                  },
+                  {
+                    "t": 6.97,
+                    "v": 36
+                  }
+                ],
+                "property": "x"
+              }
+            ],
+            "name": "Ambient Light Glow",
+            "shapeStyle": {
+              "fill": "#0F9D67",
+              "fillOpacity": 0.16,
+              "secondaryColor": "#D97706",
+              "shape": "glow"
+            },
+            "zIndex": 1
+          },
+          {
+            "id": "silent-proof-grid",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Structural Grid",
+            "shapeStyle": {
+              "columns": 12,
+              "rows": 7,
+              "shape": "grid",
+              "stroke": "#141518",
+              "strokeOpacity": 0.045,
+              "strokeWidth": 1
+            },
+            "zIndex": 2
+          },
+          {
+            "id": "silent-proof-motif",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 320,
+              "unit": "px",
+              "w": 320,
+              "x": 0.77,
+              "y": 0.45
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "linear",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 6.97,
+                    "v": 48
+                  }
+                ],
+                "property": "rotationDeg"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  }
+                ],
+                "property": "scale"
+              }
+            ],
+            "name": "Aperture Motif",
+            "shapeStyle": {
+              "fill": "#141518",
+              "secondaryColor": "#D97706",
+              "shape": "aperture",
+              "stroke": "#0F9D67",
+              "strokeWidth": 3
+            },
+            "zIndex": 4
+          },
+          {
+            "id": "silent-proof-rule",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.004,
+              "unit": "norm",
+              "w": 0.042,
+              "x": 0.09,
+              "y": 0.295
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0.1
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  }
+                ],
+                "property": "scaleX"
+              }
+            ],
+            "name": "Accent Rule",
+            "shapeStyle": {
+              "cornerRadius": 2,
+              "fill": "#0F9D67",
+              "fillOpacity": 0.95,
+              "shape": "rounded_rect"
+            },
+            "zIndex": 6
+          },
+          {
+            "id": "silent-proof-eyebrow",
+            "kind": "text",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.05,
+              "unit": "norm",
+              "w": 0.46,
+              "x": 0.09,
+              "y": 0.34
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0.92
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 6.62,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 6.97,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 16
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Scene Role Label",
+            "text": "PROOF",
+            "textStyle": {
+              "align": "left",
+              "color": "#0F9D67",
+              "fontFamily": "\"JetBrains Mono\", \"IBM Plex Mono\", monospace",
+              "fontSize": 20,
+              "fontWeight": 700,
+              "letterSpacing": 3.2,
+              "maxLines": 1,
+              "role": "eyebrow",
+              "uppercase": true,
+              "verticalAlign": "middle"
+            },
+            "zIndex": 7
+          },
+          {
+            "id": "silent-proof-headline",
+            "kind": "text",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.22,
+              "unit": "norm",
+              "w": 0.5,
+              "x": 0.09,
+              "y": 0.465
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 6.62,
+                    "v": 1
+                  },
+                  {
+                    "t": 6.97,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 28
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Primary Headline",
+            "text": "Built to Disappear",
+            "textStyle": {
+              "align": "left",
+              "color": "#141518",
+              "fontFamily": "\"Space Grotesk\", \"DM Sans\", \"Inter\", sans-serif",
+              "fontSize": 70,
+              "fontWeight": 700,
+              "letterSpacing": -1.6,
+              "lineHeight": 1.08,
+              "maxLines": 3,
+              "role": "headline",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "silent-proof-subtitle",
+            "kind": "text",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.12,
+              "unit": "norm",
+              "w": 0.47,
+              "x": 0.09,
+              "y": 0.625
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0.08,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.84,
+                    "v": 0.94
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 6.62,
+                    "v": 0.94
+                  },
+                  {
+                    "t": 6.97,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0.08,
+                    "v": 18
+                  },
+                  {
+                    "t": 0.84,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Supporting Subtitle",
+            "text": "Zero notifications · 90-day USB-C battery",
+            "textStyle": {
+              "align": "left",
+              "color": "#525965",
+              "fontFamily": "\"DM Sans\", \"Inter\", system-ui, sans-serif",
+              "fontSize": 32,
+              "fontWeight": 400,
+              "lineHeight": 1.32,
+              "maxLines": 3,
+              "role": "subtitle",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "silent-proof-rail",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.005,
+              "unit": "norm",
+              "w": 0.82,
+              "x": 0.5,
+              "y": 0.935
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "linear",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 6.97,
+                    "v": 1
+                  }
+                ],
+                "property": "progress"
+              }
+            ],
+            "name": "Scene Progress Rail",
+            "shapeStyle": {
+              "cornerRadius": 3,
+              "fill": "#0F9D67",
+              "shape": "progress_rail",
+              "stroke": "#141518",
+              "strokeOpacity": 0.12
+            },
+            "zIndex": 9
+          }
+        ],
+        "notes": "Structured split composition with clean metric markers and steady progress arc.",
+        "role": "proof",
+        "start": 14.63,
+        "transitionIn": {
+          "durationSec": 0.6,
+          "easing": "sleekOut",
+          "kind": "camera_handoff"
+        }
+      },
+      {
+        "camera": {
+          "zoom": [
+            {
+              "easing": "sleekOut",
+              "t": 0,
+              "v": 1.02
+            },
+            {
+              "t": 3.8,
+              "v": 1
+            }
+          ]
+        },
+        "cueRefs": [
+          "sc-4",
+          "vc-4"
+        ],
+        "end": 25.4,
+        "id": "turn-to-begin",
+        "label": "Cadence",
+        "layers": [
+          {
+            "id": "turn-to-begin-bg",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Backdrop Surface",
+            "shapeStyle": {
+              "fill": "#F9F8F6",
+              "fillOpacity": 1,
+              "shape": "rect"
+            },
+            "zIndex": 0
+          },
+          {
+            "id": "turn-to-begin-glow",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.9,
+              "unit": "norm",
+              "w": 0.75,
+              "x": 0.5,
+              "y": 0.36
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": 0.96
+                  },
+                  {
+                    "easing": "easeInOut",
+                    "t": 1.9,
+                    "v": 1.06
+                  },
+                  {
+                    "t": 3.8,
+                    "v": 0.98
+                  }
+                ],
+                "property": "scale"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": -36
+                  },
+                  {
+                    "t": 3.8,
+                    "v": 36
+                  }
+                ],
+                "property": "x"
+              }
+            ],
+            "name": "Ambient Light Glow",
+            "shapeStyle": {
+              "fill": "#0F9D67",
+              "fillOpacity": 0.16,
+              "secondaryColor": "#D97706",
+              "shape": "glow"
+            },
+            "zIndex": 1
+          },
+          {
+            "id": "turn-to-begin-grid",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Structural Grid",
+            "shapeStyle": {
+              "columns": 12,
+              "rows": 7,
+              "shape": "grid",
+              "stroke": "#141518",
+              "strokeOpacity": 0.045,
+              "strokeWidth": 1
+            },
+            "zIndex": 2
+          },
+          {
+            "assetSlot": "slot-turn-to-begin-visual",
+            "id": "turn-to-begin-media-slot",
+            "kind": "image",
+            "layout": {
+              "anchor": "center",
+              "fit": "cover",
+              "h": 0.22,
+              "unit": "norm",
+              "w": 0.28,
+              "x": 0.5,
+              "y": 0.22
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0.1
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0.95
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 3.75,
+                    "v": 0.95
+                  },
+                  {
+                    "t": 3.8,
+                    "v": 1
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": 1
+                  },
+                  {
+                    "t": 3.8,
+                    "v": 1.04
+                  }
+                ],
+                "property": "scale"
+              }
+            ],
+            "name": "Scene Visual Slot",
+            "zIndex": 4
+          },
+          {
+            "id": "turn-to-begin-rule",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.004,
+              "unit": "norm",
+              "w": 0.042,
+              "x": 0.5,
+              "y": 0.372
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0.1
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  }
+                ],
+                "property": "scaleX"
+              }
+            ],
+            "name": "Accent Rule",
+            "shapeStyle": {
+              "cornerRadius": 2,
+              "fill": "#0F9D67",
+              "fillOpacity": 0.95,
+              "shape": "rounded_rect"
+            },
+            "zIndex": 6
+          },
+          {
+            "id": "turn-to-begin-eyebrow",
+            "kind": "text",
+            "layout": {
+              "anchor": "center",
+              "h": 0.05,
+              "unit": "norm",
+              "w": 0.65,
+              "x": 0.5,
+              "y": 0.415
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0.92
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 3.75,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 3.8,
+                    "v": 1
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 16
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Scene Role Label",
+            "text": "RESOLVE",
+            "textStyle": {
+              "align": "center",
+              "color": "#0F9D67",
+              "fontFamily": "\"JetBrains Mono\", \"IBM Plex Mono\", monospace",
+              "fontSize": 20,
+              "fontWeight": 700,
+              "letterSpacing": 3.2,
+              "maxLines": 1,
+              "role": "eyebrow",
+              "uppercase": true,
+              "verticalAlign": "middle"
+            },
+            "zIndex": 7
+          },
+          {
+            "id": "turn-to-begin-headline",
+            "kind": "text",
+            "layout": {
+              "anchor": "center",
+              "h": 0.19,
+              "unit": "norm",
+              "w": 0.76,
+              "x": 0.5,
+              "y": 0.52
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 3.75,
+                    "v": 1
+                  },
+                  {
+                    "t": 3.8,
+                    "v": 1
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 28
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Primary Headline",
+            "text": "Cadence",
+            "textStyle": {
+              "align": "center",
+              "color": "#141518",
+              "fontFamily": "\"Space Grotesk\", \"DM Sans\", \"Inter\", sans-serif",
+              "fontSize": 82,
+              "fontWeight": 700,
+              "letterSpacing": -1.6,
+              "lineHeight": 1.08,
+              "maxLines": 3,
+              "role": "headline",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "turn-to-begin-subtitle",
+            "kind": "text",
+            "layout": {
+              "anchor": "center",
+              "h": 0.11,
+              "unit": "norm",
+              "w": 0.66,
+              "x": 0.5,
+              "y": 0.665
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0.08,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.84,
+                    "v": 0.94
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 3.75,
+                    "v": 0.94
+                  },
+                  {
+                    "t": 3.8,
+                    "v": 1
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0.08,
+                    "v": 18
+                  },
+                  {
+                    "t": 0.84,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Supporting Subtitle",
+            "text": "Turn to begin.",
+            "textStyle": {
+              "align": "center",
+              "color": "#525965",
+              "fontFamily": "\"DM Sans\", \"Inter\", system-ui, sans-serif",
+              "fontSize": 32,
+              "fontWeight": 400,
+              "lineHeight": 1.32,
+              "maxLines": 3,
+              "role": "subtitle",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "turn-to-begin-rail",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.005,
+              "unit": "norm",
+              "w": 0.82,
+              "x": 0.5,
+              "y": 0.935
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "linear",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 3.8,
+                    "v": 1
+                  }
+                ],
+                "property": "progress"
+              }
+            ],
+            "name": "Scene Progress Rail",
+            "shapeStyle": {
+              "cornerRadius": 3,
+              "fill": "#0F9D67",
+              "shape": "progress_rail",
+              "stroke": "#141518",
+              "strokeOpacity": 0.12
+            },
+            "zIndex": 9
+          }
+        ],
+        "notes": "Centered closing lockup with generous breathing room and calm ring settle.",
+        "role": "resolve",
+        "start": 21.6,
+        "transitionIn": {
+          "durationSec": 0.75,
+          "easing": "sleekInOut",
+          "kind": "crossfade"
+        }
+      }
+    ]
+  },
+  "version": "1.0.0"
+}

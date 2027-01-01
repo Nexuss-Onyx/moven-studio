@@ -1,0 +1,155 @@
+// MVS1 | MOVEN SCRIPT v1.0.0 | ID lesson-cubic-splines
+{
+  "brief": {
+    "audience": "Beginner motion engineers and technical designers.",
+    "idea": "Short visual lecture explaining why natural cubic splines outperform straight-line interpolation for camera and motion design.",
+    "keyDetails": "Contrast sharp linear corners, introduce matched slope and curvature, demonstrate keyframe continuity, and summarize the takeaway.",
+    "tagline": "Match the curve, remove the bump."
+  },
+  "captions": {
+    "enabled": true,
+    "styleHint": "lecture_crisp"
+  },
+  "id": "lesson-cubic-splines",
+  "intent": {
+    "corePromise": "Understand C2 continuity in one minute without memorizing heavy formulas.",
+    "emotionalArc": "Simple puzzle -> clear mechanism -> visual proof -> confident takeaway.",
+    "method": "expository",
+    "purpose": "lesson_lecture",
+    "toneKeywords": [
+      "clear",
+      "patient",
+      "analytical",
+      "approachable"
+    ]
+  },
+  "metadata": {
+    "authoringSource": "fixture",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "revision": 1,
+    "tags": [
+      "lesson",
+      "expository",
+      "motion-math",
+      "splines"
+    ],
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "mvs": "MVS1",
+  "scenes": [
+    {
+      "assetHints": [
+        {
+          "description": "Minimal graph comparing sharp polyline corner",
+          "id": "linear-jerk-hint-1",
+          "kind": "graphic",
+          "mood": "educational",
+          "required": true
+        }
+      ],
+      "emphasis": "steady",
+      "id": "linear-jerk",
+      "label": "The Corner Problem",
+      "narration": {
+        "displayText": "Connect three points with straight lines, and every turn hits a sudden corner.",
+        "spokenText": "Connect three points with straight lines, <breath> and every turn hits a sudden corner."
+      },
+      "onScreenText": {
+        "headline": "The Corner Problem",
+        "subtitle": "Linear keyframes jump instantly between speeds"
+      },
+      "pauseIntent": "thought_settle",
+      "role": "hook",
+      "visualIntent": "Clean diagram grid highlighting sharp inflection point between linear segments."
+    },
+    {
+      "assetHints": [
+        {
+          "description": "Continuous cubic spline curve passing through three knots",
+          "id": "match-slope-hint-1",
+          "kind": "graphic",
+          "mood": "clear",
+          "required": true
+        }
+      ],
+      "emphasis": "bright",
+      "id": "match-slope",
+      "label": "Matching Slope and Bend",
+      "narration": {
+        "displayText": "A natural cubic spline keeps both speed and curvature continuous as it passes through every point.",
+        "spokenText": "A natural cubic spline keeps both speed and curvature continuous as it passes through every point."
+      },
+      "onScreenText": {
+        "headline": "C2 Continuity",
+        "subtitle": "Same position · Same speed · Same curvature"
+      },
+      "pauseIntent": "breath_catch",
+      "role": "build",
+      "visualIntent": "Smooth sweeping arc curve spanning left to right across subtle measurement grid."
+    },
+    {
+      "assetHints": [
+        {
+          "description": "Side-by-side linear vs spline acceleration chart",
+          "id": "camera-proof-hint-1",
+          "kind": "graphic",
+          "mood": "analytical",
+          "required": false
+        }
+      ],
+      "emphasis": "warm",
+      "id": "camera-proof",
+      "label": "Why Your Eye Notices",
+      "narration": {
+        "displayText": "Your eye catches sudden acceleration before it notices speed. Smooth curvature removes the hitch.",
+        "spokenText": "Your eye catches sudden acceleration before it notices speed. <breath> Smooth curvature removes the hitch."
+      },
+      "onScreenText": {
+        "headline": "Acceleration Matters",
+        "subtitle": "Removing curvature jumps makes motion feel weighted"
+      },
+      "pauseIntent": "breath_catch",
+      "role": "proof",
+      "visualIntent": "Paired indicator bars moving smoothly with gentle spring settle."
+    },
+    {
+      "assetHints": [
+        {
+          "description": "Summary reference card diagram",
+          "id": "spline-summary-hint-1",
+          "kind": "graphic",
+          "mood": "clean",
+          "required": false
+        }
+      ],
+      "emphasis": "steady",
+      "id": "spline-summary",
+      "label": "Key Takeaway",
+      "narration": {
+        "displayText": "Use linear for switches. Use cubic splines whenever something travels through space.",
+        "spokenText": "Use linear for switches. <breath> Use cubic splines whenever something travels through space."
+      },
+      "onScreenText": {
+        "headline": "Match the Curve",
+        "subtitle": "Linear for toggles · Splines for physical motion"
+      },
+      "pauseIntent": "landing_hold",
+      "role": "resolve",
+      "visualIntent": "Calm centered summary board with clean two-line visual rule."
+    }
+  ],
+  "subtitle": "A plain-language lesson on velocity and curvature",
+  "title": "Why Cubic Splines Feel Smooth",
+  "version": "1.0.0",
+  "voice": {
+    "language": "en-US",
+    "paceNotes": "Clear teacher pacing; pause slightly after introducing each new term.",
+    "pronunciationNotes": [
+      {
+        "pronunciation": "see-two",
+        "term": "C2"
+      }
+    ],
+    "voiceName": "Kore"
+  }
+}

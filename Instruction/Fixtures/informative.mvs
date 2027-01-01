@@ -1,0 +1,149 @@
+// MVS1 | MOVEN SCRIPT v1.0.0 | ID info-grid-resilience
+{
+  "brief": {
+    "audience": "Municipal planners, operations leads, and civic stakeholders.",
+    "idea": "Formal informative briefing summarizing how neighborhood microgrids isolate faults and keep essential services powered during storms.",
+    "keyDetails": "Outline outage risk, explain islanding detection, present uptime benchmark, and conclude with clear next steps.",
+    "tagline": "Resilience begins locally."
+  },
+  "captions": {
+    "enabled": true,
+    "styleHint": "editorial_clean"
+  },
+  "id": "info-grid-resilience",
+  "intent": {
+    "corePromise": "Show decision-makers the operational mechanics behind reliable local power.",
+    "emotionalArc": "Shared risk -> operational clarity -> verified outcome -> civic confidence.",
+    "method": "persuasive",
+    "purpose": "informative_formality",
+    "toneKeywords": [
+      "authoritative",
+      "measured",
+      "transparent",
+      "civic"
+    ]
+  },
+  "metadata": {
+    "authoringSource": "fixture",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "revision": 1,
+    "tags": [
+      "informative",
+      "formal",
+      "infrastructure",
+      "briefing"
+    ],
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "mvs": "MVS1",
+  "scenes": [
+    {
+      "assetHints": [
+        {
+          "description": "Clean schematic of regional power corridor",
+          "id": "outage-context-hint-1",
+          "kind": "graphic",
+          "mood": "formal",
+          "required": true
+        }
+      ],
+      "emphasis": "steady",
+      "id": "outage-context",
+      "label": "When the Main Line Fails",
+      "narration": {
+        "displayText": "A single storm-damaged corridor can darken an entire district within seconds.",
+        "spokenText": "A single storm-damaged corridor can darken an entire district within seconds."
+      },
+      "onScreenText": {
+        "headline": "When the Main Line Fails",
+        "subtitle": "Centralized grids propagate local disruptions rapidly"
+      },
+      "pauseIntent": "thought_settle",
+      "role": "hook",
+      "visualIntent": "Clean architectural grid frame highlighting isolated focal node."
+    },
+    {
+      "assetHints": [
+        {
+          "description": "Modern clean substation and battery array in daylight",
+          "id": "islanding-step-hint-1",
+          "kind": "video",
+          "mood": "structured",
+          "required": true
+        }
+      ],
+      "emphasis": "bright",
+      "id": "islanding-step",
+      "label": "Automatic Islanding",
+      "narration": {
+        "displayText": "Microgrid controllers detect instability, decouple cleanly, and shift critical loads to local storage.",
+        "spokenText": "Microgrid controllers detect instability, <breath> decouple cleanly, and shift critical loads to local storage."
+      },
+      "onScreenText": {
+        "headline": "Automatic Islanding",
+        "subtitle": "Sub-second isolation protects clinics, water, and transit"
+      },
+      "pauseIntent": "breath_catch",
+      "role": "build",
+      "visualIntent": "Layered geometric ring separation indicating clean local boundary."
+    },
+    {
+      "assetHints": [
+        {
+          "description": "Clean bar comparison showing uptime metrics",
+          "id": "verified-uptime-hint-1",
+          "kind": "graphic",
+          "mood": "trustworthy",
+          "required": false
+        }
+      ],
+      "emphasis": "steady",
+      "id": "verified-uptime",
+      "label": "Verified Performance",
+      "narration": {
+        "displayText": "Across twelve pilot districts, essential circuits maintained uninterrupted service through peak weather events.",
+        "spokenText": "Across twelve pilot districts, essential circuits maintained uninterrupted service through peak weather events."
+      },
+      "onScreenText": {
+        "headline": "Verified Performance",
+        "subtitle": "12 pilot districts · continuous essential service"
+      },
+      "pauseIntent": "thought_settle",
+      "role": "proof",
+      "visualIntent": "Structured evidence layout with steady accent bar and clear typography."
+    },
+    {
+      "assetHints": [
+        {
+          "description": "Clean aerial view of well-lit neighborhood at dusk",
+          "id": "civic-resolve-hint-1",
+          "kind": "image",
+          "mood": "assured",
+          "required": false
+        }
+      ],
+      "emphasis": "warm",
+      "id": "civic-resolve",
+      "label": "Resilience Begins Locally",
+      "narration": {
+        "displayText": "Strong infrastructure starts block by block. Resilience begins locally.",
+        "spokenText": "Strong infrastructure starts block by block. <breath> Resilience begins locally."
+      },
+      "onScreenText": {
+        "headline": "Resilience Begins Locally",
+        "subtitle": "Annual Technical Briefing"
+      },
+      "pauseIntent": "landing_hold",
+      "role": "resolve",
+      "visualIntent": "Balanced closing title card with calm horizon tone and steady hold."
+    }
+  ],
+  "subtitle": "Annual technical briefing on local energy resilience",
+  "title": "How Microgrids Stay Online",
+  "version": "1.0.0",
+  "voice": {
+    "language": "en-US",
+    "paceNotes": "Formal broadcast precision with balanced emphasis on verified figures.",
+    "voiceName": "Orus"
+  }
+}

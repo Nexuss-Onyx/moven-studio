@@ -171,12 +171,15 @@ export function recommendProductionDecision(brief: RequestBrief): {
     bpm = 100;
   } else if (/\b(motivation|manifesto|inspire|speech|vision|future|keynote)\b/.test(combined)) {
     method = 'persuasive';
-    purpose = 'informative_formality';
+    purpose = 'informative_formal';
     durationTarget = 'standard_105s';
     bpm = 96;
   }
 
-  const recommendedVideoType: VideoType = VIDEO_TAXONOMY[purpose]?.defaultVideoType ?? 'storytelling';
+  const purposeKey = purpose as keyof typeof VIDEO_TAXONOMY;
+  const recommendedVideoType: VideoType =
+    (VIDEO_TAXONOMY as Record<string, { defaultVideoType?: VideoType }>)[purposeKey]?.defaultVideoType ??
+    'storytelling';
   const decisionSeed = `${combined}|${method}|${purpose}|${durationTarget}|${bpm}`;
   const voiceName = recommendVoice(method, purpose);
   const voice = getVoiceProfile(voiceName);
@@ -216,8 +219,8 @@ export function recommendProductionDecision(brief: RequestBrief): {
     rationale: {
       methodReason: `${method.charAt(0).toUpperCase() + method.slice(1)} structure fits the material and gives the film a clear shape.`,
       purposeReason: `${purpose.replace(/_/g, ' ')} framing keeps every scene serving the real goal.`,
-      durationReason: 'Film extent is content-driven; this is only an initial planning hint, not a target or cap.',
       voiceReason: `${voiceName} (${voice.timbre}) fits a ${voice.deliveryCharacter.toLowerCase()} delivery.`,
+      visualReason: 'Film extent is content-driven; visual motion follows meaning, pacing, and safe-frame legibility.',
     },
   };
 
@@ -557,12 +560,20 @@ export function buildEmptyStudioProject(briefInput?: Partial<RequestBrief>): Stu
     id: 'script-draft',
     title: brief.brandName || 'Untitled film',
     subtitle: brief.tagline || '',
+    topic: brief.idea || '',
+    keyDetails: brief.keyDetails || '',
     method: decision.method,
     purpose: decision.purpose,
     durationTarget: decision.durationTarget,
     voiceName: decision.voiceName,
-    pacingWpm: 130,
-    styleNotes: 'Draft script. Generate movements from the brief.',
+    ttsModel: decision.ttsModel,
+    creativeDirection: {
+      arcSummary: analysis.emotionalArc,
+      vocalPersona: decision.voiceName,
+      pacingStrategy: analysis.pacingRationale,
+      detailsAddedBeyondPrompt: [],
+      emotionalCurve: [],
+    },
     movements: [],
     masteringPreset: { ...decision.mastering },
     estimatedDurationSec: 0,
@@ -574,7 +585,7 @@ export function buildEmptyStudioProject(briefInput?: Partial<RequestBrief>): Stu
     id: 'film-draft',
     title: brief.brandName || 'Untitled film',
     subtitle: brief.tagline || '',
-    type: decision.videoArchetype,
+    type: decision.videoArchetype ?? 'storytelling',
     rendererPreset: 'generic_scene_graph',
     duration: 8,
     bpm: decision.bpm,
@@ -670,19 +681,27 @@ export function buildOptimisticSeedProject(): StudioProject {
     { id: 'm2', label: 'Build', spokenText: 'One clear step leads to the next. <breath> Noise fades, and progress becomes visible.', displayText: 'One clear step leads to the next. Noise fades, and progress becomes visible.', voiceStyle: 'clear', emotionalIntensity: 0.55, pace: 'flowing', intentionalPauseMs: 500, pauseIntent: 'thought_settle', craftNote: '', crossfadeMs: 40 },
     { id: 'm3', label: 'Turn', spokenText: 'Then momentum arrives. <breath> What felt heavy starts to move.', displayText: 'Then momentum arrives. What felt heavy starts to move.', voiceStyle: 'lift', emotionalIntensity: 0.68, pace: 'measured', intentionalPauseMs: 450, pauseIntent: 'scene_drift', craftNote: '', crossfadeMs: 40 },
     { id: 'm4', label: 'Proof', spokenText: 'Small wins add up. Day by day, the work becomes real.', displayText: 'Small wins add up. Day by day, the work becomes real.', voiceStyle: 'steady', emotionalIntensity: 0.72, pace: 'brisk', intentionalPauseMs: 350, pauseIntent: 'breath_catch', craftNote: '', crossfadeMs: 40 },
-    { id: 'm5', label: 'Climax', spokenText: 'And finally, the finish feels calm. <breath> You did what mattered.', displayText: 'And finally, the finish feels calm. You did what mattered.', voiceStyle: 'resolved', emotionalIntensity: 0.86, pace: 'measured', intentionalPauseMs: 500, pauseIntent: 'landing_hold', craftNote: '', crossfadeMs: 40 },
-    { id: 'm6', label: 'Resolve', spokenText: 'Focus. <breath> Finish what matters.', displayText: 'Focus. Finish what matters.', voiceStyle: 'quiet', emotionalIntensity: 0.4, pace: 'conversational', intentionalPauseMs: 300, pauseIntent: 'landing_hold', craftNote: '', crossfadeMs: 40 },
+    { id: 'm5', label: 'Climax', spokenText: 'And finally, the finish feels calm. <breath> You did what mattered.', displayText: 'And finally, the finish feels calm. You did what mattered.', voiceStyle: 'resolved', emotionalIntensity: 0.86, pace: 'measured', intentionalPauseMs: 500, pauseIntent: 'cadence_close', craftNote: '', crossfadeMs: 40 },
+    { id: 'm6', label: 'Resolve', spokenText: 'Focus. <breath> Finish what matters.', displayText: 'Focus. Finish what matters.', voiceStyle: 'quiet', emotionalIntensity: 0.4, pace: 'conversational', intentionalPauseMs: 300, pauseIntent: 'cadence_close', craftNote: '', crossfadeMs: 40 },
   ];
   const script: VoiceScriptPlan = {
     id: 'script-seeded',
     title: 'Finish What Matters',
     subtitle: brief.tagline,
+    topic: brief.idea,
+    keyDetails: brief.keyDetails,
     method: decision.method,
     purpose: decision.purpose,
     durationTarget: decision.durationTarget,
     voiceName: decision.voiceName,
-    pacingWpm: 130,
-    styleNotes: 'Clear, warm, human.',
+    ttsModel: decision.ttsModel,
+    creativeDirection: {
+      arcSummary: analysis.emotionalArc,
+      vocalPersona: decision.voiceName,
+      pacingStrategy: analysis.pacingRationale,
+      detailsAddedBeyondPrompt: [],
+      emotionalCurve: movements.map((m) => m.emotionalIntensity),
+    },
     movements,
     masteringPreset: { ...decision.mastering },
     estimatedDurationSec: estimatePlanDurationSec(movements),
@@ -694,7 +713,7 @@ export function buildOptimisticSeedProject(): StudioProject {
     id: 'film-seeded',
     title: 'Focus — Finish What Matters',
     subtitle: brief.tagline,
-    type: decision.videoArchetype,
+    type: decision.videoArchetype ?? 'storytelling',
     rendererPreset: 'generic_scene_graph',
     duration: 24,
     bpm: decision.bpm,

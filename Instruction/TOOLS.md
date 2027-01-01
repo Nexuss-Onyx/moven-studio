@@ -4,6 +4,8 @@
 > Stage instructions define **what to think and produce**; this file defines **how to interact, clarify, write artifacts, and obtain approval**.
 >
 > **Implementation status (live):** `server/tools/registry.ts` is the single source of truth for all 10 runtime tools exposed under `/api/tools/*` (discovery at `GET /api/tools/schemas`, generic invoke at `POST /api/tools/invoke/:name`). Every tool schema in §8 below matches `registry.ts` verbatim and is enforced by automated parity tests in `src/engine/studio/modify.test.ts`.
+>
+> **Stage 1 Film-Language Specs:** Authoring and compile contracts live in [`SKILLS_MVS.md`](SKILLS_MVS.md), [`SKILLS_MV.md`](SKILLS_MV.md), and [`SKILLS_MVN.md`](SKILLS_MVN.md). Compile/export routes are exposed at `/api/render/*`.
 
 ---
 
@@ -475,7 +477,36 @@ Schema discovery: `GET /api/tools/schemas` returns `{ "tools": [...] }` matching
                       "type": "object"
                     },
                     "deltas": {
-                      "type": "object"
+                      "type": "object",
+                      "properties": {
+                        "warmthDb": {
+                          "type": "number"
+                        },
+                        "presenceDb": {
+                          "type": "number"
+                        },
+                        "airDb": {
+                          "type": "number"
+                        },
+                        "deEsserAmount": {
+                          "type": "number"
+                        },
+                        "compressionAmount": {
+                          "type": "number"
+                        },
+                        "roomMix": {
+                          "type": "number"
+                        },
+                        "bedLevel": {
+                          "type": "number"
+                        },
+                        "bedDucking": {
+                          "type": "number"
+                        },
+                        "outputTrimDb": {
+                          "type": "number"
+                        }
+                      }
                     },
                     "delta": {
                       "type": "number"

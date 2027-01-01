@@ -52,6 +52,7 @@ import {
   type MovenAssetMood,
 } from './server/movenAssets/router.ts';
 import { createToolsRouter } from './server/tools/router.ts';
+import { createRenderRouter } from './server/render/router.ts';
 import { planModification } from './server/tools/modifyPlanner.ts';
 import { recordSessionRevision } from './server/tools/registry.ts';
 import { runStage3Research } from './server/tools/research.ts';
@@ -100,6 +101,8 @@ app.use(createMovenAssetsRouter());
 // Moven Studio runtime tools router (/api/tools/*) — single source of truth registry + stores + Modify engine
 const toolDeps = { ai, ensureKeyConfigured, withRetry };
 app.use('/api/tools', createToolsRouter(toolDeps));
+// Stage 1 deterministic compile, validate & Remotion headless export router (/api/render/*)
+app.use('/api/render', createRenderRouter());
 
 const VALID_METHODS: RhetoricalMethod[] = ['narrative', 'descriptive', 'expository', 'persuasive'];
 const VALID_PURPOSES: ScriptPurpose[] = ['product_ad', 'lesson_lecture', 'documentary', 'informative_formal'];

@@ -36,7 +36,7 @@ import {
   type SkippedModifyOp,
 } from './modifyTypes';
 import {
-  OPTIMISTIC_PALETTES,
+  STUDIO_PALETTES,
   buildProgramScore,
   buildPlanBeatsFromProject,
   syncScriptToMvnProgram,
@@ -531,7 +531,7 @@ export function applyModifyPlan(
           break;
         }
         next.decision.motionStyle = rawOp.motionStyle;
-        next.mvnProgram.palette = { ...OPTIMISTIC_PALETTES[rawOp.motionStyle] };
+        next.mvnProgram.palette = { ...STUDIO_PALETTES[rawOp.motionStyle] };
         needsResync = true;
         appliedOps.push(rawOp);
         break;
@@ -725,9 +725,11 @@ export function applyModifyPlan(
           changed = true;
         }
         if (changed) {
-          next.script.creativeDirection.emotionalCurve = next.script.movements.map(
-            (m) => m.emotionalIntensity
-          );
+          if (next.script.creativeDirection) {
+            next.script.creativeDirection.emotionalCurve = next.script.movements.map(
+              (m) => m.emotionalIntensity
+            );
+          }
           needsResync = true;
           appliedOps.push(rawOp);
         } else {
@@ -749,7 +751,9 @@ export function applyModifyPlan(
           break;
         }
         next.script.movements = normalized;
-        next.script.creativeDirection.emotionalCurve = normalized.map((m) => m.emotionalIntensity);
+        if (next.script.creativeDirection) {
+          next.script.creativeDirection.emotionalCurve = normalized.map((m) => m.emotionalIntensity);
+        }
         needsResync = true;
         needsTts = true;
         appliedOps.push({ op: 'movements_replace', movements: normalized });
@@ -827,7 +831,7 @@ export function applyModifyPlan(
         if (val.motionStyle !== undefined) {
           if (isOneOf(VALID_MOTION_STYLES, val.motionStyle)) {
             next.decision.motionStyle = val.motionStyle;
-            next.mvnProgram.palette = { ...OPTIMISTIC_PALETTES[val.motionStyle] };
+            next.mvnProgram.palette = { ...STUDIO_PALETTES[val.motionStyle] };
             needsResync = true;
             changed = true;
           } else {

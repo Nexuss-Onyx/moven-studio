@@ -22,9 +22,13 @@ import {
   X,
 } from 'lucide-react';
 import { BrandMark } from '../landing/BrandMark';
-import { HERO_MEDIA, SHOWCASE_ITEMS, type ShowcaseItem } from '../landing/data';
+import { SHOWCASE_ITEMS, type ShowcaseItem } from '../landing/data';
+import { Stage1Workbench } from './Stage1Workbench';
+import { buildMvsFromBrief } from '../../services/stage1Api';
+import type { MvsDocument } from '../../engine/mvs';
+import type { MvAspectRatio } from '../../engine/mv';
 
-export type WorkspaceSection = 'new' | 'search' | 'films' | 'research' | 'assets';
+export type WorkspaceSection = 'new' | 'engine' | 'search' | 'films' | 'research' | 'assets';
 
 interface DraftFilm {
   id: string;
@@ -66,7 +70,7 @@ function formatDraftMeta(d: Pick<DraftFilm, 'scriptType' | 'target' | 'width' | 
 }
 
 const PLACEHOLDERS = [
-  'Direct a documentary about coastal geology...'
+  'Direct a documentary about coastal geology...',
   'Score a calm product film for a precision analog camera...',
   'Follow morning light through a curved concrete atrium...',
   'Shape a quiet brand essay with continuous narration...',
@@ -145,6 +149,8 @@ export function StudioEmptyState({
   const [browseAll, setBrowseAll] = useState(false);
   const [drafts, setDrafts] = useState<DraftFilm[]>(loadDrafts);
   const [justCreated, setJustCreated] = useState<DraftFilm | null>(null);
+  const [activeMvs, setActiveMvs] = useState<MvsDocument | null>(null);
+  const [activeAspect, setActiveAspect] = useState<MvAspectRatio>('16:9');
   const [micNote, setMicNote] = useState(false);
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -205,18 +211,7 @@ export function StudioEmptyState({
   }, [optionsOpen]);
 
   const allTemplates = useMemo<ShowcaseItem[]>(
-    () => [
-      {
-        id: 'quiet-dawn-master',
-        title: 'AGI — The Quiet Dawn',
-        category: 'Documentary',
-        duration: '01:00',
-        spec: '16:9 · cinematic',
-        image: HERO_MEDIA.reelPoster,
-        summary: 'Flagship widescreen documentary with layered glass aperture framing and mastered score.',
-      },
-      ...SHOWCASE_ITEMS,
-    ],
+    () => [...SHOWCASE_ITEMS],
     []
   );
 
@@ -273,15 +268,26 @@ export function StudioEmptyState({
       attachments: [...attachments],
       createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     };
+    const generatedMvs = buildMvsFromBrief({
+      brief: trimmed,
+      scriptType,
+      target,
+    });
+    const chosenAspect: MvAspectRatio =
+      width === '9:16' || width === '1:1' || width === '4:5' ? width : '16:9';
+    setActiveMvs(generatedMvs);
+    setActiveAspect(chosenAspect);
     setDrafts((prev) => [created, ...prev]);
     setJustCreated(created);
     setBrief('');
     setAttachments([]);
     setOptionsOpen(false);
+    setSection('engine');
   };
 
   const navItems: Array<{ id: WorkspaceSection; label: string; icon: typeof Plus }> = [
     { id: 'new', label: 'New', icon: Plus },
+    { id: 'engine', label: 'Engine', icon: Clapperboard },
     { id: 'search', label: 'Search', icon: Search },
     { id: 'films', label: 'Films', icon: FolderOpen },
     { id: 'research', label: 'Ledger', icon: BookOpen },
@@ -470,7 +476,9 @@ export function StudioEmptyState({
             </button>
           </div>
 
-          {section === 'new' || section === 'search' ? (
+          {section === 'engine' ? (
+            <Stage1Workbench initialMvs={activeMvs} initialAspect={activeAspect} />
+          ) : section === 'new' || section === 'search' ? (
             <>
               {/* Centered Empty State Composer Area */}
               <div className="relative z-20 flex flex-1 flex-col items-center justify-center px-5 pt-14 pb-12 sm:px-8 sm:pt-20 sm:pb-16">

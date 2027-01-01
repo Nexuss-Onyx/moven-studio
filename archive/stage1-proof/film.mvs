@@ -1,0 +1,156 @@
+// MVS1 | MOVEN SCRIPT v1.0.0 | ID doc-coastal-light
+{
+  "brief": {
+    "audience": "Designers, filmmakers, and curious readers drawn to patient observational cinema.",
+    "idea": "A quiet documentary essay observing how shifting coastal fog and low-angle light reveal basalt geology before the tide returns.",
+    "keyDetails": "Open on pre-dawn tidepools, trace the mineral grain under grazing sunlight, mark the turning tide, and resolve on calm horizon.",
+    "tagline": "Every shoreline keeps two clocks."
+  },
+  "captions": {
+    "enabled": true,
+    "styleHint": "cinema_lower_third"
+  },
+  "id": "doc-coastal-light",
+  "intent": {
+    "corePromise": "Slowing down long enough to watch one familiar place transform twice a day.",
+    "emotionalArc": "Still anticipation -> textured discovery -> quiet shift -> enduring clarity.",
+    "method": "descriptive",
+    "purpose": "documentary",
+    "toneKeywords": [
+      "observational",
+      "calm",
+      "tactile",
+      "measured"
+    ]
+  },
+  "metadata": {
+    "authoringSource": "fixture",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "revision": 1,
+    "tags": [
+      "documentary",
+      "descriptive",
+      "coastal",
+      "observational"
+    ],
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "mvs": "MVS1",
+  "scenes": [
+    {
+      "assetHints": [
+        {
+          "description": "Wide pre-dawn coastline with still tidepools",
+          "id": "tide-opening-hint-1",
+          "kind": "video",
+          "mood": "calm",
+          "required": true
+        },
+        {
+          "description": "Soft distant surf wash",
+          "id": "tide-opening-hint-2",
+          "kind": "audio_sfx",
+          "mood": "ambient",
+          "required": false
+        }
+      ],
+      "emphasis": "quiet",
+      "id": "tide-opening",
+      "label": "Before First Light",
+      "narration": {
+        "displayText": "At five fifteen, the basalt shelf still holds the night. Nothing announces the change yet.",
+        "spokenText": "At five fifteen, the basalt shelf still holds the night. <breath> Nothing announces the change yet."
+      },
+      "onScreenText": {
+        "headline": "Before First Light",
+        "subtitle": "Low tide exposes six hours of quiet stone"
+      },
+      "pauseIntent": "thought_settle",
+      "role": "hook",
+      "visualIntent": "Cool slate horizon band, wet basalt geometry, calm central focal ring."
+    },
+    {
+      "assetHints": [
+        {
+          "description": "Macro texture of wet hexagonal basalt",
+          "id": "mineral-grain-hint-1",
+          "kind": "image",
+          "mood": "tactile",
+          "required": true
+        }
+      ],
+      "emphasis": "warm",
+      "id": "mineral-grain",
+      "label": "Reading the Grain",
+      "narration": {
+        "displayText": "As sunlight skims low across the ridge, every seam turns into relief.",
+        "spokenText": "As sunlight skims low across the ridge, <breath> every seam turns into relief."
+      },
+      "onScreenText": {
+        "headline": "Reading the Grain",
+        "subtitle": "Grazing light separates salt crust from volcanic rock"
+      },
+      "pauseIntent": "breath_catch",
+      "role": "build",
+      "visualIntent": "Slow horizontal drift across layered mineral lines with warm amber rim highlight."
+    },
+    {
+      "assetHints": [
+        {
+          "description": "Tidewater creeping over dry flat rock",
+          "id": "turning-clock-hint-1",
+          "kind": "video",
+          "mood": "focused",
+          "required": true
+        }
+      ],
+      "emphasis": "tense",
+      "id": "turning-clock",
+      "label": "The Turning Clock",
+      "narration": {
+        "displayText": "Then the wind drops two degrees. The water stops retreating and begins to return.",
+        "spokenText": "Then the wind drops two degrees. <pause:500ms> The water stops retreating and begins to return."
+      },
+      "onScreenText": {
+        "headline": "The Turning Clock",
+        "subtitle": "Slack water lasts barely eleven minutes"
+      },
+      "pauseIntent": "dramatic_turn",
+      "role": "turn",
+      "visualIntent": "Deep indigo contrast frame with measured vertical pulse marking slack tide."
+    },
+    {
+      "assetHints": [
+        {
+          "description": "Calm sunlit ocean horizon receding slowly",
+          "id": "horizon-resolve-hint-1",
+          "kind": "video",
+          "mood": "resolved",
+          "required": true
+        }
+      ],
+      "emphasis": "warm",
+      "id": "horizon-resolve",
+      "label": "Two Clocks",
+      "narration": {
+        "displayText": "By six, the map is erased again. Every shoreline keeps two clocks.",
+        "spokenText": "By six, the map is erased again. <breath> Every shoreline keeps two clocks."
+      },
+      "onScreenText": {
+        "headline": "Low Tide Archive",
+        "subtitle": "Every shoreline keeps two clocks."
+      },
+      "pauseIntent": "landing_hold",
+      "role": "resolve",
+      "visualIntent": "Warm daylight surface settling into generous whitespace and clear title hold."
+    }
+  ],
+  "subtitle": "How morning light rewrites a coastline in forty minutes",
+  "title": "Low Tide Archive",
+  "version": "1.0.0",
+  "voice": {
+    "language": "en-US",
+    "paceNotes": "Unhurried field-journal delivery with gentle trailing pauses between observations.",
+    "voiceName": "Aoede"
+  }
+}

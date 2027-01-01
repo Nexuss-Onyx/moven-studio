@@ -1,0 +1,1994 @@
+// MV1 | MOVEN MOTION v1.0.0 | ID lesson-cubic-splines
+{
+  "assets": [
+    {
+      "fallback": {
+        "label": "Procedural score bed",
+        "mode": "hide"
+      },
+      "id": "slot-music-bed",
+      "kind": "audio_music",
+      "query": "lesson_lecture clear patient analytical",
+      "required": false,
+      "source": "procedural",
+      "tags": [
+        "clear",
+        "patient",
+        "analytical",
+        "approachable",
+        "lesson_lecture"
+      ]
+    }
+  ],
+  "audio": {
+    "music": {
+      "bpm": 94,
+      "duckUnderVoiceDb": -9,
+      "fadeInSec": 0.8,
+      "fadeOutSec": 1.6,
+      "gain": 0.34,
+      "startSec": 0,
+      "trackSlot": "slot-music-bed"
+    },
+    "soundCues": [
+      {
+        "at": 0.08,
+        "gain": 0.42,
+        "id": "sc-1",
+        "sceneId": "linear-jerk",
+        "type": "type_click"
+      },
+      {
+        "at": 6.87,
+        "gain": 0.42,
+        "id": "sc-2",
+        "sceneId": "match-slope",
+        "type": "chime_bloom"
+      },
+      {
+        "at": 14.82,
+        "gain": 0.42,
+        "id": "sc-3",
+        "sceneId": "camera-proof",
+        "type": "chime_bloom"
+      },
+      {
+        "at": 21.83,
+        "gain": 0.42,
+        "id": "sc-4",
+        "sceneId": "spline-summary",
+        "type": "brand_resolve"
+      }
+    ],
+    "voiceCues": [
+      {
+        "emphasis": "steady",
+        "end": 6.09,
+        "id": "vc-1",
+        "sceneId": "linear-jerk",
+        "start": 0,
+        "textRef": "Connect three points with straight lines, and every turn hits a sudden corner.",
+        "voiceName": "Kore"
+      },
+      {
+        "emphasis": "bright",
+        "end": 14.29,
+        "id": "vc-2",
+        "sceneId": "match-slope",
+        "start": 6.79,
+        "textRef": "A natural cubic spline keeps both speed and curvature continuous as it passes through every point.",
+        "voiceName": "Kore"
+      },
+      {
+        "emphasis": "warm",
+        "end": 21.3,
+        "id": "vc-3",
+        "sceneId": "camera-proof",
+        "start": 14.74,
+        "textRef": "Your eye catches sudden acceleration before it notices speed. Smooth curvature removes the hitch.",
+        "voiceName": "Kore"
+      },
+      {
+        "emphasis": "steady",
+        "end": 27.38,
+        "id": "vc-4",
+        "sceneId": "spline-summary",
+        "start": 21.75,
+        "textRef": "Use linear for switches. Use cubic splines whenever something travels through space.",
+        "voiceName": "Kore"
+      }
+    ]
+  },
+  "exports": {
+    "format": "mp4",
+    "fps": 30,
+    "includeAudio": true,
+    "quality": "normal",
+    "resolution": "720p"
+  },
+  "meta": {
+    "aspect": "16:9",
+    "author": "",
+    "fps": 30,
+    "id": "lesson-cubic-splines",
+    "mvsRef": {
+      "id": "lesson-cubic-splines",
+      "title": "Why Cubic Splines Feel Smooth",
+      "version": "1.0.0"
+    },
+    "resolution": "720p",
+    "seed": 111352,
+    "stage": "rough",
+    "subtitle": "A plain-language lesson on velocity and curvature",
+    "title": "Why Cubic Splines Feel Smooth"
+  },
+  "mv": "MV1",
+  "style": {
+    "grainAmount": 0.015,
+    "motionStyle": "geometric",
+    "palette": {
+      "accent": "#D48A1E",
+      "bg": "#FAFAFA",
+      "highlight": "#E4E7EB",
+      "indigo": "#1F2937",
+      "ink": "#18181B",
+      "muted": "#52525B",
+      "obsidian": "#09090B",
+      "primary": "#1E7A50",
+      "surface": "#F0F1F3"
+    },
+    "safeArea": false,
+    "showChrome": true,
+    "typography": {
+      "bodyFont": "\"DM Sans\", \"Inter\", system-ui, sans-serif",
+      "bodyWeight": 400,
+      "displayFont": "\"Space Grotesk\", \"DM Sans\", \"Inter\", sans-serif",
+      "monoFont": "\"JetBrains Mono\", \"IBM Plex Mono\", monospace",
+      "titleWeight": 700
+    }
+  },
+  "timeline": {
+    "durationMode": "content",
+    "scenes": [
+      {
+        "camera": {
+          "focusX": [
+            {
+              "t": 0,
+              "v": 0.5
+            }
+          ],
+          "focusY": [
+            {
+              "t": 0,
+              "v": 0.48
+            }
+          ],
+          "zoom": [
+            {
+              "easing": "sleekOut",
+              "t": 0,
+              "v": 1.03
+            },
+            {
+              "t": 6.79,
+              "v": 1
+            }
+          ]
+        },
+        "cueRefs": [
+          "sc-1",
+          "vc-1"
+        ],
+        "end": 6.79,
+        "id": "linear-jerk",
+        "label": "The Corner Problem",
+        "layers": [
+          {
+            "id": "linear-jerk-bg",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Backdrop Surface",
+            "shapeStyle": {
+              "fill": "#FAFAFA",
+              "fillOpacity": 1,
+              "shape": "rect"
+            },
+            "zIndex": 0
+          },
+          {
+            "id": "linear-jerk-glow",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.9,
+              "unit": "norm",
+              "w": 0.75,
+              "x": 0.5,
+              "y": 0.36
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": 0.96
+                  },
+                  {
+                    "easing": "easeInOut",
+                    "t": 3.395,
+                    "v": 1.06
+                  },
+                  {
+                    "t": 6.79,
+                    "v": 0.98
+                  }
+                ],
+                "property": "scale"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": -36
+                  },
+                  {
+                    "t": 6.79,
+                    "v": 36
+                  }
+                ],
+                "property": "x"
+              }
+            ],
+            "name": "Ambient Light Glow",
+            "shapeStyle": {
+              "fill": "#1E7A50",
+              "fillOpacity": 0.16,
+              "secondaryColor": "#D48A1E",
+              "shape": "glow"
+            },
+            "zIndex": 1
+          },
+          {
+            "id": "linear-jerk-grid",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Structural Grid",
+            "shapeStyle": {
+              "columns": 12,
+              "rows": 7,
+              "shape": "grid",
+              "stroke": "#18181B",
+              "strokeOpacity": 0.045,
+              "strokeWidth": 1
+            },
+            "zIndex": 2
+          },
+          {
+            "id": "linear-jerk-motif",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 200,
+              "unit": "px",
+              "w": 200,
+              "x": 0.5,
+              "y": 0.22
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "linear",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 6.79,
+                    "v": 48
+                  }
+                ],
+                "property": "rotationDeg"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.35,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 0.3,
+                    "v": 1
+                  }
+                ],
+                "property": "scale"
+              }
+            ],
+            "name": "Aperture Motif",
+            "shapeStyle": {
+              "fill": "#18181B",
+              "secondaryColor": "#D48A1E",
+              "shape": "aperture",
+              "stroke": "#1E7A50",
+              "strokeWidth": 3
+            },
+            "zIndex": 4
+          },
+          {
+            "id": "linear-jerk-rule",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.004,
+              "unit": "norm",
+              "w": 0.042,
+              "x": 0.5,
+              "y": 0.372
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.35,
+                    "v": 0.9
+                  },
+                  {
+                    "t": 0.3,
+                    "v": 1
+                  }
+                ],
+                "property": "scaleX"
+              }
+            ],
+            "name": "Accent Rule",
+            "shapeStyle": {
+              "cornerRadius": 2,
+              "fill": "#1E7A50",
+              "fillOpacity": 0.95,
+              "shape": "rounded_rect"
+            },
+            "zIndex": 6
+          },
+          {
+            "id": "linear-jerk-eyebrow",
+            "kind": "text",
+            "layout": {
+              "anchor": "center",
+              "h": 0.05,
+              "unit": "norm",
+              "w": 0.65,
+              "x": 0.5,
+              "y": 0.415
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.35,
+                    "v": 0.9
+                  },
+                  {
+                    "t": 0.3,
+                    "v": 0.92
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 6.44,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 6.79,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.35,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.3,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Scene Role Label",
+            "text": "HOOK",
+            "textStyle": {
+              "align": "center",
+              "color": "#1E7A50",
+              "fontFamily": "\"JetBrains Mono\", \"IBM Plex Mono\", monospace",
+              "fontSize": 20,
+              "fontWeight": 700,
+              "letterSpacing": 3.2,
+              "maxLines": 1,
+              "role": "eyebrow",
+              "uppercase": true,
+              "verticalAlign": "middle"
+            },
+            "zIndex": 7
+          },
+          {
+            "id": "linear-jerk-headline",
+            "kind": "text",
+            "layout": {
+              "anchor": "center",
+              "h": 0.19,
+              "unit": "norm",
+              "w": 0.76,
+              "x": 0.5,
+              "y": 0.52
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.35,
+                    "v": 1
+                  },
+                  {
+                    "t": 0.3,
+                    "v": 1
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 6.44,
+                    "v": 1
+                  },
+                  {
+                    "t": 6.79,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.35,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.3,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Primary Headline",
+            "text": "The Corner Problem",
+            "textStyle": {
+              "align": "center",
+              "color": "#18181B",
+              "fontFamily": "\"Space Grotesk\", \"DM Sans\", \"Inter\", sans-serif",
+              "fontSize": 88,
+              "fontWeight": 700,
+              "letterSpacing": -1.6,
+              "lineHeight": 1.08,
+              "maxLines": 3,
+              "role": "headline",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "linear-jerk-subtitle",
+            "kind": "text",
+            "layout": {
+              "anchor": "center",
+              "h": 0.11,
+              "unit": "norm",
+              "w": 0.66,
+              "x": 0.5,
+              "y": 0.665
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.26999999999999996,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 0.42,
+                    "v": 0.94
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 6.44,
+                    "v": 0.94
+                  },
+                  {
+                    "t": 6.79,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": -0.26999999999999996,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.42,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Supporting Subtitle",
+            "text": "Linear keyframes jump instantly between speeds",
+            "textStyle": {
+              "align": "center",
+              "color": "#52525B",
+              "fontFamily": "\"DM Sans\", \"Inter\", system-ui, sans-serif",
+              "fontSize": 32,
+              "fontWeight": 400,
+              "lineHeight": 1.32,
+              "maxLines": 3,
+              "role": "subtitle",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "linear-jerk-rail",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.005,
+              "unit": "norm",
+              "w": 0.82,
+              "x": 0.5,
+              "y": 0.935
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "linear",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 6.79,
+                    "v": 1
+                  }
+                ],
+                "property": "progress"
+              }
+            ],
+            "name": "Scene Progress Rail",
+            "shapeStyle": {
+              "cornerRadius": 3,
+              "fill": "#1E7A50",
+              "shape": "progress_rail",
+              "stroke": "#18181B",
+              "strokeOpacity": 0.12
+            },
+            "zIndex": 9
+          }
+        ],
+        "notes": "Clean diagram grid highlighting sharp inflection point between linear segments.",
+        "preRollSec": 0.5,
+        "role": "hook",
+        "start": 0,
+        "transitionIn": {
+          "durationSec": 0,
+          "kind": "cut"
+        }
+      },
+      {
+        "camera": {
+          "x": [
+            {
+              "easing": "easeInOut",
+              "t": 0,
+              "v": -14
+            },
+            {
+              "t": 7.95,
+              "v": 10
+            }
+          ],
+          "zoom": [
+            {
+              "easing": "easeInOut",
+              "t": 0,
+              "v": 1
+            },
+            {
+              "t": 7.95,
+              "v": 1.025
+            }
+          ]
+        },
+        "cueRefs": [
+          "sc-2",
+          "vc-2"
+        ],
+        "end": 14.74,
+        "id": "match-slope",
+        "label": "Matching Slope and Bend",
+        "layers": [
+          {
+            "id": "match-slope-bg",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Backdrop Surface",
+            "shapeStyle": {
+              "fill": "#FAFAFA",
+              "fillOpacity": 1,
+              "shape": "rect"
+            },
+            "zIndex": 0
+          },
+          {
+            "id": "match-slope-glow",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.9,
+              "unit": "norm",
+              "w": 0.75,
+              "x": 0.28,
+              "y": 0.32
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": 0.96
+                  },
+                  {
+                    "easing": "easeInOut",
+                    "t": 3.975,
+                    "v": 1.06
+                  },
+                  {
+                    "t": 7.95,
+                    "v": 0.98
+                  }
+                ],
+                "property": "scale"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": -36
+                  },
+                  {
+                    "t": 7.95,
+                    "v": 36
+                  }
+                ],
+                "property": "x"
+              }
+            ],
+            "name": "Ambient Light Glow",
+            "shapeStyle": {
+              "fill": "#1E7A50",
+              "fillOpacity": 0.16,
+              "secondaryColor": "#D48A1E",
+              "shape": "glow"
+            },
+            "zIndex": 1
+          },
+          {
+            "id": "match-slope-grid",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Structural Grid",
+            "shapeStyle": {
+              "columns": 12,
+              "rows": 7,
+              "shape": "grid",
+              "stroke": "#18181B",
+              "strokeOpacity": 0.045,
+              "strokeWidth": 1
+            },
+            "zIndex": 2
+          },
+          {
+            "id": "match-slope-motif",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 320,
+              "unit": "px",
+              "w": 320,
+              "x": 0.77,
+              "y": 0.45
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "linear",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 7.95,
+                    "v": 48
+                  }
+                ],
+                "property": "rotationDeg"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  }
+                ],
+                "property": "scale"
+              }
+            ],
+            "name": "Aperture Motif",
+            "shapeStyle": {
+              "fill": "#18181B",
+              "secondaryColor": "#D48A1E",
+              "shape": "aperture",
+              "stroke": "#1E7A50",
+              "strokeWidth": 3
+            },
+            "zIndex": 4
+          },
+          {
+            "id": "match-slope-rule",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.004,
+              "unit": "norm",
+              "w": 0.042,
+              "x": 0.09,
+              "y": 0.295
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0.1
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  }
+                ],
+                "property": "scaleX"
+              }
+            ],
+            "name": "Accent Rule",
+            "shapeStyle": {
+              "cornerRadius": 2,
+              "fill": "#1E7A50",
+              "fillOpacity": 0.95,
+              "shape": "rounded_rect"
+            },
+            "zIndex": 6
+          },
+          {
+            "id": "match-slope-eyebrow",
+            "kind": "text",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.05,
+              "unit": "norm",
+              "w": 0.46,
+              "x": 0.09,
+              "y": 0.34
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0.92
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 7.6000000000000005,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 7.95,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 16
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Scene Role Label",
+            "text": "BUILD",
+            "textStyle": {
+              "align": "left",
+              "color": "#1E7A50",
+              "fontFamily": "\"JetBrains Mono\", \"IBM Plex Mono\", monospace",
+              "fontSize": 20,
+              "fontWeight": 700,
+              "letterSpacing": 3.2,
+              "maxLines": 1,
+              "role": "eyebrow",
+              "uppercase": true,
+              "verticalAlign": "middle"
+            },
+            "zIndex": 7
+          },
+          {
+            "id": "match-slope-headline",
+            "kind": "text",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.22,
+              "unit": "norm",
+              "w": 0.5,
+              "x": 0.09,
+              "y": 0.465
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 7.6000000000000005,
+                    "v": 1
+                  },
+                  {
+                    "t": 7.95,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 28
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Primary Headline",
+            "text": "C2 Continuity",
+            "textStyle": {
+              "align": "left",
+              "color": "#18181B",
+              "fontFamily": "\"Space Grotesk\", \"DM Sans\", \"Inter\", sans-serif",
+              "fontSize": 70,
+              "fontWeight": 700,
+              "letterSpacing": -1.6,
+              "lineHeight": 1.08,
+              "maxLines": 3,
+              "role": "headline",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "match-slope-subtitle",
+            "kind": "text",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.12,
+              "unit": "norm",
+              "w": 0.47,
+              "x": 0.09,
+              "y": 0.625
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0.08,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.84,
+                    "v": 0.94
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 7.6000000000000005,
+                    "v": 0.94
+                  },
+                  {
+                    "t": 7.95,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0.08,
+                    "v": 18
+                  },
+                  {
+                    "t": 0.84,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Supporting Subtitle",
+            "text": "Same position · Same speed · Same curvature",
+            "textStyle": {
+              "align": "left",
+              "color": "#52525B",
+              "fontFamily": "\"DM Sans\", \"Inter\", system-ui, sans-serif",
+              "fontSize": 32,
+              "fontWeight": 400,
+              "lineHeight": 1.32,
+              "maxLines": 3,
+              "role": "subtitle",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "match-slope-rail",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.005,
+              "unit": "norm",
+              "w": 0.82,
+              "x": 0.5,
+              "y": 0.935
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "linear",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 7.95,
+                    "v": 1
+                  }
+                ],
+                "property": "progress"
+              }
+            ],
+            "name": "Scene Progress Rail",
+            "shapeStyle": {
+              "cornerRadius": 3,
+              "fill": "#1E7A50",
+              "shape": "progress_rail",
+              "stroke": "#18181B",
+              "strokeOpacity": 0.12
+            },
+            "zIndex": 9
+          }
+        ],
+        "notes": "Smooth sweeping arc curve spanning left to right across subtle measurement grid.",
+        "role": "build",
+        "start": 6.79,
+        "transitionIn": {
+          "durationSec": 0.55,
+          "easing": "sleekInOut",
+          "kind": "wipe_left"
+        }
+      },
+      {
+        "camera": {
+          "x": [
+            {
+              "easing": "easeInOut",
+              "t": 0,
+              "v": -14
+            },
+            {
+              "t": 7.01,
+              "v": 10
+            }
+          ],
+          "zoom": [
+            {
+              "easing": "easeInOut",
+              "t": 0,
+              "v": 1
+            },
+            {
+              "t": 7.01,
+              "v": 1.025
+            }
+          ]
+        },
+        "cueRefs": [
+          "sc-3",
+          "vc-3"
+        ],
+        "end": 21.75,
+        "id": "camera-proof",
+        "label": "Why Your Eye Notices",
+        "layers": [
+          {
+            "id": "camera-proof-bg",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Backdrop Surface",
+            "shapeStyle": {
+              "fill": "#FAFAFA",
+              "fillOpacity": 1,
+              "shape": "rect"
+            },
+            "zIndex": 0
+          },
+          {
+            "id": "camera-proof-glow",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.9,
+              "unit": "norm",
+              "w": 0.75,
+              "x": 0.28,
+              "y": 0.32
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": 0.96
+                  },
+                  {
+                    "easing": "easeInOut",
+                    "t": 3.505,
+                    "v": 1.06
+                  },
+                  {
+                    "t": 7.01,
+                    "v": 0.98
+                  }
+                ],
+                "property": "scale"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": -36
+                  },
+                  {
+                    "t": 7.01,
+                    "v": 36
+                  }
+                ],
+                "property": "x"
+              }
+            ],
+            "name": "Ambient Light Glow",
+            "shapeStyle": {
+              "fill": "#1E7A50",
+              "fillOpacity": 0.16,
+              "secondaryColor": "#D48A1E",
+              "shape": "glow"
+            },
+            "zIndex": 1
+          },
+          {
+            "id": "camera-proof-grid",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Structural Grid",
+            "shapeStyle": {
+              "columns": 12,
+              "rows": 7,
+              "shape": "grid",
+              "stroke": "#18181B",
+              "strokeOpacity": 0.045,
+              "strokeWidth": 1
+            },
+            "zIndex": 2
+          },
+          {
+            "id": "camera-proof-motif",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 320,
+              "unit": "px",
+              "w": 320,
+              "x": 0.77,
+              "y": 0.45
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "linear",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 7.01,
+                    "v": 48
+                  }
+                ],
+                "property": "rotationDeg"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  }
+                ],
+                "property": "scale"
+              }
+            ],
+            "name": "Aperture Motif",
+            "shapeStyle": {
+              "fill": "#18181B",
+              "secondaryColor": "#D48A1E",
+              "shape": "aperture",
+              "stroke": "#1E7A50",
+              "strokeWidth": 3
+            },
+            "zIndex": 4
+          },
+          {
+            "id": "camera-proof-rule",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.004,
+              "unit": "norm",
+              "w": 0.042,
+              "x": 0.09,
+              "y": 0.295
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0.1
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  }
+                ],
+                "property": "scaleX"
+              }
+            ],
+            "name": "Accent Rule",
+            "shapeStyle": {
+              "cornerRadius": 2,
+              "fill": "#1E7A50",
+              "fillOpacity": 0.95,
+              "shape": "rounded_rect"
+            },
+            "zIndex": 6
+          },
+          {
+            "id": "camera-proof-eyebrow",
+            "kind": "text",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.05,
+              "unit": "norm",
+              "w": 0.46,
+              "x": 0.09,
+              "y": 0.34
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0.92
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 6.66,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 7.01,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 16
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Scene Role Label",
+            "text": "PROOF",
+            "textStyle": {
+              "align": "left",
+              "color": "#1E7A50",
+              "fontFamily": "\"JetBrains Mono\", \"IBM Plex Mono\", monospace",
+              "fontSize": 20,
+              "fontWeight": 700,
+              "letterSpacing": 3.2,
+              "maxLines": 1,
+              "role": "eyebrow",
+              "uppercase": true,
+              "verticalAlign": "middle"
+            },
+            "zIndex": 7
+          },
+          {
+            "id": "camera-proof-headline",
+            "kind": "text",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.22,
+              "unit": "norm",
+              "w": 0.5,
+              "x": 0.09,
+              "y": 0.465
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 6.66,
+                    "v": 1
+                  },
+                  {
+                    "t": 7.01,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 28
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Primary Headline",
+            "text": "Acceleration Matters",
+            "textStyle": {
+              "align": "left",
+              "color": "#18181B",
+              "fontFamily": "\"Space Grotesk\", \"DM Sans\", \"Inter\", sans-serif",
+              "fontSize": 70,
+              "fontWeight": 700,
+              "letterSpacing": -1.6,
+              "lineHeight": 1.08,
+              "maxLines": 3,
+              "role": "headline",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "camera-proof-subtitle",
+            "kind": "text",
+            "layout": {
+              "anchor": "center-left",
+              "h": 0.12,
+              "unit": "norm",
+              "w": 0.47,
+              "x": 0.09,
+              "y": 0.625
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0.08,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.84,
+                    "v": 0.94
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 6.66,
+                    "v": 0.94
+                  },
+                  {
+                    "t": 7.01,
+                    "v": 0.15
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0.08,
+                    "v": 18
+                  },
+                  {
+                    "t": 0.84,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Supporting Subtitle",
+            "text": "Removing curvature jumps makes motion feel weighted",
+            "textStyle": {
+              "align": "left",
+              "color": "#52525B",
+              "fontFamily": "\"DM Sans\", \"Inter\", system-ui, sans-serif",
+              "fontSize": 32,
+              "fontWeight": 400,
+              "lineHeight": 1.32,
+              "maxLines": 3,
+              "role": "subtitle",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "camera-proof-rail",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.005,
+              "unit": "norm",
+              "w": 0.82,
+              "x": 0.5,
+              "y": 0.935
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "linear",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 7.01,
+                    "v": 1
+                  }
+                ],
+                "property": "progress"
+              }
+            ],
+            "name": "Scene Progress Rail",
+            "shapeStyle": {
+              "cornerRadius": 3,
+              "fill": "#1E7A50",
+              "shape": "progress_rail",
+              "stroke": "#18181B",
+              "strokeOpacity": 0.12
+            },
+            "zIndex": 9
+          }
+        ],
+        "notes": "Paired indicator bars moving smoothly with gentle spring settle.",
+        "role": "proof",
+        "start": 14.74,
+        "transitionIn": {
+          "durationSec": 0.6,
+          "easing": "sleekOut",
+          "kind": "camera_handoff"
+        }
+      },
+      {
+        "camera": {
+          "zoom": [
+            {
+              "easing": "sleekOut",
+              "t": 0,
+              "v": 1.02
+            },
+            {
+              "t": 6.78,
+              "v": 1
+            }
+          ]
+        },
+        "cueRefs": [
+          "sc-4",
+          "vc-4"
+        ],
+        "end": 28.53,
+        "id": "spline-summary",
+        "label": "Key Takeaway",
+        "layers": [
+          {
+            "id": "spline-summary-bg",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Backdrop Surface",
+            "shapeStyle": {
+              "fill": "#FAFAFA",
+              "fillOpacity": 1,
+              "shape": "rect"
+            },
+            "zIndex": 0
+          },
+          {
+            "id": "spline-summary-glow",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.9,
+              "unit": "norm",
+              "w": 0.75,
+              "x": 0.5,
+              "y": 0.36
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": 0.96
+                  },
+                  {
+                    "easing": "easeInOut",
+                    "t": 3.39,
+                    "v": 1.06
+                  },
+                  {
+                    "t": 6.78,
+                    "v": 0.98
+                  }
+                ],
+                "property": "scale"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "easeInOut",
+                    "t": 0,
+                    "v": -36
+                  },
+                  {
+                    "t": 6.78,
+                    "v": 36
+                  }
+                ],
+                "property": "x"
+              }
+            ],
+            "name": "Ambient Light Glow",
+            "shapeStyle": {
+              "fill": "#1E7A50",
+              "fillOpacity": 0.16,
+              "secondaryColor": "#D48A1E",
+              "shape": "glow"
+            },
+            "zIndex": 1
+          },
+          {
+            "id": "spline-summary-grid",
+            "kind": "shape",
+            "layout": {
+              "anchor": "top-left",
+              "h": 1,
+              "unit": "norm",
+              "w": 1,
+              "x": 0,
+              "y": 0
+            },
+            "motion": [],
+            "name": "Structural Grid",
+            "shapeStyle": {
+              "columns": 12,
+              "rows": 7,
+              "shape": "grid",
+              "stroke": "#18181B",
+              "strokeOpacity": 0.045,
+              "strokeWidth": 1
+            },
+            "zIndex": 2
+          },
+          {
+            "id": "spline-summary-motif",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 200,
+              "unit": "px",
+              "w": 200,
+              "x": 0.5,
+              "y": 0.22
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "linear",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 6.78,
+                    "v": 28
+                  }
+                ],
+                "property": "rotationDeg"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  }
+                ],
+                "property": "scale"
+              }
+            ],
+            "name": "Aperture Motif",
+            "shapeStyle": {
+              "fill": "#18181B",
+              "secondaryColor": "#D48A1E",
+              "shape": "aperture",
+              "stroke": "#1E7A50",
+              "strokeWidth": 3
+            },
+            "zIndex": 4
+          },
+          {
+            "id": "spline-summary-rule",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.004,
+              "unit": "norm",
+              "w": 0.042,
+              "x": 0.5,
+              "y": 0.372
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0.1
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  }
+                ],
+                "property": "scaleX"
+              }
+            ],
+            "name": "Accent Rule",
+            "shapeStyle": {
+              "cornerRadius": 2,
+              "fill": "#1E7A50",
+              "fillOpacity": 0.95,
+              "shape": "rounded_rect"
+            },
+            "zIndex": 6
+          },
+          {
+            "id": "spline-summary-eyebrow",
+            "kind": "text",
+            "layout": {
+              "anchor": "center",
+              "h": 0.05,
+              "unit": "norm",
+              "w": 0.65,
+              "x": 0.5,
+              "y": 0.415
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0.92
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 6.73,
+                    "v": 0.92
+                  },
+                  {
+                    "t": 6.78,
+                    "v": 1
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 16
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Scene Role Label",
+            "text": "RESOLVE",
+            "textStyle": {
+              "align": "center",
+              "color": "#1E7A50",
+              "fontFamily": "\"JetBrains Mono\", \"IBM Plex Mono\", monospace",
+              "fontSize": 20,
+              "fontWeight": 700,
+              "letterSpacing": 3.2,
+              "maxLines": 1,
+              "role": "eyebrow",
+              "uppercase": true,
+              "verticalAlign": "middle"
+            },
+            "zIndex": 7
+          },
+          {
+            "id": "spline-summary-headline",
+            "kind": "text",
+            "layout": {
+              "anchor": "center",
+              "h": 0.19,
+              "unit": "norm",
+              "w": 0.76,
+              "x": 0.5,
+              "y": 0.52
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 1
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 6.73,
+                    "v": 1
+                  },
+                  {
+                    "t": 6.78,
+                    "v": 1
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0,
+                    "v": 28
+                  },
+                  {
+                    "t": 0.72,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Primary Headline",
+            "text": "Match the Curve",
+            "textStyle": {
+              "align": "center",
+              "color": "#18181B",
+              "fontFamily": "\"Space Grotesk\", \"DM Sans\", \"Inter\", sans-serif",
+              "fontSize": 82,
+              "fontWeight": 700,
+              "letterSpacing": -1.6,
+              "lineHeight": 1.08,
+              "maxLines": 3,
+              "role": "headline",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "spline-summary-subtitle",
+            "kind": "text",
+            "layout": {
+              "anchor": "center",
+              "h": 0.11,
+              "unit": "norm",
+              "w": 0.66,
+              "x": 0.5,
+              "y": 0.665
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0.08,
+                    "v": 0
+                  },
+                  {
+                    "t": 0.84,
+                    "v": 0.94
+                  },
+                  {
+                    "easing": "easeIn",
+                    "t": 6.73,
+                    "v": 0.94
+                  },
+                  {
+                    "t": 6.78,
+                    "v": 1
+                  }
+                ],
+                "property": "opacity"
+              },
+              {
+                "keyframes": [
+                  {
+                    "easing": "sleekOut",
+                    "t": 0.08,
+                    "v": 18
+                  },
+                  {
+                    "t": 0.84,
+                    "v": 0
+                  }
+                ],
+                "property": "y"
+              }
+            ],
+            "name": "Supporting Subtitle",
+            "text": "Linear for toggles · Splines for physical motion",
+            "textStyle": {
+              "align": "center",
+              "color": "#52525B",
+              "fontFamily": "\"DM Sans\", \"Inter\", system-ui, sans-serif",
+              "fontSize": 32,
+              "fontWeight": 400,
+              "lineHeight": 1.32,
+              "maxLines": 3,
+              "role": "subtitle",
+              "verticalAlign": "middle"
+            },
+            "zIndex": 8
+          },
+          {
+            "id": "spline-summary-rail",
+            "kind": "shape",
+            "layout": {
+              "anchor": "center",
+              "h": 0.005,
+              "unit": "norm",
+              "w": 0.82,
+              "x": 0.5,
+              "y": 0.935
+            },
+            "motion": [
+              {
+                "keyframes": [
+                  {
+                    "easing": "linear",
+                    "t": 0,
+                    "v": 0
+                  },
+                  {
+                    "t": 6.78,
+                    "v": 1
+                  }
+                ],
+                "property": "progress"
+              }
+            ],
+            "name": "Scene Progress Rail",
+            "shapeStyle": {
+              "cornerRadius": 3,
+              "fill": "#1E7A50",
+              "shape": "progress_rail",
+              "stroke": "#18181B",
+              "strokeOpacity": 0.12
+            },
+            "zIndex": 9
+          }
+        ],
+        "notes": "Calm centered summary board with clean two-line visual rule.",
+        "role": "resolve",
+        "start": 21.75,
+        "transitionIn": {
+          "durationSec": 0.75,
+          "easing": "sleekInOut",
+          "kind": "crossfade"
+        }
+      }
+    ]
+  },
+  "version": "1.0.0"
+}
