@@ -1,321 +1,335 @@
-# Plan.md — Moven Studio · Stage 1 v2 (Continuous Cinema & Pro Motion Engine)
+# Plan.md — Moven Studio · Stage 2 (Pro Media Asset Pipeline, Real-Media Compositing & Non-Destructive Editing Engine)
 
-> **Status:** Draft — **awaiting user approval before implementation.**
-> **Scope:** Stage 1 v2 upgrade only. Replaces the completed Stage 1 v1 foundation plan so every remaining item drives one outcome: **real, continuous, pro-grade motion design (not animated slideshows).**
-
----
-
-## 0. Honest Diagnosis — Why Stage 1 v1 Felt Like a Slideshow
-
-Stage 1 v1 delivered a clean, deterministic pipeline (`.mvs` → `.mv` v1 → `.mvn` `MVN2` → Remotion Player + headless MP4 export, 41/41 passing tests). That **runtime spine stays**. However, the *output* looked like a neat animated slideshow because of **12 fundamental capability gaps** between v1 and real commercial motion design (like the *Nuzz — It takes two* reference film):
-
-| # | Pro Motion Design (Reference Film) | Stage 1 v1 (Current) | Impact |
-|---|---|---|---|
-| 1 | **One continuous world:** objects persist across beats and morph into the next shot (cursor → dots → character → pill → dial → bars → clock → logo) | Discrete `scenes[]` boxes joined by wipes/fades | Biggest cause of "slideshow" feel |
-| 2 | **Velocity continuity & anticipation:** exit velocity matches entry velocity; zero cuts on rest; C² splines, overshoot & settle, follow-through | Independent per-layer keyframes starting/stopping inside each scene | Moves feel stiff and disconnected |
-| 3 | **Vector path language, morphing & trim paths:** organic bezier morphs, growing vine strokes, bending rulers, squircles | Basic Canvas primitives (`rect`, `circle`, `ellipse`, `line`, `arc`) | Cannot draw or morph expressive forms |
-| 4 | **Articulated rigs & character/prop life:** hierarchical pivots, squash-and-stretch with volume conservation, blinking, arm gestures, 12 fps hand-drawn boil | Flat un-rigged shapes with single transform | Zero physical weight or personality |
-| 5 | **Kinetic typography & live data:** per-char typing/deletion, collaborator cursor tags, rolling counters (`5→35→50`, `48:56→00:00`), masked reveals, waveform bars | Static headline + subtitle fade/slide + caption pill | Feels like presentation slides |
-| 6 | **Multi-plane 2.5D camera & depth:** Z-planes, parallax, rack focus blur, foreground wipe objects, perpetual micro-drift | Flat 2D stage with simple pan/zoom | No spatial depth or cinema feel |
-| 7 | **OkLab color science, lighting & compositor:** OkLab gradients, lamp light cones, rim light, cast shadows, selective bloom, blend modes, grain, vignette | Linear RGB fills + single radial glow | Flat vector look, muddy midpoints |
-| 8 | **Deterministic physics & particles:** notification burst/deflect impulses, blossom emitters, spring-linked threads/ribbons | None | No environmental life or reaction |
-| 9 | **Temporal motion blur & supersampling:** velocity-scaled directional blur / subframe accumulation during fast transitions | Single sharp sample per frame | Fast moves stutter instead of gliding |
-| 10 | **Real audio-locked motion & muxed soundtrack:** synthesized marimba/pad/foley hits + voice timing envelopes drive keyframes AND mux into the MP4 | Silent MP4 export; cue structs unused in render | Video feels hollow/dead without sound |
-| 11 | **Authoring DSL vs template skeleton:** bespoke shot choreography expressed concisely in code/data | Fixed `templates.ts` (`card + rule + eyebrow + headline + subtitle`) | Every film looks identical |
-| 12 | **Anti-slideshow compiler enforcement:** automated gates reject static holds, rest cuts, and disconnected scenes | Only checks timing/frame-0/ending-hold | Slideshows pass with 93/100 score |
-
-> **Core conclusion:** Stage 2 (external 10k+ media assets) and Stage 3 (export matrix/polish) will **not** fix this. The bottleneck is **Stage 1's motion language, compositor, audio-sync core, and authoring paradigm**.
+> **Status:** Ready for Stage 2 execution (authored by Stage 1 v2 lead architect).
+> **Scope:** **Stage 2 ONLY.** All completed Stage 1 v1/v2 plan items have been cleared from this document (Stage 1 v2 is live and pushed at commit `df83985`). Stage 3 (cloud render matrix, batch delivery packaging, team review rooms, optional Three.js 3D glTF scenes) remains explicitly deferred.
 
 ---
 
-## 1. North Star & Architectural Shift
+## 0. Mission & Target Quality Bar
 
-### From "Slide Deck of Scenes" → "One Continuous Living World"
+Stage 1 v2 gave Moven Studio a **continuous, deterministic pro motion-design engine** (`MV2` → `MVN2.2` → hybrid 2.5D Canvas2D compositor + offline 48 kHz audio DSP + Remotion Player/FFmpeg export + 10 anti-slideshow audit gates, verified with dual MP4 proofs scoring `100/100`).
 
-- **`.mvs`** (unchanged contract, minor timing-anchor extensions) owns **meaning, narrative, voice lines, emphasis, and dramatic beats**.
-- **`.mv` v2 (`MV2`)** becomes a **true deterministic Frame & Motion Programming Language** — capable of describing persistent cross-scene actors, SVG path morphs, articulated rigs, kinetic typography, counters, cursors, multi-plane cameras, lighting, particles, physics impulses, and beat-locked audio hits.
-  - **Declarative JSON** (validated, diffable, AI-writable, zero arbitrary runtime code).
-  - **Fluent TypeScript Authoring DSL** (`src/engine/mv/dsl.ts`) compiling directly to pure `MV2` JSON so both engineers and AI agents can choreograph complex cinema shots cleanly with full type safety.
-- **Selected Motion Frameworks** provide proven rendering, playback, audio muxing, and path math under Moven's pure-frame contract `frame(t) = f(bundle, t)`.
-- **`.mvn` v2.2 (`MVN2`)** compiles `MV2` into one self-contained deterministic package containing **baked C² splines, normalized morph topologies, particle/physics pre-bakes, synthesized 48 kHz audio/foley stems & envelope tables, and strict motion-quality audit results**.
-- **Remotion** plays and exports the **exact same `.mvn`**, including **real synced audio muxing** into MP4/WebM.
+**Stage 2's mission:** Elevate that engine from *pure procedural/vector cinema* into a **complete real-media commercial production system** — able to search, verify, pin, non-destructively edit, color-grade, composite, audio-mix, and license-track **real photography, B-roll video, SVG marks/icons, custom web fonts, 3D `.cube` LUTs, optical overlays, displacement maps, narration, ambience, and SFX** at exact **preview === export determinism**, with **zero runtime network calls** and **zero slideshow regression**.
 
-### Non-Negotiable Anti-Slideshow Law (Enforced in Compiler & Auditor)
-Directly operationalizing `Instruction/07-Clips-and-Motion.md`:
-1. **No dead holds:** No frame window `> 1.2 s` may have near-zero visual delta (except deliberate silent ending hold micro-drift).
-2. **No cuts on rest:** Beat boundaries must carry velocity, a foreground wipe, or a shared-element transform.
-3. **No generic slide templates as primary visuals:** `templates.ts` card layout is retired as the default film builder.
-4. **Shared-element continuity:** At least 1 persistent actor or camera/light thread must bridge adjacent narrative beats when continuity is intended.
-5. **OkLab/OkLCH interpolation everywhere:** No muddy sRGB gradient midpoints.
-6. **Pre-rolled Frame 0:** Frame 0 is iconic and fully legible (never blank or half-faded).
-7. **Preview == Export:** Identical visual frames **and** synced audio track between Studio Player and headless MP4/WebM export.
-8. **Zero runtime randomness, zero network during frame eval, zero hardcoded demo story branches in the renderer.**
+When Stage 2 is complete, Moven Studio must produce:
+- **Real-media product launch ads** (pinned photography/video plates inside crisp device mockups, real SVG logo morphs & trim paths, 3D `.cube` film LUTs, optical light leaks, layered external SFX/ambience + procedural score mastered to `-14 LUFS`, 100% reproducible offline).
+- **Archival & editorial documentaries** (high-res stills with subject-locked Ken Burns drift, real B-roll video clips trimmed/speed-ramped/graded identically in preview and export, dynamic split-screens/PiP grids, tracked callout pins, SRT/VTT captions, ducked narration, full source attribution ledger).
 
 ---
 
-## 2. The 14 Pro Motion Design Disciplines (Complete Upgrade Map)
+## 1. Real Repository Audit (Reuse vs Build — Do Not Rebuild Existing Code)
 
-Every capability required to rival senior motion designers, commercial product-ad directors, video editors, and documentary creators:
+### Already Built & Working (MUST Reuse Directly)
+| Subsystem | Existing Files | Status |
+|---|---|---|
+| **Stage 1 v2 Motion Engine** | `src/engine/mv/v2/*`, `src/engine/mv/dsl.ts`, `src/engine/mv/choreograph.ts`, `src/engine/mv/worlds/*`, `src/engine/mv/primitives/*`, `src/engine/mv/vector/*`, `src/engine/mv/actors/*`, `src/engine/mv/physics/*` | **Complete & tested.** Keep all 10 anti-slideshow gates green; make **additive, backward-compatible** extensions only. |
+| **Stage 1 v2 Audio DSP & Compiler** | `src/engine/audio/{score,soundDesign,foleySynth,envelope,offlineRender}.ts`, `src/engine/mvn/{schema,compiler,auditor,hash}.ts` | **Complete & tested.** Extend `MVN` to **`MVN2.3`** preserving full read compatibility for `MVN2.2` / `MVN2.1` / `MVN1`. |
+| **Stage 1 v2 Remotion & Export** | `src/remotion/{MvnComposition,MvnPlayer,Root,types}.tsx`, `server/render/{exportService,router}.ts`, `src/components/workspace/Stage1Workbench.tsx` | **Complete & tested.** Upgrade cleanly for asset preloading, `<OffthreadVideo>` / `<Img>`, fonts, LUTs, and multi-track audio mixing. |
+| **Moven Assets API Backend** | `server/movenAssets/{router,searchEngine,hydration,liveProviders,generators,audioGen,cache,security,openapi,wasmerBridge,types}.ts`, `server/movenAssets/seed/*` | **Already live!** Exposes `/api/v1/{health,providers,categories,search,resources/:id,live/:provider,bundle,sync,fetch,3d/polyhaven/:slug/files}` + `/api/v1/generators/{lut,background,overlay,noise,displacement,pattern,sfx,captions}`. |
+| **Frontend Asset Client & Mapper** | `src/services/assetsApi.ts`, `src/engine/studio/assetSync.ts` | **Already live!** Extend cleanly rather than duplicating fetch logic. |
+| **Security Baseline** | `server/movenAssets/security.ts` (`validateAllowlistedUrl`, `safeFetch`, rate limiting, Zod validation) | **Mandatory reuse** for every outbound download/proxy call. |
 
-### 2.1 Continuous World & Shared-Element Actors
-- Replace isolated `scene.layers[]` ownership with a **film-wide `world.actors[]` graph** scoped by `[enterSec, exitSec]` plus optional `parentId` hierarchy.
-- Introduce **`matchLinks[]`**: declare that Actor A's geometry/color/position/transform seamlessly morphs or hands off velocity into Actor B across a beat boundary (e.g., typing cursor → dots → mascot eyes → pause pill → full-screen wipe → countdown dial → logo bars).
-- Support **reparenting over time** (deterministic world-space continuity when a prop attaches to or detaches from a hand/camera).
-
-### 2.2 Motion Physics, Velocity Continuity & C² Splines
-- Upgrade `primitives/` with:
-  - **C² Natural & Hermite Splines** (with explicit entry/exit tangent velocities so act N exit velocity === act N+1 entry velocity).
-  - **Anticipation / Launch / Overshoot / Settle** compound curve builder.
-  - **Follow-through / Lag / Secondary Spring Solver** (analytical closed-form + deterministic fixed-dt pre-baked spring chains for dangling arms, ribbons, camera shake, UI pop).
-  - **Volume-preserving Squash & Stretch** (`scaleX * scaleY = 1` automatically derived from acceleration/impact impulses).
-  - **12 fps Hand-Drawn Boil** (`quantizeTime(t, 12)` + seeded path vertex displacement for organic warmth).
-  - **Perpetual Perceptual Drift** (multi-octave deterministic simplex/sinusoidal micro-motion so held frames breathe).
-
-### 2.3 Vector Path Engine, Morphing & Trim Paths
-- Full SVG path command representation (`M/L/H/V/C/S/Q/T/A/Z`) normalized to canonical cubic Beziers.
-- **Topology-aware path morphing** (`flubber` or deterministic resampled cubic Bezier matcher): smoothly morph *any* closed shape into *any* other closed shape (e.g., rounded pill ↔ circle ↔ speech bubble ↔ leaf ↔ letterform glyph ↔ logo mark).
-- **Trim Paths** (`trimStart`, `trimEnd`, `trimOffset` in `[0..1]`): animate stems, vines, clock arcs, diagrams, route lines, and signature strokes growing/retracting organically.
-- **Superellipse / Squircle Generator** (smooth G² curvature replacing harsh `border-radius` rectangles).
-- **Parametric Shapes:** dynamic tick rulers, radial dials, waveforms/equalizers, multi-point ribbons, rounded stars, callout brackets, architectural grids.
-
-### 2.4 Articulated Rigging & Living Characters/Props
-- Hierarchical **Bone / Pivot Transform Tree** (`root -> torso -> leftArm/rightArm -> prop`, `head -> eyes/brows/mouth`).
-- Declarative **Expression & State Blend Table** (e.g., `neutral`, `focused`, `startled`, `happy`, `sleepy`, `waving`) driven deterministically by time/beat markers.
-- **Automatic Blink & Breathing Tracks** (seeded periodic blink envelopes + subtle chest/torso inhale-exhale).
-- **Simple 2-bone analytical IK** for arms/pointers reaching toward props (pen writing on page, hand swatting notification bubble, character leaping onto moving waveform bars).
-- **Reusable Motion Rig Components** (generic parametric geometric mascots/icons/UI controls — never hardcoded to one brand story).
-
-### 2.5 Kinetic Typography, Cursors & Live Data Choreography
-- **Text Reveal Modes:** `typewriter` (with per-char speed variation, punctuation pauses, natural backspace/delete edits!), `word_mask_slide`, `char_stagger_spring`, `baseline_rise`, `tracking_contract`, `blur_sharpen`, `wave_bounce`.
-- **Live Collaborator Cursor Actor:** blinking caret, named floating pill tag (`Maya`, etc.), glide-to-position spring path, click ripple ring (`120 ms`).
-- **Live Numeric Counter & Clock Actor:** continuous interpolation with `tabular-nums`, integer/decimal/mm:ss/percentage formatting, odometer digit roll, and synced tick audio cue hooks.
-- **Audio-Reactive Waveform / Equalizer Actor:** bar/dot/path arrays driven deterministically by real baked audio amplitude/frequency envelopes (or rhythmic procedural pattern when silent).
-- **Text-to-Shape Morph Hook:** convert short hero words/glyph paths into morphable vector outlines for logo lockups.
-
-### 2.6 Multi-Plane 2.5D Camera, Parallax & Depth of Field
-- Promote camera from flat 2D transform to **2.5D Perspective Rig**:
-  - Camera `{ x, y, z, zoom, rollDeg, fov, focusDepth, aperture, shakeAmp }`.
-  - Every actor has **`zDepth`** (e.g., `-500` distant sky/moon, `-200` city skyline, `-60` window frame, `0` subject desk, `+120` foreground leaves/wipe card).
-  - Automatic perspective projection & parallax velocity ratio per depth plane.
-  - **Rack Focus (Depth of Field):** blur amount derived cleanly from `|actor.zDepth - camera.focusDepth| * camera.aperture`.
-  - **Motivated Foreground Wipe Support:** foreground elements cross the lens to wipe cleanly into the next shot.
-
-### 2.7 Color Science (OkLab/OkLCH), Lighting & Material Compositor
-- Wire existing `src/engine/math/color.ts` + enforce **OkLab / OkLCH** color interpolation for all keyframes, gradients, and time-of-day transitions (dusk → night → violet/gold sunrise).
-- **Dynamic Lighting Layer Kind (`light`):**
-  - Volumetric radial/conic lamp cones with soft falloff.
-  - Rim-light / inner-glow highlights anchored to light source coordinates.
-  - Directional cast shadows derived from light angle + actor elevation.
-- **Compositor Effects Stack per Actor & Global Post-Pass:**
-  - `opacity`, Canvas2D `globalCompositeOperation` blend modes (`screen`, `multiply`, `overlay`, `lighter`, `color-dodge`).
-  - Clipping masks & alpha/luma mattes (nested mask actor reveals child cleanly).
-  - Selective Gaussian glow / bloom pass (thresholded offscreen buffer, never uniform mud).
-  - Tactile film grain (seeded per-frame noise), subtle vignette, micro chromatic aberration on peak impact beats.
-  - Color grade / LUT matrix hook (`exposure`, `contrast`, `saturation`, `temperature`, `tint`, `lift/gamma/gain`).
-
-### 2.8 Deterministic Particle, Burst & Physics Systems
-- **Pre-baked Seeded Particle Emitters (`particles` actor):**
-  - Burst (notification bubbles, confetti sparks, droplets, dust motes), radial bloom (glowing flowers opening sequentially along vine points!), stream/drift (night sky stars, drifting pollen).
-  - Full deterministic simulation baked at compile time (`fixed dt = 1/120 s`) so seeking to frame 842 in O(log n) returns the exact same positions without sequential playback!
-- **Impulse & Deflection Zones:** declarative radial repulsors/attractors (e.g., hand swat knocks floating notification bubbles off-screen with angular velocity + bounce + scale decay).
-- **Spring Connector / Thread / Ribbon Actor:** smooth catenary or sinusoidal glowing tether connecting two live moving actor anchor points (e.g., glowing bridge between two apartment windows!).
-
-### 2.9 Semantic Velocity-Continuous Transitions
-- Upgrade transitions from preset crossfades to **semantic, physics-driven shot bridges**:
-  - `match_morph` (actor A silhouette/position/color morphs into actor B)
-  - `object_wipe` (a real foreground actor or expanding pill/card fills frame and becomes the next world background)
-  - `camera_whip` (exponential velocity whip-pan with directional motion blur)
-  - `iris_portal` (zoom straight through a clock/window/ring into the interior world)
-  - `luminance_bloom` (pre-existing light source expands to carry the emotional turn)
-  - `dark_snap` (deliberate tonal drop for high-stakes pivot — e.g., `11:58 PM`)
-  - `match_cut_velocity` (hard cut matching subject screen axis + camera velocity vector)
-
-### 2.10 Temporal Motion Blur & Supersampling
-- **Deterministic Subframe Motion Blur** (`motionBlur: { enabled, shutterAngle: 180, samples: 4..8 }`): automatically kicks in only when actor/camera velocity exceeds a configurable threshold, blending offscreen subframe renders weighted deterministically (zero blur cost on calm holds; buttery cinema streaks on whips, pops, leaps, and wipes!).
-- **Adaptive Supersampling / DPR:** crisp vector edges and shimmering-free slow zooms at export (`1×` normal preview, `1.5–2×` export quality tiers).
-
-### 2.11 Audio-Driven Motion, Procedural Foley & Real Export Muxing
-- **Compile-time Offline Audio Renderer (`src/engine/audio/offlineRender.ts`):**
-  - Renders `MovenScoreBuilder` notes (marimba, vibes, glock, ep, pluck, pad, bass, drums) + procedural foley (`type_click`, `cursor_slide`, `pill_pop`, `tick_scroll`, `wipe_whoosh`, `bubble_pop`, `bubble_deflect`, `chime_bloom`, `synapse_link`, `streak_step`, `midnight_pulse`, `sunrise_swell`, `brand_resolve`) deterministically in pure Node/TS into a **real 48 kHz stereo PCM WAV**!
-  - Computes **frame-indexed amplitude & multi-band RMS envelope arrays** baked directly into `.mvn` so equalizer/waveform/pulse actors react **precisely to the real sound**!
-- **Real Audio Muxing in Remotion:**
-  - Mount `<Audio src={...} />` inside `MvnComposition.tsx` (preview & headless export share the **exact same audio track**!).
-  - Verify exported MP4 contains **both** `h264` video **and** `aac` stereo audio streams via `ffprobe`!
-- **Voiceover Alignment Contract:** accept optional real spoken `wordTimings[]` / `movementTimings[]` (from Stage 6 TTS or user audio) so kinetic type, camera punches, and cuts lock directly to spoken syllables and intentional silences.
-
-### 2.12 Video Editing & Documentary Grammar (Editors + Doc Creators)
-- **J-Cuts & L-Cuts:** independent audio lead/trail offsets relative to visual beat boundaries.
-- **Focal-Point Ken Burns & Drift:** deterministic smooth pan/zoom locked onto a subject focal point `(fx, fy)` for stills and archival plates.
-- **Split-Screen & Picture-in-Picture Grid Layout Actor:** dynamic animated divider reveals, multi-window comparisons, bento callouts.
-- **Tracked Callouts & Lower-Thirds:** editorial annotations with leader lines drawing via trim-path onto moving subject coordinates.
-- **Chapters & Pacing Rhythm:** automatic cut-density curve balancing (intimate close-ups vs expansive pull-backs) directly honoring `Instruction/07-Clips-and-Motion.md`.
-
-### 2.13 Parametric Illustrated World Modules (Zero Hardcoded Demo Stories)
-- Reusable, **data-parameterized** layered scene builders that compose real depth-rich environments without baking a single demo story into the renderer:
-  - `sky_dome` (OkLab time-of-day gradient, drifting clouds, sun/moon arc, seeded twinkling stars)
-  - `parallax_skyline` (procedural multi-layer city blocks with lit/blinking windows and optional silhouette slot anchors)
-  - `room_frame` (desk, window aperture framing external `sky_dome`, shelf props, dynamic lamp cone, potted plant with trim-path stem growth)
-  - `botanical_growth` (recursive deterministic Bezier vine + leaf + glowing blossom emitter along any spline path!)
-  - `ui_window` / `focus_pill` / `dial_gauge` / `timeline_ruler` (crisp modern product-ad motion primitives)
-
-### 2.14 Dual Authoring Layer — Replacing Slideshow `templates.ts`
-- **Fluent TypeScript Motion DSL (`src/engine/mv/dsl.ts`):** lets an AI agent or designer write expressive, concise, composable continuous films like:
-  ```ts
-  export const film = createMvFilm({ id: '...', fps: 30, aspect: '16:9' })
-    .palette(PALETTES.optimistic_daylight)
-    .score({ bpm: 108, bed: 'marimba_warm' })
-    .actor('headline', typeActor('I\'ll start tomorrow')
-      .edits([{ at: 0.9, replace: 'in 5 min', ... }, { at: 2.1, replace: 'tomorrow' }])
-      .cursor({ tag: 'Collaborator', color: 'amber' }))
-    .matchMorph('headline.caret', 'mascot.eyes', { at: 4.2, duration: 0.45, curve: 'spring_crisp' })
-    .actor('mascot', rigActor('squircle_duo')
-      .morphFrom('pill')
-      .expression(7.0, 'focused')
-      .cameraPush({ from: 1.0, to: 2.1, ease: 'cine_in_out' }))
-    .particles('notifs', burstEmitter({ origin: 'phone', count: 14, deflectAt: 11.4, hand: 'mascot.rightArm' }))
-    .compile();
-  ```
-- **Beat-Graph Choreographer (`src/engine/mv/choreograph.ts`):** replaces `fromMvs.ts`'s fixed slideshow `templates.ts`! Even for automatic `.mvs → .mv` generation, it builds a **continuous multi-plane film with at least 1 shared-element thread, kinetic masked/typed typography, camera Z-parallax, dynamic lighting shifts, procedural audio score/foley hits, and zero duplicate slide cards**.
-- **AI Motion Authoring Spec (`Instruction/SKILLS_MV2.md`):** teaches agents how to choreograph continuous shots, match-morphs, camera arcs, rigs, and foley hits using the DSL & JSON schema.
+### Actual Stage 2 Gaps (What You Are Building)
+1. **No Content-Addressed Asset Locker:** `server/movenAssets/cache.ts` only caches metadata JSON snapshots (`TtlLruCache`). There is no immutable SHA-256 binary locker pinning real images, video, audio, fonts, `.cube` LUTs, and SVGs locally for offline deterministic rendering.
+2. **Stubbed Media Rendering:** `src/engine/render/drawActors.ts` currently renders `MediaActorPayload` via `drawMediaFallbackActor()` (a colored rounded box). Real images, videos, SVGs, overlays, and custom fonts do **not** render yet inside `MV2` / `MvnComposition` / headless export.
+3. **No Asset Preload Gate in Remotion:** `src/remotion/MvnComposition.tsx` renders `<canvas>` synchronously with no `delayRender()` / `continueRender()` barrier for images, webfonts, LUTs, or SVG paths, and no frame-locked `<OffthreadVideo>` bridge for real video clips.
+4. **No Non-Destructive Media Edit Pipeline:** No declarative `MV2` contracts for video trim/in-out/speed/reverse/freeze-frame, focal-point Ken Burns, crop/zoom/flip, masks/alpha-mattes/chroma-key, per-clip color grade + `.cube` 3D LUTs, displacement transitions, or audio EQ/fades/ducking/J-L cuts.
+5. **No Semantic Slot Resolver & Binding Engine:** `MvProgramV2.assets[]` slots (`{ id, kind, query, source: 'unresolved' }`) are never automatically searched, scored, ranked, pinned, and bound to real candidates from `server/movenAssets`.
+6. **No Safe SVG / Vector / Icon Ingest into `MV2`:** No sanitizer converting fetched SVGs/icons/brand marks into clean morphable/trimmable paths for Stage 1 v2's `flubber` morphing and `svg-path-properties` trim-path engine.
+7. **No Multi-Track Audio Mixer & LUFS Mastering:** `exportService.ts` only renders `score.wav` from `MovenScoreBuilder` + `foleySynth`; it cannot mix bound music beds, ambience loops, external SFX, and voice narration with ducking, J/L cuts, or `-14 LUFS` loudness normalization.
+8. **No Studio Asset Browser & Non-Destructive Clip Inspector UI:** The `Assets` workspace nav item and `Stage1Workbench.tsx` are not yet wired to search, preview, pin, license-check, bind, and non-destructively edit real media slots.
 
 ---
 
-## 3. Framework & Library Stack (Modern, Proven, Deterministic)
+## 2. Non-Negotiable Stage 2 Engineering Laws
 
-| Layer | Library / Tech | Role | Determinism / Boundary |
-|---|---|---|---|
-| **Film Runtime & Export** | **Remotion 4.x** (`remotion`, `@remotion/player`, `@remotion/renderer`, `@remotion/bundler`) | Frame-exact timeline, Player scrub, `<Audio>` + FFmpeg mux, headless H.264/WebM export | Single source of truth for preview AND export |
-| **Vector Path Morphing** | **`flubber`** + **`svg-path-properties`** (pure JS, zero DOM) | Smooth topology-independent SVG path morphing, arc-length sampling, trim paths, motion-along-path | Pure functions of `t ∈ [0..1]`; deterministic |
-| **2D Compositor & Post-FX** | **Hybrid Canvas 2D + OffscreenCanvas / SVG Layers** | Crisp vector curves, OkLab gradients, masks/mattes, blend modes, lamp cones, selective bloom, grain, temporal motion blur | Same pure evaluator runs in browser Player & headless Chromium |
-| **Audio Synthesis & Mux** | **Pure TS Offline PCM Synthesizer** (extending `MovenScoreBuilder` + `soundDesign.ts`) + **FFmpeg** (via Remotion) | Generates real 48 kHz WAV score/foley stems + baked RMS/beat envelope tables; muxes AAC audio into MP4 | Deterministic seeded synthesis; zero runtime network |
-| **Studio UI Chrome** | **Motion (`motion.dev`)** | Studio panels, drawers, timeline UI micro-interactions | **UI only** — never film frame truth |
-| **Optional 3D Layer (Deferred)** | **Three.js / `@remotion/three`** | Future glTF/3D camera scenes only when explicitly needed | Deferred; 2.5D multi-plane covers product ads & docs |
+1. **Zero network during frame evaluation:** Once compiled to `MVN2.3` (or pinned into a render bundle), `frame(t) = f(bundle, manifest, t)` must execute **100% offline** from verified local content-addressed files (or inline base64/data URIs for tiny SVGs/LUTs).
+2. **Preview === Export bit-level fidelity:** The exact same pinned file bytes, trim/speed math, focal crop, `.cube` LUT matrix, font face, blend mode, and audio stem mix run in both Studio `<MvnPlayer>` and headless Remotion MP4/WebM export.
+3. **Strict security & SSRF hygiene:** Every outbound asset fetch passes through `validateAllowlistedUrl` + `safeFetch` (`server/movenAssets/security.ts`), enforces content-type allowlists, strict byte ceilings, redirect re-validation, and safe SVG sanitization (strip `<script>`, `<foreignObject>`, `on*` handlers, external `href`/`url()`, embedded JS).
+4. **Never break Stage 1 v2 determinism or speed:** All existing Stage 1 v2 unit tests, both Stage 1 v2 proof films, and all 10 anti-slideshow gates remain green. Software Canvas2D performance stays fast under SwiftShader (`concurrency: 2`, cache decoded images/LUTs/SVGs once per bundle, never re-parse per frame).
+5. **Graceful deterministic offline fallback:** If an optional asset slot cannot be fetched (offline/rate-limited/invalid), the film never crashes or renders blank frames — it falls back deterministically to procedural generators (`/api/v1/generators/*`) or stylized fallback cards **and logs an explicit diagnostic** (`required: true` slots fail compilation clearly).
+6. **Mandatory license & attribution tracking:** Every external asset bound into a film records `{ provider, sourceUrl, license, author, attributionRequired, attributionText, fetchedAt, sha256 }` inside `ResolvedAssetManifest` and exports a sidecar `credits.json` + `credits.md`.
+7. **Zero hardcoded demo stories or brand assets in renderers:** Everything stays 100% generic, parameterized, and slot-driven.
+8. **Zero runtime secrets exposed to client:** Provider API keys stay server-side only (`process.env`).
 
 ---
 
-## 4. `.mv` v2 (`MV2`) Schema Blueprint
+## 3. Core Stage 2 Architecture
 
+```text
+  MV2 Film (abstract assets[] slots + non-destructive edit specs)
+          │
+          ▼
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │ 1. Semantic Slot Resolver (server/movenAssets/slotResolver.ts)      │
+  │    • Searches seed + Wasmer + zero-key live + procedural generators │
+  │    • Ranks by semantic relevance, aspect, minRes, duration, license,│
+  │      OkLab palette harmony, zero-key reliability                    │
+  │    • Falls back deterministically to generators when offline        │
+  └──────────────────────────┬──────────────────────────────────────────┘
+                             ▼
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │ 2. Content-Addressed Asset Locker (server/movenAssets/locker.ts)    │
+  │    • SHA-256 verified binary store under data/asset-locker/         │
+  │    • MIME sniff + byte caps + SVG sanitizer + ffprobe media probe   │
+  │    • Immutable manifest + license/attribution ledger + GC/LRU       │
+  │    • Serves local pinned URIs at GET /api/v1/locker/:sha256         │
+  └──────────────────────────┬──────────────────────────────────────────┘
+                             ▼
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │ 3. MVN2.3 Compiler + 16-Gate Auditor (compileMv2.ts + auditor.ts)   │
+  │    • Embeds ResolvedAssetManifest (sha256, dims, fps, dur, license) │
+  │    • Validates edit graphs, LUTs, fonts, audio stems, aspect crops  │
+  │    • Enforces 10 Stage 1 v2 gates + 6 new Stage 2 media gates       │
+  └──────────────────────────┬──────────────────────────────────────────┘
+                             ▼
+  ┌─────────────────────────────────────────────────────────────────────┐
+  │ 4. Unified Offline Media Runtime (Preview & Headless Export)        │
+  │    • AssetPreloader (delayRender/continueRender) for images/fonts/  │
+  │      SVGs/3D LUTs                                                   │
+  │    • Hybrid Layer Stack: Remotion <OffthreadVideo> (frame-locked)   │
+  │      + Canvas2D/SVG vector/morph/rig/kinetic compositor + LUT/FX    │
+  │    • Multi-track Audio Mixer (score + voice + music + ambience +    │
+  │      SFX + EQ/fades/J-L cuts/sidechain ducking -> -14/-16 LUFS)     │
+  └─────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 4. Schema Extensions (`MV2` Additive + `MVN2.3`)
+
+### 4.1 Extended `MvV2AssetSlot` (`src/engine/mv/v2/schema.ts`)
+Additive optional fields — 100% backward-compatible with Stage 1 v2 `MV2` files:
+- `kind`: widen cleanly to `'image' | 'video' | 'svg' | 'audio_music' | 'audio_sfx' | 'audio_ambience' | 'audio_voice' | 'font' | 'lut' | 'overlay' | 'displacement'`.
+- `constraints?`: `{ aspect?: '16:9'|'9:16'|'1:1'|'4:5'|'any'; minWidth?: number; minHeight?: number; minDurationSec?: number; requireAlpha?: boolean; commercialSafeOnly?: boolean; moodHex?: string; }`.
+- `preferredProviders?`: `string[]` (e.g., `['polyhaven', 'openverse-audio', 'wikimedia', 'local-generator']`).
+- `pinnedSha256?`: `string` (locks an exact asset version so re-compiles never drift!).
+- `license?`: `{ id: string; url?: string; author?: string; attributionRequired?: boolean; attributionText?: string; }`.
+
+### 4.2 Non-Destructive Media Edit Spec (`MediaEditSpec` on `MediaActorPayload`)
+Every visual edit is **pure data** evaluated identically at any frame `t`:
+- **Temporal (video):** `trimInSec`, `trimOutSec`, `playbackRate` (`0.25..4.0`), `loop`, `freezeAtSec?`, `holdFirstFrame?`, `holdLastFrame?`, `speedRamp?: MvV2Keyframe<number>[]`.
+- **Framing & Ken Burns:** `fit: 'cover' | 'contain' | 'fill'`, `crop?: { x, y, w, h }` (normalized `0..1`), `flipX?`, `flipY?`, `focalPoint?: { x, y }` (`0..1`), `kenBurns?: { fromZoom, toZoom, fromX, fromY, toX, toY, easing }`.
+- **Matte / Cutout / Mask:** `cornerRadius?`, `squircleExponent?`, `maskShape?: 'none' | 'circle' | 'squircle' | 'pill' | 'path'`, `maskPath?`, `chromaKey?: { colorHex, similarity, smoothness, spill }`, `alphaMatteAssetSlot?`.
+- **Color & Optical Grading:** `lutAssetSlot?`, `lutStrength?` (`0..1`), `grade?: { exposure, contrast, saturation, temperature, tint, highlights, shadows, vignette }`, `blurPx?`, `opacity?`, `blendMode?`.
+- **Device Mockup Composite:** `mockup?: { kind: 'phone' | 'laptop' | 'browser' | 'tablet'; frameColor?: string; bevel?: boolean; reflection?: boolean; }`.
+- **Displacement / Transition Texture:** `displacement?: { assetSlot: string; scalePx: number; progressTrack?: MvV2Keyframe<number>[] }`.
+
+### 4.3 Multi-Track Audio Stem Spec (`MvV2AudioStem` on `MvV2AudioSpec`)
+- `stems?: MvV2AudioStem[]`: `{ id, role: 'music' | 'ambience' | 'sfx' | 'voice', assetSlot, startSec, endSec?, trimInSec?, trimOutSec?, gainDb, pan, loop?, fadeInSec?, fadeOutSec?, jCutLeadSec?, lCutTrailSec?, eq?: { lowGainDb?, midGainDb?, highGainDb?, highPassHz?, lowPassHz? }, duckUnderVoice?: boolean }`.
+- `loudnessTargetLufs?: -14 | -16 | -23` (default `-14` web/product, `-16` mobile/social).
+- `exportStems?: boolean` (writes `master.wav`, `score.wav`, `voice.wav`, `music.wav`, `sfx.wav`).
+
+### 4.4 `ResolvedAssetManifest` (Embedded in `MVN2.3`)
 ```ts
-MvProgramV2 {
-  mv: 'MV2';
-  version: '2.0.0';
-  meta: { id, title, subtitle, author?, seed, aspect, fps, resolution, stage, mvsRef? };
-  color: { space: 'oklab' | 'oklch'; palette: Record<string, string>; grade?: ColorGradeSpec };
-  post: { grainAmount, vignette, bloom?: { threshold, strength, radius }, motionBlur?: { enabled, shutterAngle, samples } };
-  camera: CameraTrack25D; // continuous film-wide C² spline track: x,y,z,zoom,roll,fov,focusDepth,aperture,shake
-  beats: MvBeatMarker[];  // semantic markers linked to .mvs sceneIds (NOT opaque slide boxes!)
-  actors: MvActor[];      // persistent world entities: [enterSec, exitSec], parentId?, pivot, zDepth, blend, maskId?, payload, motion[], morphs[], secondary[]
-  matchLinks: MvMatchLink[]; // explicit cross-beat morphs & velocity handoffs
-  emitters: MvParticleEmitter[]; // deterministic fixed-dt particle/burst/blossom systems
-  audio: {
-    bpm, t0,
-    scoreEvents: ScoreNoteEvent[],
-    foleyHits: FoleyHitEvent[],
-    voiceTrack?: { ref, wordTimings?: WordTiming[] },
-    ducking?: { db, attackSec, releaseSec },
+export interface ResolvedAssetEntry {
+  slotId: string;
+  kind: MvV2AssetSlot['kind'];
+  sha256: string;
+  mimeType: string;
+  bytes: number;
+  localUri: string;           // `/api/v1/locker/<sha256>.<ext>` (preview) or `file://...` (headless export)
+  source: 'locker' | 'procedural' | 'inline' | 'fallback';
+  provider: string;
+  sourceUrl?: string;
+  width?: number;
+  height?: number;
+  durationSec?: number;
+  fps?: number;
+  hasAlpha?: boolean;
+  sampleRate?: number;
+  channels?: number;
+  fontFamily?: string;
+  sanitizedSvg?: string;      // for kind === 'svg' | 'overlay'
+  svgPaths?: string[];        // normalized morph/trim-ready SVG path `d` strings
+  license: {
+    id: string;
+    author?: string;
+    sourceUrl?: string;
+    attributionRequired: boolean;
+    attributionText?: string;
   };
-  exports: { format, quality, resolution, fps, includeAudio: true, sampleRate: 48000 };
+  fetchedAt: string;
 }
 ```
 
-**Backward compatibility:** `MV1` files continue to parse/validate and auto-migrate via `upgradeMv1ToMv2()` into continuous `MV2` actors — zero broken tests, zero dead files.
+### 4.5 `MVN2.3` Extension (`src/engine/mvn/schema.ts` & `compiler.ts`)
+- Bump `MVN_VERSION = '2.3.0'` (still reading `2.2.0`, `2.1.0`, `2.0.0`, and `MV1` cleanly!).
+- Add optional `resolvedAssets?: ResolvedAssetManifest`, `credits?: AssetCreditRecord[]`, and `mediaAuditMetrics?: MediaAuditMetrics`.
+- Checksum covers the **sorted `sha256` manifest** so swapping any bound image/video/LUT/audio file produces a **new deterministic `.mvn` checksum**!
 
 ---
 
-## 5. Deep Repo Integration Plan (Keep vs Upgrade vs Retire)
+## 5. Deep Subsystem Specifications (Work Packages `WP-S2-0` → `WP-S2-10`)
 
-### Keep & Reuse Directly
-- `src/engine/mvs/*` (script contract, parser, normalizer, serializer, golden fixtures)
-- `src/engine/mvn/hash.ts` (leaf deterministic FNV-1a checksum helper)
-- `src/engine/math/{affine,color,curves,spatial,spring}.ts` (OkLab/OkLCH, C² splines, analytical springs, spatial index)
-- `src/engine/audio/{score,soundDesign}.ts` (`MovenScoreBuilder`, patch/drum/foley definitions)
-- `server/render/router.ts` & Remotion headless browser setup
-- `Instruction/SKILLS_MVS.md` & `Instruction/TOOLS.md`
+### WP-S2-0 — Contracts, Hygiene & Pre-Flight Baseline
+- Audit & verify existing `server/movenAssets` tests + Stage 1 v2 tests pass before edits.
+- Archive or fix pre-existing orphaned `scripts/build_agi_audio.ts` only if needed for clean `tsc --noEmit` (confirm with tests; do not touch Stage 1 v2 behavior).
+- Extend `MV2` schema (`src/engine/mv/v2/schema.ts`), parser/validator (`parser.ts`), serializer (`serialize.ts`), and fluent DSL (`src/engine/mv/dsl.ts`) with `media()`, `mockup()`, `lut()`, `audioStem()`, `pinAsset()`, and `assetConstraints()`.
 
-### Upgrade Cleanly
-- `src/engine/mv/` → **`.mv` v2 (`MV2`) schema, fluent DSL, continuous compiler (`compileMv2.ts`), path/morph/rig/kinetic/physics primitives, beat-graph choreographer**
-- `src/engine/mvn/` → **`MVN2.2` schema extension** (baked actor splines, particle caches, audio WAV ref + envelope tables, anti-slideshow audit metrics)
-- `src/engine/render/` → **Hybrid 2.5D Compositor (`compositor.ts`), vector morph/trim renderer, articulated rig renderer, kinetic typography/cursor/counter renderer, OkLab lighting & bloom post-pass, temporal motion blur**
-- `src/engine/audio/` → **Offline 48 kHz PCM renderer (`offlineRender.ts`) + envelope extractor (`envelope.ts`)**
-- `src/remotion/` → **Multi-track `<Audio>` + canvas/SVG parity, studio `<MvnPlayer>` with beat markers, live audio waveform bar, velocity curve toggle, and play/scrub audio sync**
-- `server/render/exportService.ts` → **Real audio+video MP4/WebM export muxing + automated preview-vs-export frame hash verification**
-- `src/components/workspace/Stage1Workbench.tsx` → **Upgraded Stage 1 v2 workbench** (continuous actor track strip, audio waveform, motion-quality audit gates, `.mv` v2 DSL/JSON live inspector)
+### WP-S2-1 — Content-Addressed Asset Locker (`server/movenAssets/locker.ts`)
+- Disk store under `data/asset-locker/` (already gitignored via `data/`!):
+  - `blobs/<sha256-prefix>/<sha256>.<ext>` (atomic temp-write + rename).
+  - `index.json` (metadata, probes, ref counts, LRU last-accessed, license records, pinned flag).
+- Hard security & resource guards:
+  - Reuse `validateAllowlistedUrl` + `safeFetch` from `server/movenAssets/security.ts`.
+  - Allowlisted MIME types per kind (`image/png|jpeg|webp|svg+xml`, `video/mp4|webm|quicktime`, `audio/mpeg|wav|ogg|flac|mp4`, `font/woff2|ttf|otf`, `text/plain` for `.cube` LUTs).
+  - Magic-byte sniffing (reject mismatched extensions / disguised executables).
+  - Per-kind size ceilings (e.g., SVG 512 KB, LUT 4 MB, font 8 MB, image 25 MB, audio 40 MB, video 150 MB) + configurable total locker quota (`2 GB` default) with LRU eviction that **never** evicts `pinned: true` blobs.
+- Media probe via `ffprobe` (for video/audio: `width`, `height`, `fps`, `durationSec`, `codec`, `sampleRate`, `channels`, `hasAudio`) + pure-TS header probe for PNG/JPEG/WebP/SVG/WAV/TTF/WOFF2 when `ffprobe` is not applicable.
+- Local API routes mounted in `server/movenAssets/router.ts`:
+  - `POST /api/v1/locker/pin` (pin remote allowlisted URL, local upload, or procedural generator output → returns `ResolvedAssetEntry`).
+  - `GET /api/v1/locker/:sha256` (serves immutable bytes with `Cache-Control: public, max-age=31536000, immutable` + `ETag` + HTTP `Range` support for smooth video/audio scrubbing!).
+  - `GET /api/v1/locker` (list pinned/cached items, filter by `kind`, disk usage stats).
+  - `DELETE /api/v1/locker/:sha256` (unpin/evict safely when not referenced).
+  - `POST /api/v1/locker/upload` (local user media drag-drop upload with magic-byte sniff & size caps).
+  - `POST /api/v1/locker/gc` (evict expired unpinned blobs down to target bytes).
+- **Important:** Check `server.ts` so `Range` streaming works cleanly for video/audio scrubbing inside `<MvnPlayer>`.
 
-### Retire as Default Film Generator
-- `src/engine/mv/templates.ts` slideshow card layout (`SLOT + rule + eyebrow + headline + subtitle`) — replaced by `src/engine/mv/choreograph.ts` + parametric environment/rig/kinetic builders.
+### WP-S2-2 — SVG / Vector / Icon Sanitizer & Morph-Ready Ingest (`src/engine/assets/svgIngest.ts`)
+- Pure deterministic sanitizer (works in Node & browser, zero `DOMParser` dependency required in Node!):
+  - Strips `<script>`, `<style>` with `@import`/`url()`, `<foreignObject>`, `<iframe>`, `on*` event attributes, `javascript:`/`data:` URIs, external `href`/`xlink:href`.
+  - Parses `viewBox`, normalizes `<rect>`, `<circle>`, `<ellipse>`, `<line>`, `<polyline>`, `<polygon>`, and `<path>` into canonical centered SVG `d` strings.
+  - Exposes `ingestSvgToMv2Paths(rawSvg, { targetSize })` returning sanitized SVG markup + extracted `paths[]` ready to plug directly into Stage 1 v2's `flubber` morphing (`morphStates`) and `svg-path-properties` `trim` animations!
+- Also integrates brand/UI icon lookup from `server/movenAssets` (`visuals` icons) into one-line DSL calls: `film.iconActor('logo-mark', { assetSlot: 'brand-icon', morphTo: 'star4' })`.
 
----
+### WP-S2-3 — Semantic Slot Resolver & Ranking Engine (`server/movenAssets/slotResolver.ts` + `src/engine/assets/ranking.ts`)
+- Deterministic multi-criteria candidate scorer (`0..100`) — pure testable function in `src/engine/assets/ranking.ts`:
+  - Semantic keyword/tag overlap (`30 pts`)
+  - Aspect ratio match & orientation safety (`18 pts`)
+  - Resolution / bitrate floor compliance (`16 pts`)
+  - License safety (`commercialSafeOnly` hard filter; CC0/MIT/Apache/PD bonus `12 pts`)
+  - Duration fit for video/audio clips (`10 pts`)
+  - Zero-key & offline-reliability score (`8 pts`)
+  - OkLab palette harmony match when dominant color available (`6 pts`)
+- Resolution cascade per slot:
+  1. Existing `pinnedSha256` in locker (instant offline hit).
+  2. Local uploaded / curated user asset matching slot.
+  3. Live/hydrated `server/movenAssets` index (`searchIndex` + optional `wasmerBridge` + zero-key `liveProviders` with timeout & retry budget).
+  4. Procedural deterministic generator (`/api/v1/generators/{lut,background,overlay,noise,displacement,pattern,sfx}`).
+  5. Explicit fallback descriptor (warning if optional; hard error if `required: true`).
+- Route: `POST /api/v1/resolve-slots` (accepts `{ mv2, includeLive?, commercialSafeOnly?, offlineOnly? }` → returns `{ resolvedAssets, updatedMv2, diagnostics, credits }`).
+- Cache resolver results deterministically so re-running resolves identical pinned assets unless `forceRefresh: true`.
 
-## 6. Work Packages (Execution Sequence)
+### WP-S2-4 — 3D `.cube` LUT Parser, Displacement & Optical Overlay Engine (`src/engine/render/lut.ts` + `postFx.ts`)
+- Pure TS `.cube` 3D LUT parser (`parseCubeLut(text)`) supporting `LUT_3D_SIZE` (`17`, `33`, `65`), `DOMAIN_MIN`, `DOMAIN_MAX`, caching parsed `Float32Array` tables by `sha256`.
+- Fast trilinear 3D lookup function (`applyLut3dToImageData(imageData, lut, strength)`) with optional downsampled offscreen buffer for smooth live preview and full-res apply during export.
+- Per-clip deterministic color grade helper (`applyColorGradeToCanvas`) supporting `exposure`, `contrast`, `saturation`, `temperature`, `tint`, `highlights`, `shadows`.
+- Optical overlay & displacement pipeline wiring `/api/v1/generators/overlay/*.svg`, `noise.svg`, and `displacement/*.svg` cleanly into `postFx.ts` with blend modes (`screen`, `overlay`, `soft-light`, `multiply`).
+- **Performance rule:** Skip pixel readback (`getImageData`) whenever `lutStrength === 0` and no chroma-key/grade pixel pass is requested, so Stage 1 v2 vector-only scenes retain full 10× SwiftShader speed!
 
-| WP | Focus | Key Files | Automated Verification |
-|---|---|---|---|
-| **WP-V2-0** | Dependencies (`flubber`, `svg-path-properties`, `@types/*` if needed) + baseline lock | `package.json` | Install + clean build |
-| **WP-V2-1** | `.mv` v2 (`MV2`) schema, parser, validator, serializer, `MV1 → MV2` migration | `src/engine/mv/v2/{schema,parser,serialize,migrate}.ts` | Unit tests: schema, cross-beat refs, determinism scan, migration |
-| **WP-V2-2** | Pro Physics & Math Upgrade (C² velocity-matched splines, anticipation/overshoot/settle, volume-preserving squash-stretch, 2-bone IK, 12 fps boil, 2.5D perspective camera, OkLab ramp helpers) | `src/engine/mv/primitives/{splines,physics,ik,boil,camera25d,colorOklab}.ts` | Pure math unit tests (velocity continuity, volume conservation, deterministic repeatability) |
-| **WP-V2-3** | Vector Path, Morphing, Trim-Path & Squircle Engine | `src/engine/mv/vector/{paths,morph,trim,squircle,parametric}.ts` | Unit tests: morph endpoints exact, trim bounds `[0..1]`, zero NaN |
-| **WP-V2-4** | Kinetic Typography, Live Cursor, Counter, Waveform & Rig Engine | `src/engine/mv/actors/{kineticText,cursor,counter,waveform,rig}.ts` | Unit tests: typing/deletion timeline, tabular counter formatting, blink/expression blend |
-| **WP-V2-5** | Deterministic Particle / Burst / Deflect / Botanical / Connector Engine (fixed-dt pre-baked) | `src/engine/mv/physics/{particles,deflect,botanical,ribbon}.ts` | Unit tests: seek-order invariance (frame 500 evaluated cold === evaluated sequentially) |
-| **WP-V2-6** | Offline 48 kHz PCM Audio/Foley Renderer & Frame Envelope Extractor | `src/engine/audio/{offlineRender,envelope,foleySynth}.ts` | Unit tests: valid RIFF/WAV header, deterministic SHA-256 PCM bytes, RMS envelope alignment |
-| **WP-V2-7** | Continuous `MV2` Render Plan Compiler + `MVN2.2` Upgrade + Anti-Slideshow Auditor | `src/engine/mv/v2/compileMv2.ts`, `src/engine/mvn/{schema,compiler,auditor}.ts` | Compiler rejects static holds >1.2s, rest cuts, missing match-links; double-compile checksum exact |
-| **WP-V2-8** | Hybrid 2.5D Compositor, Lighting, Masks, Bloom, Grain, Grade & Temporal Motion Blur | `src/engine/render/{compositor,drawActors,drawWorld,postFx,motionBlur}.ts` | Mock/real pixel hash determinism tests, OkLab gradient check, safe fallbacks |
-| **WP-V2-9** | Fluent Authoring DSL + Parametric World Modules + Continuous Beat-Graph Choreographer (retiring slideshow `templates.ts`) | `src/engine/mv/dsl.ts`, `src/engine/mv/worlds/*.ts`, `src/engine/mv/choreograph.ts` | Compiles all 4 `.mvs` fixtures into non-slideshow continuous `MV2` films passing ALL anti-slideshow audit gates |
-| **WP-V2-10** | Remotion Audio+Video Bridge, Studio Workbench Upgrade & AI Authoring Specs (`SKILLS_MV2.md`, DSL fixtures) | `src/remotion/*`, `server/render/exportService.ts`, `Stage1Workbench.tsx`, `Instruction/SKILLS_MV2.md` | Live audio+video export verified via `ffprobe` (`h264` + `aac`); browser verification passes with 0 errors |
+### WP-S2-5 — Real-Media Rendering, Preloading & Non-Destructive Edit Execution
+- **Deterministic Asset Preloader (`src/remotion/assetPreloader.ts`):**
+  - Preloads all `resolvedAssets` required by the current bundle using Remotion's `delayRender()` / `continueRender()` (with clear timeout diagnostics!).
+  - Loads custom webfonts via `FontFace` API and verifies `document.fonts.ready` before frame 0 renders!
+  - Decodes `image` and `svg` assets into an in-memory map keyed by `sha256` (zero per-frame allocations).
+  - Parses `.cube` LUTs once per `sha256`.
+- **Real Image & SVG Media Renderer (`src/engine/render/drawMedia.ts`):**
+  - Replaces stubbed `drawMediaFallbackActor()` when a resolved asset exists (keeps stylized fallback when unresolved).
+  - Executes full `MediaEditSpec`: `crop`, `fit: cover|contain|fill`, `flipX/Y`, **focal-point Ken Burns** (`focalPoint` anchored smoothly across camera zoom so faces/subjects never clip!), squircle/circle/path masks, chroma-key (HSV/YCbCr distance + spill suppression), `.cube` LUT, color grade, and soft rim/shadow.
+  - Supports **animated device mockup framing** (`phone`, `laptop`, `browser`, `tablet`) compositing live images OR video plates seamlessly inside the screen aperture with optional subtle glass sheen!
+- **Frame-Accurate Video Track Compositor (`src/remotion/VideoLayerStack.tsx` + `MvnComposition.tsx`):**
+  - Renders resolved `mediaKind === 'video'` actors via Remotion `<OffthreadVideo>` (guaranteeing exact frame-accurate seeking in headless Chromium export AND smooth scrubbing in Player — zero dropped/desynced video frames!).
+  - Applies exact deterministic `trimInSec`, `trimOutSec`, `playbackRate`, `loop`, `freezeAtSec`, perspective/camera transform, crop/mask/clip-path, blend mode, opacity, and CSS/SVG color-grade filter synchronized identically to the Canvas2D world layer!
+  - Proper Z-layering: supports background video plates (`zDepth < 0`), hero video plates (`zDepth ≈ 0`), and foreground wipes/HUD layers above video (`zDepth > 0`) via sandwich compositing or split canvas passes (`bgCanvas` → `<OffthreadVideo>` layers → `fgCanvas`).
 
----
+### WP-S2-6 — Editorial Media Grammar & Real-Footage Continuity Actors
+- **Dynamic Split-Screen / Bento / PiP Grid Actor (`media_grid`):** animated divider splits (`2-up`, `3-up`, `bento-4`, `pip`) where each cell holds a live `media` slot with synchronized mask wipes & subtle independent Ken Burns motion.
+- **Tracked Callout & Subject Pin:** connects Stage 1 v2's trim-path leader line directly onto a media actor's normalized `(focalPoint.x, focalPoint.y)` coordinates across Ken Burns zoom & camera parallax!
+- **Real-Media Match Transitions:** extend `match_morph` / `object_wipe` / `iris_portal` / `luminance_bloom` to work across **video↔vector**, **image↔image**, and **mockup↔fullscreen** transitions (e.g., expanding a phone screen mockup smoothly into full-bleed B-roll!).
+- **Caption Track Importer & Renderer:** ingest `.srt`/`.vtt` cues from `/api/v1/generators/captions` or voiceover `wordTimings[]` into synchronized kinetic word-highlight captions obeying `caption-readability` safe zones.
 
-## 7. Quantitative Anti-Slideshow Audit Gates (Compiled Into `.mvn`)
+### WP-S2-7 — Multi-Track Audio Mixer, Sidechain Ducking & LUFS Mastering (`src/engine/audio/mixer.ts` + `exportService.ts`)
+- Pure deterministic Node/TS multi-track audio engine (48 kHz stereo float32 → soft-limited 16/24-bit WAV):
+  - Decodes bound external audio stems (`wav` natively in pure TS; `mp3`/`ogg`/`flac`/`m4a` via `ffmpeg` decode pipe to 48 kHz f32le PCM cached in locker!).
+  - Supports **trimIn/trimOut**, **seamless loop crossfades**, **J-cuts & L-cuts**, **linear/equal-power fadeIn/fadeOut**, **3-band biquad EQ** (high-pass, low/mid/high shelf/peak), **stereo pan**, and **RMS-linked sidechain ducking** (music & ambience dip smoothly whenever `voice` stem is active).
+  - Measures integrated **ITU-R BS.1770 LUFS** and applies deterministic gain normalization + true-peak ceiling limiter (`-1.0 dBTP`) to target `-14 LUFS` (web/product) or `-16 LUFS` (mobile/social).
+  - Re-runs `extractAudioEnvelopes()` on the **final mastered mix** so Stage 1 v2's waveform/equalizer/bloom actors pulse accurately to the real combined music + voice + SFX!
+- Optional isolated stem export (`master.wav`, `score.wav`, `music.wav`, `ambience.wav`, `sfx.wav`, `voice.wav`).
+- `server/render/exportService.ts` muxes the mastered 48 kHz stereo mix into H.264 + AAC 192 kbps MP4 (`-movflags +faststart`) or VP8 + Opus WebM, **and** verifies `ffprobe` streams + duration parity + writes `credits.json` / `credits.md` beside the export!
 
-Every `MV2` film is **automatically scored and blocked on fail**:
+### WP-S2-8 — `MVN2.3` Compiler Upgrade & 16-Gate Quality Auditor
+- Extend `src/engine/mvn/schema.ts`, `compiler.ts`, and `src/engine/mv/v2/compileMv2.ts`:
+  - Compile `MV2` + `ResolvedAssetManifest` → `MVN2.3` (checksum includes all pinned asset `sha256` hashes + edit specs + audio stem hashes).
+  - Backward-compatible read of `MVN2.2`, `MVN2.1`, `MVN2.0`, and `MV1`.
+  - Add `--offline` export bundle packager helper (`packPortableMvnBundle`) for self-contained portable renders.
+- Extend `src/engine/mvn/auditor.ts` with **6 new quantitative Stage 2 media gates** (total **16 gates** = 10 Stage 1 v2 + 6 Stage 2):
 
-| Gate | Threshold | Why It Kills Slideshows |
+| New Gate | Threshold / Rule | Failure Mode Prevented |
 |---|---|---|
-| `frame0-iconic` | Intentional pre-rolled foreground actor visible at `t=0` | Thumbnail is a living poster |
-| `zero-dead-hold` | Max static visual-delta window `≤ 1.2 s` (excl. closing hold drift) | Guarantees alive, breathing frames |
-| `velocity-continuity` | Camera/actor velocity pop at non-whip cuts below threshold | Eliminates stop-start slide cuts |
-| `shared-element-bridge` | `≥ 1` persistent actor or `matchLink` across narrative transitions (for continuous style) | Forces morphing continuity |
-| `vector-craft-ratio` | Film uses dynamic paths/rigs/kinetic reveals/parallax (not bare text cards) | Rejects template decks |
-| `depth-plane-check` | `≥ 2` distinct `zDepth` planes in spatial beats | Real 2.5D parallax & space |
-| `audio-sync-present` | Non-silent synthesized or supplied audio track + ≥1 hit/beat lock | Kills silent hollow exports |
-| `caption-readability` | Wrap-safe, high OkLab contrast, zero meaning-breaking truncation | Phone-ready legibility |
-| `closing-hold` | Final lockup settles & holds `≥ 3.0 s` with subtle micro-drift | Earned finish |
-| `preview-export-parity` | Frame hashes at `start/25%/50%/75%/end` + audio duration match identically | Zero surprise exports |
+| `asset-manifest-pinned` | 100% of `required: true` slots resolve to verified local `sha256` blobs (no unresolved URLs) | Broken images / offline export failures |
+| `license-attribution-complete` | Every external bound asset carries license ID + author/URL when required; `commercialSafeOnly` enforced | Copyright / missing credits |
+| `media-resolution-floor` | Bound images/videos meet stage floor (e.g., `≥ 0.8×` display box size after Ken Burns crop/zoom) | Blurry/pixelated upscaled footage |
+| `video-fps-duration-fit` | Video clip trimmed span covers slot duration (or explicitly sets `loop`/`freezeAtSec`) | Black tail frames / frozen accidental ends |
+| `audio-lufs-headroom` | Mastered mix integrated loudness within `±1.5 LU` of target (`-14`/`-16 LUFS`) and true peak `≤ -0.5 dBTP` | Quiet or clipping mixes |
+| `zero-network-at-render` | Zero `http://`/`https://` URIs remain inside compiled `renderPlanV2` / `resolvedAssets` at export time | Flaky CDN / non-deterministic renders |
+
+### WP-S2-9 — Studio Assets Browser, Slot Binding & Non-Destructive Clip Editor UI
+- Build **`src/components/workspace/AssetLibraryPanel.tsx`** wired into the existing workspace `Assets` nav view (keeping Moven's calm cream & forest-green editorial design language — zero clutter, zero dark-neon slop!):
+  - Live search bar + category/kind tabs (`All`, `Images`, `Video`, `Vectors/SVG`, `Audio/SFX`, `LUTs`, `Fonts`, `Locker`).
+  - Provider health & Wasmer sync indicator (clean minimal status line, no noisy telemetry).
+  - Drag-and-drop **local media upload** (`/api/v1/locker/upload`).
+  - Instant asset preview (image thumb, SVG preview, waveform audio preview, `.cube` color swatch ramp) + one-click **Pin to Locker** & **Bind to Active Slot**.
+  - License & attribution summary badge + downloadable `credits.md` / `credits.json`.
+- Upgrade **`src/components/workspace/Stage1Workbench.tsx`** (preserving all Stage 1 v2 controls!):
+  - Add **"Slots"** inspector tab showing every `MV2` asset slot (`pinned` / `procedural` / `fallback`), one-click **Auto-Resolve All Slots**, swap/upload/unpin actions.
+  - Add compact **Non-Destructive Clip Controls** for the selected `media` slot: trim in/out, playback speed, fit/crop, **interactive focal-point picker**, `.cube` LUT selector + strength slider, exposure/contrast/saturation, chroma-key toggle, audio stem gain/ducking/fades.
+  - Display **16 Audit Gates** (grouped cleanly: `Motion & Continuity (10)` + `Media, Audio & Licensing (6)`).
+  - Add `credits.md` export alongside `.mvs`, `.mv`, `.mvn`, `.wav`, and `Export MP4`.
+
+### WP-S2-10 — AI Agent Tool Contracts & Authoring Spec (`Instruction/SKILLS_ASSETS.md`)
+- Register Stage 2 asset tools cleanly in `server/tools/registry.ts` (if exposed to agents) with parity tests matching `Instruction/TOOLS.md`:
+  - `search_assets`, `resolve_asset_slots`, `pin_asset`, `inspect_locker`.
+- Author **`Instruction/SKILLS_ASSETS.md`** teaching AI directors how to:
+  - Declare abstract `assets[]` slots instead of hardcoding URLs.
+  - Choose authentic photography/B-roll vs vector/procedural art by `purpose` and `motionStyle`.
+  - Apply focal-point Ken Burns, LUT color matching, device mockups, J/L cuts, narration ducking, and SVG icon morphs.
+  - Honor licensing rules (`commercialSafeOnly`, attribution export).
+- Add a real-media Stage 2 fixture pair under `Instruction/Fixtures/` (e.g., `documentary-media.mv` + `product-media.mv` using local/procedural fallback-safe slots).
 
 ---
 
-## 8. Flagship Acceptance Proof (Stage 1 v2 Exit — Real Cinema, Zero Slideshow!)
+## 6. Execution Order & Milestones
 
-Before Stage 1 v2 is declared complete, **two genuinely distinct, full continuous films** must be authored purely through `.mvs` + `.mv` v2 DSL (ZERO renderer story branches!), compiled to `.mvn`, previewed in Studio, and headlessly exported via Remotion with **synced H.264 video + 48 kHz AAC audio**:
-
-1. **Proof A — Flagship Product Motion Ad (`archive/stage1-v2-proof/product-ad/`):**
-   Demonstrates *every* Nuzz-caliber craft element in one seamless ~35–45 s continuous film (original concept, not copied text/brand):
-   - Typewriter + backspace edits + live collaborator cursor tag
-   - Cursor morphing into twin glowing dots → articulated geometric duo mascot
-   - Expanding focus pill → full-screen wipe → rolling minute ruler (`5 → 35 → 50`) bending into radial countdown dial
-   - Iris zoom into a layered dusk-to-night illustrated room (lamp cone lighting, window sky dome, trim-path growing botanical vine & glowing blossom particles, sleeping silhouette/prop)
-   - Physics burst of floating glowing distraction bubbles deflected by articulated arm swipe (squash & stretch + motion blur!)
-   - Camera pull-back to parallax multi-window night skyline + glowing spring tether bridge across windows
-   - Twin bars morphing into live **audio-synced equalizer waveform** (`1 → 3 → 8 → 30`)
-   - Dark reversal snap (`11:58 PM`) → dramatic entrance slam → sunrise bloom climax with leaping mascot
-   - Morph directly into crisp brand wordmark lockup with settle bounce & **real synthesized marimba/pad/foley soundtrack muxed into MP4**.
-2. **Proof B — Editorial / Documentary Continuity Film (`archive/stage1-v2-proof/documentary/`):**
-   Proves the engine is **100% general-purpose** (not hardcoded to Proof A): OkLab dusk/dawn palette shifts, focal-point parallax framing, animated trim-path diagram/annotation callouts, crisp editorial kinetic typography, atmospheric grain, gentle ambient pad/chime score, and smooth match-cuts.
-
-**Required Proof Artifacts for each:**
-- `film.mvs`, `film.mv` (DSL source + serialized `MV2`), `film.mvn` (`MVN2.2`), `score.wav`, `film-export.mp4` (`ffprobe` verified: `h264` + `aac`, duration, fps, resolution)
-- `contact-sheet.png` (frames sampled every ~1.0 s showing undeniable continuous visual evolution — zero slide repetition!)
-- `proof-report.json` (double-compile checksum match, round-trip match, cold-vs-sequential seek hash match, all 10 anti-slideshow audit gates **passing**)
+| Phase | Work Package | Exit Check |
+|---|---|---|
+| **Phase 0** | `WP-S2-0` — Contracts, DSL helpers, baseline check | Stage 1 v2 tests green + schema compiles |
+| **Phase 1** | `WP-S2-1` — Content-addressed Asset Locker + upload + Range streaming | Unit tests: atomic pin, SHA-256 verify, MIME sniff, SSRF reject, LRU eviction |
+| **Phase 2** | `WP-S2-2` — SVG Sanitizer & Morph-Ready Path Ingest | Unit tests: strips `<script>`/`on*`/`foreignObject`, extracts valid morphable paths |
+| **Phase 3** | `WP-S2-3` — Semantic Slot Resolver & Ranking Engine | Unit tests: deterministic ranking, license filter, offline procedural fallback |
+| **Phase 4** | `WP-S2-4` — 3D `.cube` LUT Parser, Grade & Optical Overlays | Unit tests: `.cube` parse, trilinear accuracy, zero overhead when disabled |
+| **Phase 5** | `WP-S2-5` — Preloader, Real Image/SVG/Mockup Renderer & `<OffthreadVideo>` Stack | Determinism hash tests + real image/video frame seek verification |
+| **Phase 6** | `WP-S2-6` — Editorial Media Grids, Tracked Callouts, Captions & Match Transitions | Unit tests: Ken Burns focal lock, grid cells, SRT/VTT sync |
+| **Phase 7** | `WP-S2-7` — Multi-Track Audio Mixer, Sidechain Ducking & LUFS Mastering | Unit tests: J/L cuts, ducking dip, `-14/-16 LUFS`, valid 48 kHz WAV + stems |
+| **Phase 8** | `WP-S2-8` — `MVN2.3` Compiler + 16-Gate Auditor + Offline Bundle | Unit tests: double-compile checksum, swaps invalidate hash, all 6 new gates catch bad inputs |
+| **Phase 9** | `WP-S2-9` — Studio Assets Browser + Slot & Non-Destructive Edit UI | Playwright CLI desktop (`1440×900`) & mobile (`390×844`) — 0 errors/warnings |
+| **Phase 10** | `WP-S2-10` — Tool Contracts, `SKILLS_ASSETS.md` & Dual Flagship Proofs | Both real-media MP4s + `credits.md` + contact sheets verified + `16/16` audit pass |
 
 ---
 
-## 9. Explicit Boundaries (Deferred to Stages 2–3)
+## 7. Flagship Stage 2 Acceptance Proofs (`archive/stage2-proof/`)
 
-- **Stage 2:** 10k+ external asset catalog indexing, search, download, caching, non-destructive video/image editing tools, and slot binding.
-- **Stage 3:** Full cloud export matrix, batch delivery packaging, team review/commenting rooms, and multi-variant polish.
-- **Optional Three.js / glTF 3D layer:** Deferred unless an explicit 3D scene requirement is approved later.
+Before Stage 2 is declared complete, author and export **two real-media continuous films** purely through `MV2` slots + `resolve-slots` + `locker` + `MVN2.3` (zero hardcoded URLs or story branches in renderers!):
+
+1. **Proof A — Real-Media Product Launch Ad (`archive/stage2-proof/product-media/`):**
+   - High-res pinned photography & B-roll video plate composited inside an animated **device mockup** (`laptop`/`phone`), transitioning via `object_wipe` / `iris_portal` straight into full-bleed motion.
+   - Real fetched & sanitized **SVG brand/UI icon** morphed with `flubber` + `trim-path`.
+   - Real `.cube` 3D LUT color grade + optical light-leak overlay.
+   - Mixed audio: Stage 1 v2 procedural score + pinned external/generated ambience & SFX mastered to **`-14 LUFS`** (`master.wav` + stems).
+2. **Proof B — Archival Editorial Documentary (`archive/stage2-proof/documentary-media/`):**
+   - Multiple high-res stills with subject-locked **focal-point Ken Burns** + dynamic **split-screen / bento grid** reveal.
+   - Real B-roll clip trimmed + speed-ramped cleanly to fit the beat + **tracked callout pin** with trim-path leader line.
+   - Spoken/simulated **voice track** with sidechain-ducked music bed & J/L cut ambience + synced `.vtt` captions.
+   - Full **`credits.json` + `credits.md`** attribution ledger generated automatically.
+
+**Required artifacts per proof:**
+- `film.mv`, `film.mvn` (`MVN2.3`), `resolved-manifest.json`, `credits.json`, `credits.md`, `master.wav`, `film.mp4` (`ffprobe` verified: `h264` + `aac` 48 kHz stereo), `contact-sheet.png` (visually inspected — zero black frames, zero pixelated crops, zero overlaps, zero slideshow cards), `proof-report.json` (`16/16` audit gates passing, double-compile checksum match, zero-network offline export verified!).
 
 ---
 
-## 10. Approval Gate
+## 8. Explicit Boundaries (Deferred to Stage 3)
 
-**Awaiting your explicit approval of this `Plan.md` and `TODO.md` before modifying any engine, renderer, audio, or studio source files.**
+- Cloud render farm / distributed export matrix (`4K`/`8K` batch queues, multi-aspect batch zips, CDN upload).
+- Team review & commenting rooms, auth/multi-tenant cloud persistence, billing.
+- Optional Three.js / `@remotion/three` 3D glTF/HDRI scene plugin (PolyHaven resolver already exists in `server/movenAssets/` ready for Stage 3).
+- Full generative AI video/image synthesis integrations (outside deterministic local/free stock & procedural asset binding).
