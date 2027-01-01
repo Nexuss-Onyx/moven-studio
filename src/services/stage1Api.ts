@@ -1,8 +1,8 @@
 /**
- * Client-side Stage 1 Film Pipeline Service (`.mvs -> .mv -> .mvn` + Remotion export jobs)
+ * Client-side Stage 1 v2 Film Pipeline Service (`.mvs -> .mv v2 -> .mvn v2.2` + WAV audio + Remotion export jobs)
  *
  * Uses pure deterministic local modules for instant offline authoring/preview AND
- * supports server-side `/api/render/*` compilation, validation, and headless export.
+ * supports server-side `/api/render/*` compilation, validation, and headless audio+video export.
  */
 
 import {
@@ -18,14 +18,15 @@ import {
 } from '../engine/mvs';
 import {
   buildMvFromMvs,
-  parseMv,
   serializeMv,
   type MvAspectRatio,
   type MvBuildDecisions,
   type MvProgram,
 } from '../engine/mv';
+import { buildMv2FromMvs } from '../engine/mv/choreograph';
+import { serializeMv2, type MvProgramV2, type MvV2MotionStyle } from '../engine/mv/v2';
 import {
-  compileMvToMvn,
+  compileMv2ToMvn,
   deserializeMvn,
   serializeMvn,
   type CompiledMvnFile,
@@ -33,15 +34,18 @@ import {
   type ResolutionId,
 } from '../engine/mvn';
 
-const STORAGE_MVN_KEY = 'moven_stage1_compiled_mvn_v1';
+const STORAGE_MVN_KEY = 'moven_stage1_compiled_mvn_v2';
 
 export interface Stage1ArtifactBundle {
   mvs: MvsDocument;
   serializedMvs: string;
   mv: MvProgram;
   serializedMv: string;
+  mv2: MvProgramV2;
+  serializedMv2: string;
   mvn: CompiledMvnFile;
   serializedMvn: string;
+  audioWavBytes?: Uint8Array;
   diagnostics: Array<{ level: 'error' | 'warning' | 'info'; code: string; message: string }>;
 }
 
@@ -70,7 +74,6 @@ export function getGoldenMvsFixture(key: GoldenMvsFixtureKey): MvsDocument {
 
 /**
  * Create a clean, content-driven `.mvs` document from a freeform user brief.
- * Zero hardcoded demo stories or brand names.
  */
 export function buildMvsFromBrief(input: {
   brief: string;
@@ -110,7 +113,6 @@ export function buildMvsFromBrief(input: {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '') || 'untitled-film';
 
-  // Split idea cleanly into meaningful opening / development / resolve sentences
   const sentences = idea
     .split(/(?<=[.!?])\s+/)
     .map((s) => s.trim())
@@ -118,7 +120,7 @@ export function buildMvsFromBrief(input: {
 
   const hookText = sentences[0] || idea;
   const buildText =
-    sentences[1] || 'Every detail is shaped around the core idea with clarity and measured pacing.';
+    sentences[1] || 'Every detail moves in one continuous world with measured pacing.';
   const resolveText =
     sentences[2] || `${derivedTitle}.`;
 
@@ -136,7 +138,7 @@ export function buildMvsFromBrief(input: {
     intent: {
       method,
       purpose,
-      toneKeywords: ['clear', 'intentional', 'calm', 'crafted'],
+      toneKeywords: ['clear', 'continuous', 'cinematic', 'crafted'],
       corePromise: hookText,
       emotionalArc: 'Opening hook -> grounded development -> clear resolved landing.',
     },
@@ -154,7 +156,7 @@ export function buildMvsFromBrief(input: {
           headline: derivedTitle,
           subtitle: hookText.length <= 68 ? hookText : '',
         },
-        visualIntent: 'Clean intentional opening frame with readable focal typography.',
+        visualIntent: 'Continuous 2.5D opening world with kinetic hero typography.',
         pauseIntent: 'thought_settle',
         emphasis: 'steady',
         assetHints: [
@@ -170,7 +172,7 @@ export function buildMvsFromBrief(input: {
           headline: 'Core Focus',
           subtitle: buildText.length <= 72 ? buildText : '',
         },
-        visualIntent: 'Structured architectural composition developing the central subject.',
+        visualIntent: 'Depth-layered progression with parallax skyline and ambient glow.',
         pauseIntent: 'breath_catch',
         emphasis: 'warm',
         assetHints: [
@@ -184,9 +186,9 @@ export function buildMvsFromBrief(input: {
         narration: { spokenText: resolveText, displayText: resolveText },
         onScreenText: {
           headline: derivedTitle,
-          subtitle: 'Compiled deterministically with Moven Stage 1',
+          subtitle: 'Continuous motion · Moven Stage 1 v2',
         },
-        visualIntent: 'Balanced closing frame with generous breathing room and extended hold.',
+        visualIntent: 'Balanced closing frame with sunrise bloom and extended hold.',
         pauseIntent: 'landing_hold',
         emphasis: 'warm',
         assetHints: [],
@@ -206,8 +208,17 @@ export function buildMvsFromBrief(input: {
   };
 }
 
+function mapMotionStyleV2(style?: MvBuildDecisions['motionStyle'], purpose?: MvsPurpose): MvV2MotionStyle {
+  if (style === 'editorial') return 'kinetic_editorial';
+  if (style === 'atmospheric') return 'atmospheric_story';
+  if (style === 'geometric') return 'clean_geometric';
+  if (purpose === 'documentary') return 'atmospheric_story';
+  if (purpose === 'lesson_lecture') return 'clean_geometric';
+  return 'optimistic_daylight';
+}
+
 /**
- * Pure local synchronous compilation pipeline: `.mvs` -> `.mv` -> `.mvn`.
+ * Pure local synchronous compilation pipeline: `.mvs -> .mv v2 -> .mvn v2.2` (+ synthesized stereo WAV stem).
  */
 export function compileStage1Local(
   mvsInput: string | MvsDocument,
@@ -228,22 +239,21 @@ export function compileStage1Local(
 
   const mvs = parsedMvs.document;
   const mv = buildMvFromMvs(mvs, decisions);
-  const checkedMv = parseMv(mv);
-  if (!checkedMv.ok || !checkedMv.program) {
-    return {
-      ok: false,
-      stage: 'mv',
-      diagnostics: checkedMv.diagnostics.map((d) => ({
-        level: d.level,
-        code: d.code,
-        message: `[${d.path}] ${d.message}`,
-      })),
-    };
-  }
-
-  const compiled = compileMvToMvn(checkedMv.program, {
-    scriptRef: { id: mvs.id, version: mvs.version, title: mvs.title },
+  const mv2 = buildMv2FromMvs(mvs, {
+    aspect: decisions?.aspect ?? '16:9',
+    fps: decisions?.fps ?? 30,
+    resolution: decisions?.resolution ?? '480p',
+    bpm: decisions?.bpm ?? 108,
+    seed: decisions?.seed ?? 2027,
+    motionStyle: mapMotionStyleV2(decisions?.motionStyle, mvs.intent.purpose),
+    stage: decisions?.stage ?? 'final',
   });
+
+  const compiled = compileMv2ToMvn(mv2, {
+    scriptRef: { id: mvs.id, version: mvs.version, title: mvs.title },
+    audioSampleRate: 24000,
+  });
+
   if (!compiled.ok || !compiled.bundle) {
     return {
       ok: false,
@@ -257,10 +267,13 @@ export function compileStage1Local(
     artifacts: {
       mvs,
       serializedMvs: serializeMvs(mvs),
-      mv: checkedMv.program,
-      serializedMv: serializeMv(checkedMv.program),
+      mv,
+      serializedMv: serializeMv(mv),
+      mv2,
+      serializedMv2: serializeMv2(mv2),
       mvn: compiled.bundle,
       serializedMvn: serializeMvn(compiled.bundle),
+      audioWavBytes: compiled.audioArtifact?.wavBytes,
       diagnostics: compiled.diagnostics,
     },
   };

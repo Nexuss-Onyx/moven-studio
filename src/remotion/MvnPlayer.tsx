@@ -7,6 +7,8 @@ import {
   Pause,
   Play,
   RotateCcw,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import type { CompiledMvnFile, ResolutionId } from '../engine/mvn/schema';
 import { MvnComposition } from './MvnComposition';
@@ -17,6 +19,7 @@ export interface MvnPlayerProps {
   resolution?: ResolutionId;
   fps?: number;
   initialShowSafeZones?: boolean;
+  audioWavBytes?: Uint8Array;
   onFrameChange?: (frame: number, timeSec: number) => void;
 }
 
@@ -38,36 +41,94 @@ export function MvnPlayer({
   resolution,
   fps: fpsOverride,
   initialShowSafeZones = false,
+  audioWavBytes,
   onFrameChange,
 }: MvnPlayerProps) {
   const playerRef = useRef<PlayerRef | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const [currentFrame, setCurrentFrame] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(false);
   const [showSafeZones, setShowSafeZones] = useState(initialShowSafeZones);
 
   const fps = fpsOverride ?? bundle.exportProfile?.fps ?? bundle.program.defaultFps ?? 30;
-  const duration = bundle.renderPlan?.duration ?? bundle.program.duration;
+  const duration = bundle.renderPlanV2?.duration ?? bundle.renderPlan?.duration ?? bundle.program.duration;
   const durationInFrames = useMemo(() => computeFrameCount(duration, fps), [duration, fps]);
-  const aspect = bundle.renderPlan?.aspect ?? bundle.program.aspect ?? '16:9';
+  const aspect = bundle.renderPlanV2?.aspect ?? bundle.renderPlan?.aspect ?? bundle.program.aspect ?? '16:9';
   const dims = useMemo(
     () => resolveOutputDimensions(aspect, resolution ?? '720p'),
     [aspect, resolution]
   );
 
-  const scenes = bundle.renderPlan?.scenes ?? [];
+  // Create object URL for live synthesized WAV playback
+  const audioUrl = useMemo(() => {
+    if (!audioWavBytes || audioWavBytes.length < 44) return null;
+    const copy = new Uint8Array(audioWavBytes.byteLength);
+    copy.set(audioWavBytes);
+    const blob = new Blob([copy], { type: 'audio/wav' });
+    return URL.createObjectURL(blob);
+  }, [audioWavBytes]);
+
+  useEffect(() => {
+    return () => {
+      if (audioUrl) URL.revokeObjectURL(audioUrl);
+    };
+  }, [audioUrl]);
+
+  const beats = useMemo(() => {
+    if (bundle.renderPlanV2) {
+      return bundle.renderPlanV2.beats.map((b) => ({
+        id: b.id,
+        role: b.role,
+        label: b.label,
+        start: b.start,
+        end: b.end,
+        transitionDur: 0.45,
+      }));
+    }
+    return (bundle.renderPlan?.scenes ?? []).map((s) => ({
+      id: s.id,
+      role: s.role,
+      label: s.label,
+      start: s.start,
+      end: s.end,
+      transitionDur: s.transitionIn.durationSec ?? 0,
+    }));
+  }, [bundle]);
+
+  const waveformBars = useMemo(() => {
+    const rms = bundle.audioEnvelopes?.rms ?? bundle.renderPlanV2?.audioEnvelopes?.rms ?? [];
+    if (rms.length === 0) return [];
+    const buckets = 64;
+    const step = rms.length / buckets;
+    const out: number[] = [];
+    for (let i = 0; i < buckets; i++) {
+      const start = Math.floor(i * step);
+      const end = Math.max(start + 1, Math.floor((i + 1) * step));
+      let sum = 0;
+      for (let j = start; j < end && j < rms.length; j++) sum += rms[j];
+      out.push(Math.max(0.12, Math.min(1, sum / (end - start))));
+    }
+    return out;
+  }, [bundle]);
+
   const currentTimeSec = currentFrame / Math.max(1, fps);
-  const activeScene = useMemo(() => {
+  const activeBeat = useMemo(() => {
     return (
-      scenes.find((s) => currentTimeSec >= s.start && currentTimeSec < s.end) ??
-      scenes[scenes.length - 1] ??
+      beats.find((s) => currentTimeSec >= s.start && currentTimeSec < s.end) ??
+      beats[beats.length - 1] ??
       null
     );
-  }, [scenes, currentTimeSec]);
+  }, [beats, currentTimeSec]);
 
   useEffect(() => {
     setCurrentFrame(0);
     setPlaying(false);
     playerRef.current?.seekTo(0);
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
   }, [bundle.checksum]);
 
   useEffect(() => {
@@ -78,8 +139,17 @@ export function MvnPlayer({
       setCurrentFrame(f);
       onFrameChange?.(f, f / Math.max(1, fps));
     };
-    const onPlay = () => setPlaying(true);
-    const onPause = () => setPlaying(false);
+    const onPlay = () => {
+      setPlaying(true);
+      if (audioRef.current && !muted) {
+        audioRef.current.currentTime = currentFrame / Math.max(1, fps);
+        audioRef.current.play().catch(() => {});
+      }
+    };
+    const onPause = () => {
+      setPlaying(false);
+      audioRef.current?.pause();
+    };
     p.addEventListener('frameupdate', onFrame);
     p.addEventListener('play', onPlay);
     p.addEventListener('pause', onPause);
@@ -88,12 +158,22 @@ export function MvnPlayer({
       p.removeEventListener('play', onPlay);
       p.removeEventListener('pause', onPause);
     };
-  }, [fps, onFrameChange]);
+  }, [fps, muted, onFrameChange, currentFrame]);
+
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.muted = muted;
+      if (playing && !muted) audioRef.current.play().catch(() => {});
+    }
+  }, [muted, playing]);
 
   const seekFrame = (target: number) => {
     const clamped = Math.max(0, Math.min(durationInFrames - 1, Math.round(target)));
     playerRef.current?.seekTo(clamped);
     setCurrentFrame(clamped);
+    if (audioRef.current) {
+      audioRef.current.currentTime = clamped / Math.max(1, fps);
+    }
     onFrameChange?.(clamped, clamped / Math.max(1, fps));
   };
 
@@ -104,8 +184,12 @@ export function MvnPlayer({
     else p.play();
   };
 
+  const progressPct = durationInFrames > 1 ? (currentFrame / (durationInFrames - 1)) * 100 : 0;
+
   return (
     <div className="flex flex-col gap-3" data-testid="mvn-player">
+      {audioUrl && <audio ref={audioRef} src={audioUrl} loop preload="auto" muted={muted} />}
+
       {/* Stage Viewport */}
       <div className="relative overflow-hidden rounded-[14px] border border-[var(--border)] bg-[#0D0F0E] shadow-card">
         <div
@@ -172,6 +256,16 @@ export function MvnPlayer({
             >
               <ChevronRight className="h-4 w-4" strokeWidth={1.8} />
             </button>
+            {audioUrl && (
+              <button
+                type="button"
+                onClick={() => setMuted((m) => !m)}
+                aria-label={muted ? 'Unmute audio' : 'Mute audio'}
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] border border-[var(--border)] text-[var(--ink-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--ink)]"
+              >
+                {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+              </button>
+            )}
           </div>
 
           <div className="flex items-center gap-3">
@@ -198,8 +292,32 @@ export function MvnPlayer({
           </div>
         </div>
 
-        {/* Scrubber */}
-        <div className="mt-2.5">
+        {/* Audio Waveform Envelope Scrubber */}
+        <div className="relative mt-3 flex flex-col gap-2">
+          {waveformBars.length > 0 && (
+            <div className="relative flex h-8 items-end gap-[2px] overflow-hidden rounded-[8px] bg-[var(--bg)] px-1.5 py-1.5" aria-hidden="true">
+              {waveformBars.map((amp, i) => {
+                const barPct = (i / waveformBars.length) * 100;
+                const active = barPct <= progressPct;
+                return (
+                  <div
+                    key={i}
+                    className="flex-1 rounded-full transition-colors"
+                    style={{
+                      height: `${Math.round(amp * 100)}%`,
+                      backgroundColor: active ? 'var(--accent)' : 'var(--border-strong)',
+                      opacity: active ? 0.92 : 0.45,
+                    }}
+                  />
+                );
+              })}
+              {/* Subtle vertical playhead line aligned inside waveform */}
+              <div
+                className="pointer-events-none absolute top-0 bottom-0 w-[2px] bg-[var(--accent)]"
+                style={{ left: `${progressPct}%` }}
+              />
+            </div>
+          )}
           <input
             type="range"
             min={0}
@@ -207,18 +325,19 @@ export function MvnPlayer({
             value={currentFrame}
             onChange={(e) => seekFrame(Number(e.target.value))}
             aria-label="Scrub timeline frame"
-            className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-[var(--border)] accent-[var(--accent)]"
+            className="my-0.5 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-[var(--border)] accent-[var(--accent)]"
           />
         </div>
 
-        {/* Scene Jump Strip */}
-        {scenes.length > 0 && (
-          <div className="mt-2.5 flex flex-wrap gap-1.5">
-            {scenes.map((scene) => {
-              const isActive = activeScene?.id === scene.id;
-              const transDur = scene.transitionIn.durationSec ?? 0;
+        {/* Beat Jump Strip */}
+        {beats.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {beats.map((scene) => {
+              const isActive = activeBeat?.id === scene.id;
               const settledOffset =
-                transDur > 0 ? Math.min(transDur + 0.05, (scene.end - scene.start) * 0.25) : 0;
+                scene.transitionDur > 0
+                  ? Math.min(scene.transitionDur + 0.05, (scene.end - scene.start) * 0.25)
+                  : 0;
               const targetFrame = Math.ceil((scene.start + settledOffset + 0.001) * fps);
               return (
                 <button

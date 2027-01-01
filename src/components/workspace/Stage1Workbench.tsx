@@ -168,7 +168,7 @@ export function Stage1Workbench({
   const inspectorContent = useMemo(() => {
     if (!artifacts) return '';
     if (inspectorTab === 'mvs') return artifacts.serializedMvs;
-    if (inspectorTab === 'mv') return artifacts.serializedMv;
+    if (inspectorTab === 'mv') return artifacts.serializedMv2 || artifacts.serializedMv;
     if (inspectorTab === 'mvn') return artifacts.serializedMvn;
     return '';
   }, [artifacts, inspectorTab]);
@@ -236,7 +236,12 @@ export function Stage1Workbench({
         {/* Left: Remotion Player + Key Metrics + Export Bar */}
         <div className="flex flex-col gap-4">
           {artifacts ? (
-            <MvnPlayer bundle={artifacts.mvn} resolution={resolution} fps={fps} />
+            <MvnPlayer
+              bundle={artifacts.mvn}
+              resolution={resolution}
+              fps={fps}
+              audioWavBytes={artifacts.audioWavBytes}
+            />
           ) : (
             <div className="flex aspect-video items-center justify-center rounded-[14px] border border-dashed border-[var(--border)] bg-[var(--surface-elevated)] text-[13px] text-[var(--ink-muted)]">
               Compile a valid .mvs script to preview.
@@ -341,14 +346,15 @@ export function Stage1Workbench({
                 <p className="mt-2 text-[12px] text-red-600 dark:text-red-400">{exportError}</p>
               )}
 
-              {/* Quick Artifact Downloads */}
+              {/* Quick Artifact Downloads & Continuous World Telemetry */}
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)]/70 pt-3 text-[11.5px] text-[var(--ink-subtle)]">
                 <div className="flex flex-wrap items-center gap-3 font-mono-code">
-                  <span>{artifacts.mvn.metrics.actCount} scenes</span>
-                  <span>{artifacts.mvn.metrics.layerCount} layers</span>
-                  <span>{artifacts.mvn.metrics.captionCount} captions</span>
+                  <span>{artifacts.mvn.metrics.actCount} beats</span>
+                  <span>{artifacts.mvn.metrics.layerCount} actors</span>
+                  <span>{artifacts.mvn.motionAuditMetrics?.depthPlaneCount ?? 1} depth planes</span>
+                  <span>{artifacts.mvn.motionAuditMetrics?.matchLinkCount ?? 0} links</span>
                   <span>{artifacts.mvn.program.duration.toFixed(1)}s</span>
-                  <span className="text-[var(--accent)]">SHA {artifacts.mvn.checksum.slice(0, 8)}</span>
+                  <span className="text-[var(--accent)]">MVN2.2 · {artifacts.mvn.checksum.slice(0, 8)}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <button
@@ -360,7 +366,7 @@ export function Stage1Workbench({
                   </button>
                   <button
                     type="button"
-                    onClick={() => triggerDownload(`${artifacts.mv.meta.id}.mv`, artifacts.serializedMv)}
+                    onClick={() => triggerDownload(`${artifacts.mv2.meta.id}.mv`, artifacts.serializedMv2)}
                     className="cursor-pointer rounded-[6px] border border-[var(--border)] px-2 py-1 font-mono-code text-[10.5px] text-[var(--ink-muted)] hover:border-[var(--accent)] hover:text-[var(--ink)]"
                   >
                     .mv
@@ -372,6 +378,25 @@ export function Stage1Workbench({
                   >
                     .mvn
                   </button>
+                  {artifacts.audioWavBytes && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const copy = new Uint8Array(artifacts.audioWavBytes!.byteLength);
+                        copy.set(artifacts.audioWavBytes!);
+                        const blob = new Blob([copy], { type: 'audio/wav' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `${artifacts.mvn.program.id}.wav`;
+                        a.click();
+                        setTimeout(() => URL.revokeObjectURL(url), 1000);
+                      }}
+                      className="cursor-pointer rounded-[6px] border border-[var(--border)] px-2 py-1 font-mono-code text-[10.5px] text-[var(--ink-muted)] hover:border-[var(--accent)] hover:text-[var(--ink)]"
+                    >
+                      .wav
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

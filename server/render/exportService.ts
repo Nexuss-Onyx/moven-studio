@@ -11,7 +11,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { z } from 'zod';
+import { renderMv2Audio } from '../../src/engine/audio/offlineRender';
 import { computeChecksum } from '../../src/engine/mvn/hash';
 import { deserializeMvn, serializeMvn } from '../../src/engine/mvn/compiler';
 import type { CompiledMvnFile, QualityTier, ResolutionId } from '../../src/engine/mvn/schema';
@@ -135,9 +137,9 @@ export function validateAndResolveExportRequest(raw: unknown): {
   }
 
   const bundle = recompiled.bundle;
-  const aspect = bundle.renderPlan?.aspect ?? bundle.program.aspect ?? '16:9';
+  const aspect = bundle.renderPlanV2?.aspect ?? bundle.renderPlan?.aspect ?? bundle.program.aspect ?? '16:9';
   const dims = resolveOutputDimensions(aspect, parsed.data.resolution);
-  const durationSec = bundle.renderPlan?.duration ?? bundle.program.duration;
+  const durationSec = bundle.renderPlanV2?.duration ?? bundle.renderPlan?.duration ?? bundle.program.duration;
   const fullFrames = computeFrameCount(durationSec, parsed.data.fps);
   const totalFrames = parsed.data.maxFrames ? Math.min(fullFrames, parsed.data.maxFrames) : fullFrames;
 
@@ -192,6 +194,7 @@ export async function renderBundleToFile(
     durationSec: number;
     totalFrames: number;
     showSafeZones?: boolean;
+    concurrency?: number;
   },
   outputPath: string,
   onStatus?: (status: ExportJobStatus, progress: number) => void
@@ -225,6 +228,10 @@ export async function renderBundleToFile(
   const endFrame = Math.max(0, config.totalFrames - 1);
 
   onStatus?.('rendering', 12);
+  const wantsAudio = Boolean(bundle.program.motionProgramV2?.audio && bundle.program.motionProgramV2.exports.includeAudio !== false);
+  const tempVideoPath = wantsAudio ? `${outputPath}.video_only.${config.format}` : outputPath;
+  const tempWavPath = wantsAudio ? `${outputPath}.score.wav` : null;
+
   await renderMedia({
     composition: {
       ...composition,
@@ -234,22 +241,39 @@ export async function renderBundleToFile(
     },
     serveUrl,
     codec,
-    outputLocation: outputPath,
+    outputLocation: tempVideoPath,
     inputProps,
     browserExecutable,
     crf,
     pixelFormat: 'yuv420p',
     frameRange: [0, endFrame],
-    concurrency: 1,
+    concurrency: config.concurrency ?? 2,
     chromiumOptions: {
       gl: 'swiftshader',
     },
     onProgress: ({ progress }) => {
-      const pct = Math.min(99, Math.max(12, Math.round(12 + progress * 87)));
+      const pct = Math.min(92, Math.max(12, Math.round(12 + progress * 80)));
       onStatus?.('rendering', pct);
     },
   });
 
+  if (wantsAudio && tempWavPath && bundle.program.motionProgramV2) {
+    const audioDur = Math.min(config.durationSec, config.totalFrames / Math.max(1, config.fps));
+    const audioArtifact = renderMv2Audio(bundle.program.motionProgramV2.audio, audioDur, {
+      sampleRate: 48000,
+    });
+    fs.writeFileSync(tempWavPath, audioArtifact.wavBytes);
+    const args =
+      config.format === 'webm'
+        ? ['-y', '-i', tempVideoPath, '-i', tempWavPath, '-c:v', 'copy', '-c:a', 'libopus', '-b:a', '128k', '-shortest', outputPath]
+        : ['-y', '-i', tempVideoPath, '-i', tempWavPath, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', '-shortest', outputPath];
+    execFileSync('ffmpeg', args, { stdio: 'ignore' });
+    fs.rmSync(tempVideoPath, { force: true });
+    // Keep companion score.wav next to proof outputs only if requested; clean up temp file
+    fs.rmSync(tempWavPath, { force: true });
+  }
+
+  onStatus?.('rendering', 99);
   const stat = fs.statSync(outputPath);
   const hash = crypto.createHash('sha256');
   hash.update(fs.readFileSync(outputPath));

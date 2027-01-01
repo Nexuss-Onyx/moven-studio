@@ -19,10 +19,15 @@ import type {
   MvExportProfile,
   MvProgram,
 } from '../mv/schema';
+import type {
+  AudioEnvelopeTable,
+  MotionRenderPlanV2,
+  MvProgramV2,
+} from '../mv/v2/schema';
 import type { FilmAuditReport } from './auditor';
 
 export const MVN_MAGIC = 'MVN2';
-export const MVN_VERSION = '2.1.0';
+export const MVN_VERSION = '2.2.0';
 
 export interface MvnChapter {
   id: string;
@@ -175,7 +180,7 @@ export interface MvnSourceProgram {
   /** Rendering engine preset. Only the data-driven scene graph renderer is supported. */
   rendererPreset: RenderBackendPreset;
   /** Explicit versioned render engine id */
-  engineId?: 'moven-render-plan-v1' | 'generic_scene_graph';
+  engineId?: 'moven-render-plan-v1' | 'moven-render-plan-v2' | 'generic_scene_graph';
   duration: number; // Content-driven extent (no artificial runtime ceiling)
   bpm: number;
   aspect: MvAspectRatio;
@@ -199,6 +204,8 @@ export interface MvnSourceProgram {
   scriptRef?: MvnScriptRef;
   /** Optional Stage 1 `.mv` source program compiled into this bundle */
   motionProgram?: MvProgram;
+  /** Optional Stage 1 v2 continuous `.mv` source program */
+  motionProgramV2?: MvProgramV2;
   /** Optional export profile metadata */
   exportProfile?: MvExportProfile;
   /** Custom DSL expression header representing the programmable frame code */
@@ -259,10 +266,25 @@ export interface CompiledMvnFile {
   version: typeof MVN_VERSION;
   checksum: string;
   compiledAt: string;
-  engineId?: 'moven-render-plan-v1' | 'generic_scene_graph';
+  engineId?: 'moven-render-plan-v1' | 'moven-render-plan-v2' | 'generic_scene_graph';
   program: MvnSourceProgram;
   /** Stage 1 deterministic motion render plan (authoritative for preview & export) */
   renderPlan?: MotionRenderPlan;
+  /** Stage 1 v2 continuous world render plan (preferred when present) */
+  renderPlanV2?: MotionRenderPlanV2;
+  /** Frame-indexed RMS/band energy envelopes extracted from offline audio render */
+  audioEnvelopes?: AudioEnvelopeTable;
+  /** Quantitative 10-gate anti-slideshow audit metrics */
+  motionAuditMetrics?: {
+    persistentActorRatio: number;
+    avgCameraSpeed: number;
+    depthPlaneCount: number;
+    matchLinkCount: number;
+    kineticTextRatio: number;
+    deadHoldSec: number;
+    uniqueActorKinds: number;
+    hasAudioStem: boolean;
+  };
   /** Resolved asset slot manifest entries with fallback status */
   assetManifest?: CompiledAssetEntry[];
   /** Normalized caption track for frame renderer & export subtitles */

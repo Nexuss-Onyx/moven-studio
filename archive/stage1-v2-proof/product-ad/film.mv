@@ -1,0 +1,2802 @@
+// MV2 | MOVEN CONTINUOUS MOTION v2.0.0 | ID tempo-continuous-launch
+{
+  "actors": [
+    {
+      "enterSec": -0.5,
+      "exitSec": 24.5,
+      "h": 2052,
+      "id": "world-sky-dome",
+      "kind": "environment",
+      "name": "OkLab Sky Dome",
+      "payload": {
+        "accentColor": "#FFD166",
+        "kind": "environment",
+        "module": "sky_dome",
+        "primaryColor": "#141E33",
+        "secondaryColor": "#263B63",
+        "seed": 19,
+        "skyBottomTracks": [
+          {
+            "color": "#263B63",
+            "t": 0
+          },
+          {
+            "color": "#1A2442",
+            "t": 10.6
+          },
+          {
+            "color": "#28365D",
+            "t": 17.2
+          },
+          {
+            "color": "#F0915B",
+            "t": 21
+          },
+          {
+            "color": "#FFD285",
+            "t": 24
+          }
+        ],
+        "skyTopTracks": [
+          {
+            "color": "#141E33",
+            "t": 0
+          },
+          {
+            "color": "#0C1222",
+            "t": 10.6
+          },
+          {
+            "color": "#121D36",
+            "t": 17.2
+          },
+          {
+            "color": "#274472",
+            "t": 21
+          },
+          {
+            "color": "#335B8A",
+            "t": 24
+          }
+        ],
+        "sunArcTrack": [
+          {
+            "t": 0,
+            "v": 0.14
+          },
+          {
+            "t": 11.5,
+            "v": 0.5
+          },
+          {
+            "t": 20.5,
+            "v": 0.88
+          },
+          {
+            "t": 24,
+            "v": 0.96
+          }
+        ]
+      },
+      "w": 3648,
+      "x": 960,
+      "y": 540,
+      "zDepth": -460
+    },
+    {
+      "enterSec": 9.8,
+      "exitSec": 24.5,
+      "h": 640,
+      "id": "skyline-far",
+      "kind": "environment",
+      "name": "Parallax Skyline",
+      "payload": {
+        "accentColor": "#FFD992",
+        "buildingCount": 22,
+        "kind": "environment",
+        "litRatio": 0.4,
+        "module": "parallax_skyline",
+        "primaryColor": "#0E172A",
+        "seed": 55
+      },
+      "w": 3168,
+      "x": 960,
+      "y": 800,
+      "zDepth": -290
+    },
+    {
+      "enterSec": 10.4,
+      "exitSec": 17.3,
+      "h": 1280,
+      "id": "study-room",
+      "kind": "environment",
+      "name": "Architectural Room Window",
+      "payload": {
+        "accentColor": "#FFCF7A",
+        "kind": "environment",
+        "lampOnTrack": [
+          {
+            "t": 10.4,
+            "v": 0
+          },
+          {
+            "t": 11.2,
+            "v": 1
+          },
+          {
+            "t": 17,
+            "v": 0.9
+          }
+        ],
+        "module": "room_frame",
+        "primaryColor": "#121A2C",
+        "secondaryColor": "#24324E"
+      },
+      "w": 2240,
+      "x": 960,
+      "y": 540,
+      "zDepth": -180
+    },
+    {
+      "enterSec": 10.8,
+      "exitSec": 17.2,
+      "h": 720,
+      "id": "lamp-cone-light",
+      "kind": "light",
+      "motion": [
+        {
+          "keyframes": [
+            {
+              "t": 10.8,
+              "v": 0
+            },
+            {
+              "t": 11.5,
+              "v": 0.88
+            },
+            {
+              "t": 16.9,
+              "v": 0.72
+            },
+            {
+              "t": 17.2,
+              "v": 0
+            }
+          ],
+          "property": "opacity",
+          "spline": "natural_cubic"
+        }
+      ],
+      "payload": {
+        "color": "#FFD27D",
+        "coneAngleDeg": 52,
+        "coneLength": 760,
+        "intensity": 0.95,
+        "kind": "light",
+        "lightType": "lamp_cone"
+      },
+      "w": 520,
+      "x": 560,
+      "y": 480,
+      "zDepth": -110
+    },
+    {
+      "enterSec": 10.6,
+      "exitSec": 17.4,
+      "h": 560,
+      "id": "desk-vine",
+      "kind": "environment",
+      "name": "Growing Botanical Vine",
+      "payload": {
+        "accentColor": "#FF8FA3",
+        "growthTrack": [
+          {
+            "t": 10.6,
+            "v": 0
+          },
+          {
+            "t": 14,
+            "v": 0.96
+          },
+          {
+            "t": 17.4,
+            "v": 1
+          }
+        ],
+        "kind": "environment",
+        "module": "botanical_growth",
+        "primaryColor": "#3B9E78",
+        "secondaryColor": "#FFD166",
+        "seed": 303
+      },
+      "w": 580,
+      "x": 1460,
+      "y": 710,
+      "zDepth": -90
+    },
+    {
+      "enterSec": 20,
+      "exitSec": 24.5,
+      "h": 1200,
+      "id": "sunrise-flare",
+      "kind": "light",
+      "motion": [
+        {
+          "keyframes": [
+            {
+              "t": 20,
+              "v": 0
+            },
+            {
+              "t": 21.4,
+              "v": 0.92
+            },
+            {
+              "t": 24,
+              "v": 0.85
+            }
+          ],
+          "property": "opacity",
+          "spline": "natural_cubic"
+        }
+      ],
+      "payload": {
+        "color": "#FFB86C",
+        "intensity": 1,
+        "kind": "light",
+        "lightType": "sunrise_bloom",
+        "secondaryColor": "#5CE1E6"
+      },
+      "w": 1900,
+      "x": 960,
+      "y": 660,
+      "zDepth": -80
+    },
+    {
+      "enterSec": -0.4,
+      "exitSec": 4.1,
+      "h": 340,
+      "id": "prompt-card",
+      "kind": "environment",
+      "motion": [
+        {
+          "keyframes": [
+            {
+              "t": 3.5,
+              "v": 1
+            },
+            {
+              "t": 4.1,
+              "v": 0
+            }
+          ],
+          "property": "opacity",
+          "spline": "natural_cubic"
+        },
+        {
+          "keyframes": [
+            {
+              "t": 0,
+              "v": 0.98
+            },
+            {
+              "t": 3.8,
+              "v": 1.03
+            },
+            {
+              "t": 4.1,
+              "v": 0.85
+            }
+          ],
+          "property": "scale",
+          "spline": "natural_cubic"
+        }
+      ],
+      "payload": {
+        "kind": "environment",
+        "module": "ui_window",
+        "primaryColor": "#19243B",
+        "secondaryColor": "#5CE1E6"
+      },
+      "w": 1160,
+      "x": 960,
+      "y": 520,
+      "zDepth": -40
+    },
+    {
+      "enterSec": 17.1,
+      "exitSec": 24.4,
+      "h": 190,
+      "id": "ally-mascot",
+      "kind": "rig",
+      "motion": [
+        {
+          "keyframes": [
+            {
+              "t": 17.1,
+              "v": 0
+            },
+            {
+              "t": 17.7,
+              "v": 1
+            },
+            {
+              "t": 20.5,
+              "v": 1
+            },
+            {
+              "t": 21.1,
+              "v": 0
+            }
+          ],
+          "property": "opacity",
+          "spline": "natural_cubic"
+        },
+        {
+          "keyframes": [
+            {
+              "t": 17.1,
+              "v": 1560
+            },
+            {
+              "t": 18.2,
+              "v": 1300
+            },
+            {
+              "t": 20.6,
+              "v": 1120
+            }
+          ],
+          "property": "x",
+          "spline": "natural_cubic"
+        }
+      ],
+      "payload": {
+        "archetype": "minimal_orb",
+        "bodyColor": "#FF6B4A",
+        "expressions": [
+          {
+            "state": "waving",
+            "t": 17.1
+          },
+          {
+            "state": "happy",
+            "t": 19
+          }
+        ],
+        "kind": "rig"
+      },
+      "w": 190,
+      "x": 1320,
+      "y": 560,
+      "zDepth": -4
+    },
+    {
+      "enterSec": 3.4,
+      "exitSec": 24.4,
+      "h": 220,
+      "id": "hero-mascot",
+      "kind": "rig",
+      "motion": [
+        {
+          "keyframes": [
+            {
+              "t": 3.4,
+              "v": 0
+            },
+            {
+              "t": 3.85,
+              "v": 1
+            }
+          ],
+          "property": "opacity",
+          "spline": "natural_cubic"
+        },
+        {
+          "keyframes": [
+            {
+              "t": 3.4,
+              "v": 960
+            },
+            {
+              "t": 6.5,
+              "v": 960
+            },
+            {
+              "t": 8.6,
+              "v": 540
+            },
+            {
+              "t": 11.4,
+              "v": 920
+            },
+            {
+              "t": 14.8,
+              "v": 960
+            },
+            {
+              "t": 18.2,
+              "v": 620
+            },
+            {
+              "t": 21,
+              "v": 960
+            }
+          ],
+          "property": "x",
+          "spline": "natural_cubic"
+        },
+        {
+          "keyframes": [
+            {
+              "t": 3.4,
+              "v": 540
+            },
+            {
+              "t": 5.5,
+              "v": 520
+            },
+            {
+              "t": 8.6,
+              "v": 560
+            },
+            {
+              "t": 11.4,
+              "v": 620
+            },
+            {
+              "t": 14.6,
+              "v": 600
+            },
+            {
+              "t": 18.2,
+              "v": 560
+            },
+            {
+              "t": 20.6,
+              "v": 365
+            },
+            {
+              "t": 21.4,
+              "v": 335
+            }
+          ],
+          "property": "y",
+          "spline": "natural_cubic"
+        },
+        {
+          "keyframes": [
+            {
+              "t": 3.4,
+              "v": 0.55
+            },
+            {
+              "t": 4.1,
+              "v": 1.06
+            },
+            {
+              "t": 6.8,
+              "v": 1
+            },
+            {
+              "t": 10.6,
+              "v": 0.92
+            },
+            {
+              "t": 14.6,
+              "v": 1.05
+            },
+            {
+              "t": 18,
+              "v": 0.88
+            },
+            {
+              "t": 20.8,
+              "v": 0.78
+            }
+          ],
+          "property": "scale",
+          "spline": "natural_cubic"
+        }
+      ],
+      "payload": {
+        "archetype": "squircle_duo",
+        "blinkSeed": 17,
+        "bodyColor": "#5CE1E6",
+        "bodyColorTracks": [
+          {
+            "color": "#5CE1E6",
+            "t": 3.8
+          },
+          {
+            "color": "#60A5FA",
+            "t": 11
+          },
+          {
+            "color": "#FF6B4A",
+            "t": 14.6
+          },
+          {
+            "color": "#FFD166",
+            "t": 20.4
+          }
+        ],
+        "bodyMorph": [
+          {
+            "t": 3.4,
+            "v": 0
+          },
+          {
+            "easing": "snappyPop",
+            "t": 4.4,
+            "v": 1
+          }
+        ],
+        "expressions": [
+          {
+            "state": "happy",
+            "t": 3.4
+          },
+          {
+            "state": "focused",
+            "t": 7.4
+          },
+          {
+            "state": "neutral",
+            "t": 11.2
+          },
+          {
+            "state": "startled",
+            "t": 14.3
+          },
+          {
+            "state": "happy",
+            "t": 15.2
+          },
+          {
+            "state": "waving",
+            "t": 17.6
+          },
+          {
+            "state": "happy",
+            "t": 20.8
+          }
+        ],
+        "kind": "rig",
+        "rightHandTarget": [
+          {
+            "t": 14.2,
+            "v": {
+              "x": 115,
+              "y": 40
+            }
+          },
+          {
+            "easing": "easeOutQuart",
+            "t": 14.65,
+            "v": {
+              "x": 195,
+              "y": -95
+            }
+          },
+          {
+            "t": 15.3,
+            "v": {
+              "x": 120,
+              "y": 35
+            }
+          }
+        ]
+      },
+      "secondary": {
+        "squashStretch": 0.24
+      },
+      "w": 220,
+      "x": 960,
+      "y": 540,
+      "zDepth": 0
+    },
+    {
+      "enterSec": 7,
+      "exitSec": 10.9,
+      "h": 420,
+      "id": "radial-dial",
+      "kind": "waveform",
+      "motion": [
+        {
+          "keyframes": [
+            {
+              "t": 7,
+              "v": 0
+            },
+            {
+              "t": 7.45,
+              "v": 1
+            },
+            {
+              "t": 10.4,
+              "v": 1
+            },
+            {
+              "t": 10.9,
+              "v": 0
+            }
+          ],
+          "property": "opacity",
+          "spline": "natural_cubic"
+        }
+      ],
+      "payload": {
+        "barCount": 36,
+        "colors": [
+          "#FFD166",
+          "#5CE1E6"
+        ],
+        "dialMorphTrack": [
+          {
+            "t": 7.3,
+            "v": 0
+          },
+          {
+            "easing": "sleekInOut",
+            "t": 9,
+            "v": 1
+          }
+        ],
+        "dialRadius": 195,
+        "kind": "waveform",
+        "mode": "radial_dial"
+      },
+      "w": 660,
+      "x": 1140,
+      "y": 530,
+      "zDepth": 10
+    },
+    {
+      "enterSec": 17.4,
+      "exitSec": 20.8,
+      "h": 1080,
+      "id": "flow-tether",
+      "kind": "ribbon",
+      "motion": [
+        {
+          "keyframes": [
+            {
+              "t": 17.4,
+              "v": 0
+            },
+            {
+              "t": 17.9,
+              "v": 1
+            },
+            {
+              "t": 20.3,
+              "v": 1
+            },
+            {
+              "t": 20.8,
+              "v": 0
+            }
+          ],
+          "property": "opacity",
+          "spline": "natural_cubic"
+        }
+      ],
+      "payload": {
+        "beadCount": 6,
+        "colorEnd": "#FFD166",
+        "colorStart": "#5CE1E6",
+        "fromActorId": "hero-mascot",
+        "fromX": 620,
+        "fromY": 560,
+        "glowBlur": 24,
+        "kind": "ribbon",
+        "sag": 110,
+        "strokeWidth": 7,
+        "toActorId": "ally-mascot",
+        "toX": 1300,
+        "toY": 560,
+        "waveAmp": 16,
+        "waveFreq": 2.6
+      },
+      "w": 1920,
+      "x": 0,
+      "y": 0,
+      "zDepth": 12
+    },
+    {
+      "enterSec": 7.4,
+      "exitSec": 10.8,
+      "h": 120,
+      "id": "clock-counter",
+      "kind": "counter",
+      "motion": [
+        {
+          "keyframes": [
+            {
+              "t": 7.4,
+              "v": 0
+            },
+            {
+              "t": 7.9,
+              "v": 1
+            },
+            {
+              "t": 10.35,
+              "v": 1
+            },
+            {
+              "t": 10.8,
+              "v": 0
+            }
+          ],
+          "property": "opacity",
+          "spline": "natural_cubic"
+        },
+        {
+          "keyframes": [
+            {
+              "t": 7.4,
+              "v": 0.2
+            },
+            {
+              "t": 9.6,
+              "v": 0.9
+            }
+          ],
+          "property": "glow",
+          "spline": "natural_cubic"
+        }
+      ],
+      "payload": {
+        "accentColor": "#FFD166",
+        "color": "#F8FAFC",
+        "fontFamily": "Inter",
+        "fontSize": 56,
+        "fontWeight": 700,
+        "format": "hh_mm_pm",
+        "from": 1435,
+        "keyframes": [
+          {
+            "t": 7.6,
+            "v": 1435
+          },
+          {
+            "t": 10.2,
+            "v": 1439
+          }
+        ],
+        "kind": "counter",
+        "to": 1440
+      },
+      "w": 360,
+      "x": 1140,
+      "y": 530,
+      "zDepth": 14
+    },
+    {
+      "enterSec": -0.4,
+      "exitSec": 4,
+      "h": 120,
+      "id": "hero-typewriter",
+      "kind": "kinetic_text",
+      "motion": [
+        {
+          "keyframes": [
+            {
+              "t": 3.1,
+              "v": 1
+            },
+            {
+              "t": 3.55,
+              "v": 0
+            }
+          ],
+          "property": "opacity",
+          "spline": "natural_cubic"
+        }
+      ],
+      "payload": {
+        "caretColor": "#5CE1E6",
+        "charsPerSec": 18,
+        "color": "#F8FAFC",
+        "edits": [
+          {
+            "atSec": 1.45,
+            "charsPerSec": 20,
+            "deleteCount": 6,
+            "insert": "motion."
+          }
+        ],
+        "fontFamily": "Inter",
+        "fontSize": 74,
+        "fontWeight": 700,
+        "kind": "kinetic_text",
+        "revealMode": "typewriter",
+        "revealStartSec": -0.1,
+        "showCaret": true,
+        "text": "Make calm slides"
+      },
+      "w": 980,
+      "x": 960,
+      "y": 530,
+      "zDepth": 15
+    },
+    {
+      "enterSec": 17.3,
+      "exitSec": 20.6,
+      "h": 150,
+      "id": "voice-waveform",
+      "kind": "waveform",
+      "motion": [
+        {
+          "keyframes": [
+            {
+              "t": 17.3,
+              "v": 0
+            },
+            {
+              "t": 17.8,
+              "v": 1
+            },
+            {
+              "t": 20.2,
+              "v": 1
+            },
+            {
+              "t": 20.6,
+              "v": 0
+            }
+          ],
+          "property": "opacity",
+          "spline": "natural_cubic"
+        }
+      ],
+      "payload": {
+        "audioReactivity": 0.85,
+        "barCount": 24,
+        "colors": [
+          "#5CE1E6",
+          "#FF6B4A",
+          "#FFD166"
+        ],
+        "gap": 14,
+        "kind": "waveform",
+        "maxHeight": 128,
+        "minHeight": 16,
+        "mode": "bars",
+        "visibleCountTrack": [
+          {
+            "t": 17.4,
+            "v": 2
+          },
+          {
+            "t": 18.6,
+            "v": 12
+          },
+          {
+            "t": 19.7,
+            "v": 24
+          }
+        ]
+      },
+      "w": 680,
+      "x": 960,
+      "y": 280,
+      "zDepth": 18
+    },
+    {
+      "enterSec": 20.4,
+      "exitSec": 24.5,
+      "h": 140,
+      "id": "closing-wordmark",
+      "kind": "kinetic_text",
+      "motion": [
+        {
+          "keyframes": [
+            {
+              "t": 20.4,
+              "v": 0
+            },
+            {
+              "t": 21.1,
+              "v": 1
+            }
+          ],
+          "property": "opacity",
+          "spline": "natural_cubic"
+        }
+      ],
+      "payload": {
+        "color": "#FFFFFF",
+        "fontFamily": "Inter",
+        "fontSize": 108,
+        "fontWeight": 800,
+        "kind": "kinetic_text",
+        "revealDurationSec": 1.15,
+        "revealMode": "tracking_contract",
+        "revealStartSec": 20.45,
+        "text": "TEMPO"
+      },
+      "w": 1100,
+      "x": 960,
+      "y": 495,
+      "zDepth": 30
+    },
+    {
+      "enterSec": 21,
+      "exitSec": 24.5,
+      "h": 72,
+      "id": "closing-tagline",
+      "kind": "kinetic_text",
+      "motion": [
+        {
+          "keyframes": [
+            {
+              "t": 21,
+              "v": 0
+            },
+            {
+              "t": 21.7,
+              "v": 0.96
+            }
+          ],
+          "property": "opacity",
+          "spline": "natural_cubic"
+        }
+      ],
+      "payload": {
+        "color": "#F1F5F9",
+        "fontFamily": "Inter",
+        "fontSize": 34,
+        "fontWeight": 600,
+        "kind": "kinetic_text",
+        "revealDurationSec": 0.85,
+        "revealMode": "blur_sharpen",
+        "revealStartSec": 21,
+        "text": "Shared flow, rendered deterministically."
+      },
+      "w": 960,
+      "x": 960,
+      "y": 590,
+      "zDepth": 30
+    },
+    {
+      "enterSec": 0.6,
+      "exitSec": 4.2,
+      "h": 44,
+      "id": "collab-cursor",
+      "kind": "cursor",
+      "motion": [
+        {
+          "keyframes": [
+            {
+              "t": 0.6,
+              "v": 1460
+            },
+            {
+              "t": 1.6,
+              "v": 1260
+            },
+            {
+              "t": 2.8,
+              "v": 1080
+            },
+            {
+              "t": 3.6,
+              "v": 960
+            }
+          ],
+          "property": "x",
+          "spline": "natural_cubic"
+        },
+        {
+          "keyframes": [
+            {
+              "t": 0.6,
+              "v": 690
+            },
+            {
+              "t": 1.6,
+              "v": 580
+            },
+            {
+              "t": 2.8,
+              "v": 590
+            },
+            {
+              "t": 3.6,
+              "v": 540
+            }
+          ],
+          "property": "y",
+          "spline": "natural_cubic"
+        },
+        {
+          "keyframes": [
+            {
+              "t": 3.6,
+              "v": 1
+            },
+            {
+              "t": 4.2,
+              "v": 0
+            }
+          ],
+          "property": "opacity",
+          "spline": "natural_cubic"
+        }
+      ],
+      "payload": {
+        "clicks": [
+          {
+            "atSec": 2.85,
+            "color": "#5CE1E6",
+            "radiusPx": 72
+          }
+        ],
+        "color": "#FF6B4A",
+        "kind": "cursor",
+        "style": "pointer",
+        "tag": "Maya"
+      },
+      "w": 44,
+      "x": 1320,
+      "y": 610,
+      "zDepth": 35
+    },
+    {
+      "enterSec": 14.1,
+      "exitSec": 17.5,
+      "h": 1080,
+      "id": "burst-actor",
+      "kind": "particles",
+      "payload": {
+        "emitterId": "noise-burst",
+        "kind": "particles"
+      },
+      "w": 1920,
+      "x": 0,
+      "y": 0,
+      "zDepth": 45
+    },
+    {
+      "enterSec": 16.5,
+      "exitSec": 24,
+      "h": 1080,
+      "id": "pollen-actor",
+      "kind": "particles",
+      "payload": {
+        "emitterId": "sunrise-pollen",
+        "kind": "particles"
+      },
+      "w": 1920,
+      "x": 0,
+      "y": 0,
+      "zDepth": 95
+    }
+  ],
+  "assets": [],
+  "audio": {
+    "bpm": 108,
+    "fadeOutSec": 1.2,
+    "foleyHits": [
+      {
+        "atSec": 0.08,
+        "fx": "click",
+        "id": "foley-1",
+        "pitch": 0.95,
+        "vel": 42
+      },
+      {
+        "atSec": 0.16,
+        "fx": "click",
+        "id": "foley-2",
+        "pitch": 1.01,
+        "vel": 42
+      },
+      {
+        "atSec": 0.24,
+        "fx": "click",
+        "id": "foley-3",
+        "pitch": 1.07,
+        "vel": 42
+      },
+      {
+        "atSec": 0.32,
+        "fx": "click",
+        "id": "foley-4",
+        "pitch": 0.95,
+        "vel": 42
+      },
+      {
+        "atSec": 0.4,
+        "fx": "click",
+        "id": "foley-5",
+        "pitch": 1.01,
+        "vel": 42
+      },
+      {
+        "atSec": 0.48,
+        "fx": "click",
+        "id": "foley-6",
+        "pitch": 1.07,
+        "vel": 42
+      },
+      {
+        "atSec": 0.56,
+        "fx": "click",
+        "id": "foley-7",
+        "pitch": 0.95,
+        "vel": 42
+      },
+      {
+        "atSec": 0.64,
+        "fx": "click",
+        "id": "foley-8",
+        "pitch": 1.01,
+        "vel": 42
+      },
+      {
+        "atSec": 0.72,
+        "fx": "click",
+        "id": "foley-9",
+        "pitch": 1.07,
+        "vel": 42
+      },
+      {
+        "atSec": 0.8,
+        "fx": "click",
+        "id": "foley-10",
+        "pitch": 0.95,
+        "vel": 42
+      },
+      {
+        "atSec": 0.88,
+        "fx": "click",
+        "id": "foley-11",
+        "pitch": 1.01,
+        "vel": 42
+      },
+      {
+        "atSec": 0.96,
+        "fx": "click",
+        "id": "foley-12",
+        "pitch": 1.07,
+        "vel": 42
+      },
+      {
+        "atSec": 2.85,
+        "fx": "doubleclick",
+        "id": "foley-13",
+        "vel": 74
+      },
+      {
+        "atSec": 3.7,
+        "fx": "pop",
+        "id": "foley-14",
+        "vel": 86
+      },
+      {
+        "atSec": 7.1,
+        "dur": 0.4,
+        "fx": "whoosh",
+        "id": "foley-15",
+        "vel": 76
+      },
+      {
+        "atSec": 7.5,
+        "dur": 1.2,
+        "fx": "roll",
+        "id": "foley-16",
+        "vel": 58
+      },
+      {
+        "atSec": 10.8,
+        "dur": 0.9,
+        "fx": "chime",
+        "id": "foley-17",
+        "vel": 72
+      },
+      {
+        "atSec": 14.6,
+        "dur": 0.4,
+        "fx": "boing",
+        "id": "foley-18",
+        "vel": 90
+      },
+      {
+        "atSec": 17.2,
+        "dur": 0.45,
+        "fx": "whoosh",
+        "id": "foley-19",
+        "vel": 82
+      },
+      {
+        "atSec": 19.6,
+        "dur": 0.95,
+        "fx": "revswell",
+        "id": "foley-20",
+        "vel": 86
+      },
+      {
+        "atSec": 20.55,
+        "dur": 0.9,
+        "fx": "sparkle",
+        "id": "foley-21",
+        "vel": 84
+      }
+    ],
+    "masterGainDb": -6,
+    "score": {
+      "bpm": 108,
+      "events": [
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 53,
+          "t": 0,
+          "track": "pad",
+          "vel": 69
+        },
+        {
+          "dur": 1,
+          "kind": "note",
+          "midi": 53,
+          "t": 0,
+          "track": "bass",
+          "vel": 77
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 60,
+          "t": 0,
+          "track": "marimba",
+          "vel": 64
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 57,
+          "t": 0.018,
+          "track": "pad",
+          "vel": 66
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 60,
+          "t": 0.036,
+          "track": "pad",
+          "vel": 64
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 64,
+          "t": 0.054,
+          "track": "pad",
+          "vel": 65
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 64,
+          "t": 0.55556,
+          "track": "marimba",
+          "vel": 46
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 57,
+          "t": 1.11111,
+          "track": "marimba",
+          "vel": 65
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 60,
+          "t": 1.66667,
+          "track": "marimba",
+          "vel": 66
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 55,
+          "t": 2.22222,
+          "track": "pad",
+          "vel": 67
+        },
+        {
+          "dur": 1,
+          "kind": "note",
+          "midi": 55,
+          "t": 2.22222,
+          "track": "bass",
+          "vel": 79
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 62,
+          "t": 2.22222,
+          "track": "marimba",
+          "vel": 66
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 59,
+          "t": 2.24022,
+          "track": "pad",
+          "vel": 69
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 62,
+          "t": 2.25822,
+          "track": "pad",
+          "vel": 65
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 65,
+          "t": 2.27622,
+          "track": "pad",
+          "vel": 64
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 65,
+          "t": 2.77778,
+          "track": "marimba",
+          "vel": 45
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 59,
+          "t": 3.33333,
+          "track": "marimba",
+          "vel": 67
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 62,
+          "t": 3.88889,
+          "track": "marimba",
+          "vel": 64
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 52,
+          "t": 4.44444,
+          "track": "pad",
+          "vel": 67
+        },
+        {
+          "dur": 1,
+          "kind": "note",
+          "midi": 52,
+          "t": 4.44444,
+          "track": "bass",
+          "vel": 78
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 59,
+          "t": 4.44444,
+          "track": "marimba",
+          "vel": 65
+        },
+        {
+          "drum": "kick",
+          "kind": "drum",
+          "t": 4.44444,
+          "vel": 65
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 55,
+          "t": 4.46244,
+          "track": "pad",
+          "vel": 64
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 59,
+          "t": 4.48044,
+          "track": "pad",
+          "vel": 64
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 62,
+          "t": 4.49844,
+          "track": "pad",
+          "vel": 67
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 4.72222,
+          "vel": 64
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 62,
+          "t": 5,
+          "track": "marimba",
+          "vel": 42
+        },
+        {
+          "drum": "shaker",
+          "kind": "drum",
+          "t": 5,
+          "vel": 66
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 5.27778,
+          "vel": 70
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 55,
+          "t": 5.55556,
+          "track": "marimba",
+          "vel": 62
+        },
+        {
+          "drum": "kick",
+          "kind": "drum",
+          "t": 5.55556,
+          "vel": 67
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 5.83333,
+          "vel": 67
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 59,
+          "t": 6.11111,
+          "track": "marimba",
+          "vel": 63
+        },
+        {
+          "drum": "shaker",
+          "kind": "drum",
+          "t": 6.11111,
+          "vel": 67
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 6.38889,
+          "vel": 67
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 57,
+          "t": 6.66667,
+          "track": "pad",
+          "vel": 66
+        },
+        {
+          "dur": 1,
+          "kind": "note",
+          "midi": 57,
+          "t": 6.66667,
+          "track": "bass",
+          "vel": 80
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 64,
+          "t": 6.66667,
+          "track": "marimba",
+          "vel": 62
+        },
+        {
+          "drum": "kick",
+          "kind": "drum",
+          "t": 6.66667,
+          "vel": 71
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 60,
+          "t": 6.68467,
+          "track": "pad",
+          "vel": 67
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 64,
+          "t": 6.70267,
+          "track": "pad",
+          "vel": 67
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 67,
+          "t": 6.72067,
+          "track": "pad",
+          "vel": 68
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 6.94444,
+          "vel": 66
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 67,
+          "t": 7.22222,
+          "track": "marimba",
+          "vel": 45
+        },
+        {
+          "drum": "shaker",
+          "kind": "drum",
+          "t": 7.22222,
+          "vel": 65
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 7.5,
+          "vel": 65
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 60,
+          "t": 7.77778,
+          "track": "marimba",
+          "vel": 62
+        },
+        {
+          "drum": "kick",
+          "kind": "drum",
+          "t": 7.77778,
+          "vel": 70
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 8.05556,
+          "vel": 72
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 64,
+          "t": 8.33333,
+          "track": "marimba",
+          "vel": 65
+        },
+        {
+          "drum": "shaker",
+          "kind": "drum",
+          "t": 8.33333,
+          "vel": 67
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 8.61111,
+          "vel": 67
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 53,
+          "t": 8.88889,
+          "track": "pad",
+          "vel": 64
+        },
+        {
+          "dur": 1,
+          "kind": "note",
+          "midi": 53,
+          "t": 8.88889,
+          "track": "bass",
+          "vel": 76
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 60,
+          "t": 8.88889,
+          "track": "marimba",
+          "vel": 65
+        },
+        {
+          "drum": "kick",
+          "kind": "drum",
+          "t": 8.88889,
+          "vel": 64
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 57,
+          "t": 8.90689,
+          "track": "pad",
+          "vel": 65
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 60,
+          "t": 8.92489,
+          "track": "pad",
+          "vel": 67
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 64,
+          "t": 8.94289,
+          "track": "pad",
+          "vel": 66
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 9.16667,
+          "vel": 64
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 64,
+          "t": 9.44444,
+          "track": "marimba",
+          "vel": 42
+        },
+        {
+          "drum": "shaker",
+          "kind": "drum",
+          "t": 9.44444,
+          "vel": 71
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 9.72222,
+          "vel": 69
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 57,
+          "t": 10,
+          "track": "marimba",
+          "vel": 61
+        },
+        {
+          "drum": "kick",
+          "kind": "drum",
+          "t": 10,
+          "vel": 69
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 10.27778,
+          "vel": 68
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 60,
+          "t": 10.55556,
+          "track": "marimba",
+          "vel": 65
+        },
+        {
+          "drum": "shaker",
+          "kind": "drum",
+          "t": 10.55556,
+          "vel": 65
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 10.83333,
+          "vel": 70
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 55,
+          "t": 11.11111,
+          "track": "pad",
+          "vel": 65
+        },
+        {
+          "dur": 1,
+          "kind": "note",
+          "midi": 55,
+          "t": 11.11111,
+          "track": "bass",
+          "vel": 77
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 62,
+          "t": 11.11111,
+          "track": "marimba",
+          "vel": 64
+        },
+        {
+          "drum": "kick",
+          "kind": "drum",
+          "t": 11.11111,
+          "vel": 68
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 59,
+          "t": 11.12911,
+          "track": "pad",
+          "vel": 65
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 62,
+          "t": 11.14711,
+          "track": "pad",
+          "vel": 65
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 65,
+          "t": 11.16511,
+          "track": "pad",
+          "vel": 65
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 11.38889,
+          "vel": 67
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 65,
+          "t": 11.66667,
+          "track": "marimba",
+          "vel": 45
+        },
+        {
+          "drum": "shaker",
+          "kind": "drum",
+          "t": 11.66667,
+          "vel": 70
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 11.94444,
+          "vel": 68
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 59,
+          "t": 12.22222,
+          "track": "marimba",
+          "vel": 64
+        },
+        {
+          "drum": "kick",
+          "kind": "drum",
+          "t": 12.22222,
+          "vel": 70
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 12.5,
+          "vel": 67
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 62,
+          "t": 12.77778,
+          "track": "marimba",
+          "vel": 62
+        },
+        {
+          "drum": "shaker",
+          "kind": "drum",
+          "t": 12.77778,
+          "vel": 64
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 13.05556,
+          "vel": 66
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 52,
+          "t": 13.33333,
+          "track": "pad",
+          "vel": 68
+        },
+        {
+          "dur": 1,
+          "kind": "note",
+          "midi": 52,
+          "t": 13.33333,
+          "track": "bass",
+          "vel": 78
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 59,
+          "t": 13.33333,
+          "track": "marimba",
+          "vel": 66
+        },
+        {
+          "drum": "kick",
+          "kind": "drum",
+          "t": 13.33333,
+          "vel": 71
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 55,
+          "t": 13.35133,
+          "track": "pad",
+          "vel": 66
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 59,
+          "t": 13.36933,
+          "track": "pad",
+          "vel": 66
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 62,
+          "t": 13.38733,
+          "track": "pad",
+          "vel": 68
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 13.61111,
+          "vel": 65
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 62,
+          "t": 13.88889,
+          "track": "marimba",
+          "vel": 43
+        },
+        {
+          "drum": "shaker",
+          "kind": "drum",
+          "t": 13.88889,
+          "vel": 71
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 14.16667,
+          "vel": 65
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 55,
+          "t": 14.44444,
+          "track": "marimba",
+          "vel": 62
+        },
+        {
+          "drum": "kick",
+          "kind": "drum",
+          "t": 14.44444,
+          "vel": 67
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 14.72222,
+          "vel": 71
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 59,
+          "t": 15,
+          "track": "marimba",
+          "vel": 65
+        },
+        {
+          "drum": "shaker",
+          "kind": "drum",
+          "t": 15,
+          "vel": 64
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 15.27778,
+          "vel": 71
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 57,
+          "t": 15.55556,
+          "track": "pad",
+          "vel": 66
+        },
+        {
+          "dur": 1,
+          "kind": "note",
+          "midi": 57,
+          "t": 15.55556,
+          "track": "bass",
+          "vel": 78
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 64,
+          "t": 15.55556,
+          "track": "marimba",
+          "vel": 65
+        },
+        {
+          "drum": "kick",
+          "kind": "drum",
+          "t": 15.55556,
+          "vel": 69
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 60,
+          "t": 15.57356,
+          "track": "pad",
+          "vel": 66
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 64,
+          "t": 15.59156,
+          "track": "pad",
+          "vel": 63
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 67,
+          "t": 15.60956,
+          "track": "pad",
+          "vel": 66
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 15.83333,
+          "vel": 66
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 67,
+          "t": 16.11111,
+          "track": "marimba",
+          "vel": 43
+        },
+        {
+          "drum": "shaker",
+          "kind": "drum",
+          "t": 16.11111,
+          "vel": 70
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 16.38889,
+          "vel": 72
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 60,
+          "t": 16.66667,
+          "track": "marimba",
+          "vel": 61
+        },
+        {
+          "drum": "kick",
+          "kind": "drum",
+          "t": 16.66667,
+          "vel": 71
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 16.94444,
+          "vel": 66
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 64,
+          "t": 17.22222,
+          "track": "marimba",
+          "vel": 66
+        },
+        {
+          "drum": "shaker",
+          "kind": "drum",
+          "t": 17.22222,
+          "vel": 68
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 17.5,
+          "vel": 65
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 53,
+          "t": 17.77778,
+          "track": "pad",
+          "vel": 65
+        },
+        {
+          "dur": 1,
+          "kind": "note",
+          "midi": 53,
+          "t": 17.77778,
+          "track": "bass",
+          "vel": 75
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 60,
+          "t": 17.77778,
+          "track": "marimba",
+          "vel": 67
+        },
+        {
+          "drum": "kick",
+          "kind": "drum",
+          "t": 17.77778,
+          "vel": 67
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 57,
+          "t": 17.79578,
+          "track": "pad",
+          "vel": 64
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 60,
+          "t": 17.81378,
+          "track": "pad",
+          "vel": 65
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 64,
+          "t": 17.83178,
+          "track": "pad",
+          "vel": 69
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 18.05556,
+          "vel": 68
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 64,
+          "t": 18.33333,
+          "track": "marimba",
+          "vel": 43
+        },
+        {
+          "drum": "shaker",
+          "kind": "drum",
+          "t": 18.33333,
+          "vel": 72
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 18.61111,
+          "vel": 67
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 57,
+          "t": 18.88889,
+          "track": "marimba",
+          "vel": 63
+        },
+        {
+          "drum": "kick",
+          "kind": "drum",
+          "t": 18.88889,
+          "vel": 68
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 19.16667,
+          "vel": 69
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 60,
+          "t": 19.44444,
+          "track": "marimba",
+          "vel": 65
+        },
+        {
+          "drum": "shaker",
+          "kind": "drum",
+          "t": 19.44444,
+          "vel": 67
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 19.72222,
+          "vel": 71
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 55,
+          "t": 20,
+          "track": "pad",
+          "vel": 67
+        },
+        {
+          "dur": 1,
+          "kind": "note",
+          "midi": 55,
+          "t": 20,
+          "track": "bass",
+          "vel": 76
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 62,
+          "t": 20,
+          "track": "marimba",
+          "vel": 62
+        },
+        {
+          "drum": "kick",
+          "kind": "drum",
+          "t": 20,
+          "vel": 67
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 59,
+          "t": 20.018,
+          "track": "pad",
+          "vel": 64
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 62,
+          "t": 20.036,
+          "track": "pad",
+          "vel": 64
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 65,
+          "t": 20.054,
+          "track": "pad",
+          "vel": 66
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 20.27778,
+          "vel": 67
+        },
+        {
+          "dur": 0.364,
+          "kind": "note",
+          "midi": 72,
+          "t": 20.4,
+          "track": "vibes",
+          "vel": 76
+        },
+        {
+          "dur": 0.364,
+          "kind": "note",
+          "midi": 76,
+          "t": 20.54,
+          "track": "vibes",
+          "vel": 84
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 65,
+          "t": 20.55556,
+          "track": "marimba",
+          "vel": 43
+        },
+        {
+          "drum": "shaker",
+          "kind": "drum",
+          "t": 20.55556,
+          "vel": 66
+        },
+        {
+          "dur": 0.364,
+          "kind": "note",
+          "midi": 79,
+          "t": 20.68,
+          "track": "vibes",
+          "vel": 90
+        },
+        {
+          "dur": 0.364,
+          "kind": "note",
+          "midi": 83,
+          "t": 20.82,
+          "track": "vibes",
+          "vel": 99
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 20.83333,
+          "vel": 70
+        },
+        {
+          "dur": 0.364,
+          "kind": "note",
+          "midi": 86,
+          "t": 20.96,
+          "track": "vibes",
+          "vel": 102
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 59,
+          "t": 21.11111,
+          "track": "marimba",
+          "vel": 65
+        },
+        {
+          "drum": "kick",
+          "kind": "drum",
+          "t": 21.11111,
+          "vel": 71
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 21.38889,
+          "vel": 67
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 62,
+          "t": 21.66667,
+          "track": "marimba",
+          "vel": 65
+        },
+        {
+          "drum": "shaker",
+          "kind": "drum",
+          "t": 21.66667,
+          "vel": 65
+        },
+        {
+          "drum": "hat",
+          "kind": "drum",
+          "t": 21.94444,
+          "vel": 69
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 52,
+          "t": 22.22222,
+          "track": "pad",
+          "vel": 67
+        },
+        {
+          "dur": 1,
+          "kind": "note",
+          "midi": 52,
+          "t": 22.22222,
+          "track": "bass",
+          "vel": 77
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 59,
+          "t": 22.22222,
+          "track": "marimba",
+          "vel": 65
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 55,
+          "t": 22.24022,
+          "track": "pad",
+          "vel": 67
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 59,
+          "t": 22.25822,
+          "track": "pad",
+          "vel": 69
+        },
+        {
+          "dur": 2.22222,
+          "kind": "note",
+          "midi": 62,
+          "t": 22.27622,
+          "track": "pad",
+          "vel": 63
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 62,
+          "t": 22.77778,
+          "track": "marimba",
+          "vel": 44
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 55,
+          "t": 23.33333,
+          "track": "marimba",
+          "vel": 63
+        },
+        {
+          "dur": 0.24444,
+          "kind": "note",
+          "midi": 59,
+          "t": 23.88889,
+          "track": "marimba",
+          "vel": 63
+        }
+      ],
+      "fadeOutSec": 1.2,
+      "masterGainDb": -6,
+      "programs": [
+        {
+          "gainDb": -4,
+          "patch": "pad",
+          "track": "pad"
+        },
+        {
+          "gainDb": -1,
+          "pan": -0.2,
+          "patch": "marimba",
+          "track": "marimba"
+        },
+        {
+          "gainDb": -1,
+          "pan": 0.25,
+          "patch": "vibes",
+          "track": "vibes"
+        },
+        {
+          "gainDb": -2,
+          "patch": "bass",
+          "track": "bass"
+        }
+      ],
+      "t0": 0,
+      "totalDuration": 24,
+      "warnings": []
+    },
+    "seed": 2027,
+    "t0": 0
+  },
+  "beats": [
+    {
+      "end": 3.8,
+      "id": "hook",
+      "label": "Shared Prompt",
+      "role": "hook",
+      "start": 0,
+      "transitionStyle": "match_morph"
+    },
+    {
+      "end": 7.2,
+      "id": "morph",
+      "label": "Pill to Companion",
+      "role": "build",
+      "start": 3.8,
+      "transitionStyle": "match_morph"
+    },
+    {
+      "end": 10.6,
+      "id": "dial",
+      "label": "Focus Rhythm",
+      "role": "proof",
+      "start": 7.2,
+      "transitionStyle": "iris_portal"
+    },
+    {
+      "end": 14.2,
+      "id": "room",
+      "label": "Quiet Room & Bloom",
+      "role": "build",
+      "start": 10.6,
+      "transitionStyle": "match_cut_velocity"
+    },
+    {
+      "end": 17.2,
+      "id": "swat",
+      "label": "Deflect Noise",
+      "role": "tension",
+      "start": 14.2,
+      "transitionStyle": "camera_whip"
+    },
+    {
+      "end": 20.4,
+      "id": "bridge",
+      "label": "Connected Flow",
+      "role": "climax",
+      "start": 17.2,
+      "transitionStyle": "luminance_bloom"
+    },
+    {
+      "end": 24,
+      "id": "resolve",
+      "label": "Sunrise Lockup",
+      "role": "resolve",
+      "start": 20.4,
+      "transitionStyle": "luminance_bloom"
+    }
+  ],
+  "camera": {
+    "aperture": [
+      {
+        "t": 0,
+        "v": 0.45
+      }
+    ],
+    "driftAmp": 4.5,
+    "driftFreq": 0.32,
+    "focusDepth": [
+      {
+        "t": 0,
+        "v": 0
+      }
+    ],
+    "shake": [
+      {
+        "ampPx": 12,
+        "atSec": 14.62,
+        "durationSec": 0.35,
+        "freqHz": 20
+      }
+    ],
+    "x": [
+      {
+        "t": 0,
+        "v": 0
+      },
+      {
+        "t": 7.2,
+        "v": 36
+      },
+      {
+        "t": 10.6,
+        "v": -28
+      },
+      {
+        "t": 14.8,
+        "v": 24
+      },
+      {
+        "t": 18,
+        "v": 0
+      },
+      {
+        "t": 24,
+        "v": 0
+      }
+    ],
+    "y": [
+      {
+        "t": 0,
+        "v": 0
+      },
+      {
+        "t": 10.6,
+        "v": -18
+      },
+      {
+        "t": 17.5,
+        "v": 14
+      },
+      {
+        "t": 24,
+        "v": 0
+      }
+    ],
+    "zoom": [
+      {
+        "t": 0,
+        "v": 1.04
+      },
+      {
+        "t": 4,
+        "v": 1
+      },
+      {
+        "t": 11.2,
+        "v": 1.07
+      },
+      {
+        "t": 14.7,
+        "v": 1.02
+      },
+      {
+        "t": 18.5,
+        "v": 0.94
+      },
+      {
+        "t": 24,
+        "v": 1
+      }
+    ]
+  },
+  "color": {
+    "palette": {
+      "accent": "#5CE1E6",
+      "bg": "#101828",
+      "highlight": "#FFD166",
+      "ink": "#F8FAFC",
+      "primary": "#FF6B4A",
+      "surface": "#1C2942"
+    },
+    "space": "oklab"
+  },
+  "emitters": [
+    {
+      "colors": [
+        "#FF6B4A",
+        "#FFD166",
+        "#5CE1E6",
+        "#FF8FA3"
+      ],
+      "count": 28,
+      "deflectors": [
+        {
+          "atSec": 14.55,
+          "durationSec": 0.45,
+          "id": "arm-swat",
+          "impulseSpeed": 1200,
+          "radiusPx": 260,
+          "spinRadPerSec": 11,
+          "x": 1120,
+          "y": 480
+        }
+      ],
+      "endSec": 15.1,
+      "icons": [
+        "heart",
+        "pause",
+        "spark",
+        "dot"
+      ],
+      "id": "noise-burst",
+      "originX": 1180,
+      "originY": 420,
+      "preset": "burst",
+      "seed": 909,
+      "spreadX": 260,
+      "spreadY": 160,
+      "startSec": 14.2
+    },
+    {
+      "colors": [
+        "#FFE49E",
+        "#FFFFFF",
+        "#5CE1E6"
+      ],
+      "count": 38,
+      "endSec": 24,
+      "id": "sunrise-pollen",
+      "originX": 960,
+      "originY": 540,
+      "preset": "pollen",
+      "seed": 444,
+      "spreadX": 1920,
+      "spreadY": 1080,
+      "startSec": 16.5
+    }
+  ],
+  "exports": {
+    "format": "mp4",
+    "fps": 24,
+    "includeAudio": true,
+    "quality": "high",
+    "resolution": "480p",
+    "sampleRate": 48000
+  },
+  "matchLinks": [
+    {
+      "atSec": 3.4,
+      "durationSec": 0.75,
+      "easing": "sleekInOut",
+      "fromActorId": "hero-typewriter",
+      "id": "ml-1",
+      "inheritVelocity": true,
+      "mode": "morph",
+      "toActorId": "hero-mascot"
+    },
+    {
+      "atSec": 7,
+      "durationSec": 0.65,
+      "easing": "sleekInOut",
+      "fromActorId": "hero-mascot",
+      "id": "ml-2",
+      "inheritVelocity": true,
+      "mode": "iris_portal",
+      "toActorId": "radial-dial"
+    },
+    {
+      "atSec": 10.4,
+      "durationSec": 0.6,
+      "easing": "sleekInOut",
+      "fromActorId": "radial-dial",
+      "id": "ml-3",
+      "inheritVelocity": true,
+      "mode": "velocity_handoff",
+      "toActorId": "desk-vine"
+    },
+    {
+      "atSec": 14.2,
+      "durationSec": 0.5,
+      "easing": "sleekInOut",
+      "fromActorId": "hero-mascot",
+      "id": "ml-4",
+      "inheritVelocity": true,
+      "mode": "velocity_handoff",
+      "toActorId": "burst-actor"
+    },
+    {
+      "atSec": 17.2,
+      "durationSec": 0.7,
+      "easing": "sleekInOut",
+      "fromActorId": "hero-mascot",
+      "id": "ml-5",
+      "inheritVelocity": true,
+      "mode": "morph",
+      "toActorId": "flow-tether"
+    },
+    {
+      "atSec": 20.2,
+      "durationSec": 0.8,
+      "easing": "sleekInOut",
+      "fromActorId": "flow-tether",
+      "id": "ml-6",
+      "inheritVelocity": true,
+      "mode": "iris_portal",
+      "toActorId": "closing-wordmark"
+    }
+  ],
+  "meta": {
+    "aspect": "16:9",
+    "author": "Moven Studio",
+    "fps": 24,
+    "id": "tempo-continuous-launch",
+    "motionStyle": "optimistic_daylight",
+    "resolution": "480p",
+    "seed": 2027,
+    "stage": "final",
+    "subtitle": "Continuous pro motion-design flagship proof",
+    "title": "Tempo — Built for Shared Flow"
+  },
+  "mv": "MV2",
+  "post": {
+    "bloom": {
+      "enabled": true,
+      "radius": 24,
+      "strength": 0.32,
+      "threshold": 0.72
+    },
+    "grainAmount": 0.022,
+    "motionBlur": {
+      "enabled": true,
+      "samples": 4,
+      "shutterAngle": 180,
+      "velocityThreshold": 450
+    },
+    "vignette": 0.16
+  },
+  "version": "2.0.0"
+}

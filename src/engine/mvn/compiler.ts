@@ -22,7 +22,12 @@ import {
   type MvProgram,
   type MvTransitionKind,
 } from '../mv';
-import { auditMvnProgram } from './auditor';
+import {
+  compileMv2ToRenderPlan,
+  evaluateRenderPlanV2Frame,
+  type MvProgramV2,
+} from '../mv/v2';
+import { auditMv2Plan, auditMvnProgram } from './auditor';
 import { computeChecksum } from './hash';
 import {
   MVN_MAGIC,
@@ -411,6 +416,200 @@ export function compileMvToMvn(
 }
 
 /**
+ * Compile a Stage 1 v2 continuous `.mv` (`MV2`) program into a self-contained `MVN2.2` bundle.
+ */
+export function compileMv2ToMvn(
+  mv2: MvProgramV2,
+  options?: { scriptRef?: MvnScriptRef; skipAudioRender?: boolean; audioSampleRate?: number }
+): {
+  ok: boolean;
+  bundle: CompiledMvnFile | null;
+  audioArtifact: import('../audio/offlineRender').RenderedAudioArtifact | null;
+  diagnostics: MvnDiagnostic[];
+} {
+  const planRes = compileMv2ToRenderPlan(mv2, {
+    skipAudioRender: options?.skipAudioRender,
+    audioSampleRate: options?.audioSampleRate ?? 24000,
+  });
+
+  if (!planRes.ok || !planRes.plan) {
+    return {
+      ok: false,
+      bundle: null,
+      audioArtifact: null,
+      diagnostics: planRes.diagnostics.map((d) => ({
+        level: d.level,
+        code: d.code,
+        message: `[${d.path}] ${d.message}`,
+      })),
+    };
+  }
+
+  const plan = planRes.plan;
+  const { report: audit, metrics: motionAuditMetrics } = auditMv2Plan(plan, evaluateRenderPlanV2Frame);
+  const pal = mv2.color.palette;
+
+  const acts: MvnSceneAct[] = plan.beats.map((b) => ({
+    id: b.id,
+    title: b.label,
+    role: b.role,
+    start: b.start,
+    end: b.end,
+    preRollSec: b.start <= 0 ? 0.45 : 0,
+    transitionIn: b.transitionStyle === 'luminance_bloom' ? 'sunrise_bloom' : b.transitionStyle === 'iris_portal' ? 'iris_zoom_out' : 'cross_morph',
+    palette: {
+      bg: pal.bg ?? '#0E1322',
+      primary: pal.primary ?? '#FF6B4A',
+      accent: pal.accent ?? '#63D2FF',
+      ink: pal.ink ?? '#F8FAFC',
+    },
+  }));
+
+  const sourceProgram: MvnSourceProgram = {
+    id: plan.id,
+    title: plan.title,
+    subtitle: plan.subtitle,
+    type: plan.motionStyle === 'atmospheric_story' ? 'storytelling' : 'product_launch',
+    rendererPreset: 'generic_scene_graph',
+    engineId: 'moven-render-plan-v2',
+    duration: plan.duration,
+    bpm: plan.bpm,
+    aspect: plan.aspect,
+    defaultResolution: mv2.meta.resolution,
+    defaultFps: nearestFpsPreset(plan.fps),
+    seed: plan.seed,
+    author: plan.author,
+    voiceFlavor: 'storyteller_warm',
+    languagePreset: 'declarative-json',
+    stage: mv2.meta.stage,
+    chapters: acts.map((a) => ({ id: a.id, title: a.title, t: a.start })),
+    score: mv2.audio.score,
+    acts,
+    voiceCues: [],
+    soundCues: mv2.audio.foleyHits.map((f) => ({
+      id: f.id,
+      time: f.atSec,
+      type: f.fx === 'tick' ? 'tick_scroll' : f.fx === 'whoosh' ? 'wipe_whoosh' : f.fx === 'chime' ? 'chime_bloom' : 'bubble_pop',
+      gain: f.vel ? f.vel / 127 : 0.7,
+      pitch: f.pitch,
+    })),
+    assets: plan.assets.map((a) => ({
+      id: a.id,
+      kind: a.kind === 'audio_music' || a.kind === 'audio_sfx' ? 'audio' : a.kind,
+      query: a.query,
+      source: a.source === 'procedural' ? 'procedural' : a.source === 'inline' ? 'inline' : 'moven-assets',
+      uri: a.resolvedRef,
+      fallbackPreset: a.fallbackLabel,
+    })),
+    scriptRef: options?.scriptRef,
+    motionProgramV2: mv2,
+    exportProfile: {
+      format: mv2.exports.format,
+      quality: mv2.exports.quality,
+      resolution: mv2.exports.resolution,
+      fps: mv2.exports.fps,
+      includeAudio: mv2.exports.includeAudio,
+    },
+    sourceCode: `// MV2 Continuous Cinema compiled into MVN2.2 (${plan.id})\n`,
+    palette: {
+      cream: pal.bg ?? '#F7F5F0',
+      ink: pal.ink ?? '#171917',
+      emerald: pal.primary ?? '#1A5C45',
+      emeraldLight: pal.highlight ?? '#8CF4A5',
+      amber: pal.accent ?? '#F59E0B',
+      cyan: pal.cyan ?? '#38BDF8',
+      indigo: pal.indigo ?? '#1E2942',
+      violet: pal.violet ?? '#8B5CF6',
+      obsidian: pal.obsidian ?? '#090C14',
+      sunriseTop: pal.sunriseTop ?? '#1B2542',
+      sunriseMid: pal.sunriseMid ?? '#F97316',
+      sunriseGold: pal.sunriseGold ?? '#FDE68A',
+    },
+  };
+
+  const ops: MvnBytecodeOp[] = [];
+  for (const act of acts) {
+    ops.push({ op: 'SCENE_ENTER', t: act.start, targetId: act.id, payload: act.role });
+    ops.push({ op: 'SCENE_EXIT', t: act.end, targetId: act.id });
+  }
+  for (const ml of plan.matchLinks) {
+    ops.push({ op: 'TRANSITION', t: ml.atSec, targetId: ml.id, payload: ml.mode });
+  }
+  for (const hit of mv2.audio.foleyHits) {
+    ops.push({ op: 'AUDIO_CUE', t: hit.atSec, targetId: hit.id, payload: hit.fx });
+  }
+  ops.sort((a, b) => a.t - b.t || a.op.localeCompare(b.op) || a.targetId.localeCompare(b.targetId));
+
+  const hashPayload = JSON.stringify({
+    id: plan.id,
+    version: plan.version,
+    actors: plan.actors.map((a) => [a.id, a.enterSec, a.exitSec, a.zDepth, a.x, a.y]),
+    beats: plan.beats,
+    matchLinks: plan.matchLinks,
+    emitters: plan.bakedEmitters.length,
+    audioEvents: plan.audioEventCount,
+  });
+  const checksum = computeChecksum(hashPayload);
+
+  const bundle: CompiledMvnFile = {
+    magic: MVN_MAGIC,
+    version: MVN_VERSION,
+    checksum,
+    compiledAt: new Date().toISOString(),
+    engineId: 'moven-render-plan-v2',
+    program: sourceProgram,
+    renderPlanV2: plan,
+    audioEnvelopes: plan.audioEnvelopes,
+    motionAuditMetrics,
+    assetManifest: plan.assets.map((a) => ({
+      id: a.id,
+      kind: a.kind === 'lut' || a.kind === 'font' ? 'graphic' : a.kind,
+      query: a.query,
+      source: a.source === 'unresolved' ? 'moven-assets' : a.source === 'inline' ? 'local' : 'procedural',
+      resolvedUri: a.resolvedRef,
+      status: a.source === 'procedural' ? 'procedural' : a.resolvedRef ? 'resolved' : 'fallback_warning',
+      fallback: { mode: 'procedural_frame', label: a.fallbackLabel ?? a.id },
+    })),
+    captionTrack: [],
+    exportProfile: sourceProgram.exportProfile,
+    scriptRef: options?.scriptRef,
+    ops,
+    splines: [],
+    audit,
+    metrics: {
+      actCount: acts.length,
+      voiceCueCount: 0,
+      soundCueCount: plan.audioEventCount,
+      assetCount: plan.assets.length,
+      bytecodeOpCount: ops.length,
+      splineTableCount: plan.actors.reduce((sum, a) => sum + (a.motion?.length ?? 0), 0),
+      layerCount: plan.actors.length,
+      captionCount: 0,
+      compiledBytes: JSON.stringify(plan).length,
+      complexityClass: 'O(n log n) compile / O(log n + m) frame',
+    },
+  };
+
+  return {
+    ok: true,
+    bundle,
+    audioArtifact: planRes.audioArtifact,
+    diagnostics: [
+      ...planRes.diagnostics.map((d) => ({
+        level: d.level,
+        code: d.code,
+        message: `[${d.path}] ${d.message}`,
+      })),
+      {
+        level: 'info',
+        code: 'MVN2_V2_OK',
+        message: `Compiled MV2 continuous world: ${plan.actors.length} actors, ${plan.matchLinks.length} match links, ${plan.bakedEmitters.length} baked emitters, ${plan.audioEventCount} audio events · Audit ${audit.score}/100 (${checksum.slice(0, 8)}).`,
+      },
+    ],
+  };
+}
+
+/**
  * Compile an `MvnSourceProgram` (or legacy program) into a single self-contained `.mvn` bundle.
  */
 export function compileMvn(
@@ -582,7 +781,9 @@ export function deserializeMvn(raw: string): MvnCompileResult {
   }
 
   // Re-validate and re-compile to guarantee runtime spline, renderPlan & checksum safety
-  const recompiled = compileMvn(parsed.program);
+  const recompiled = parsed.program.motionProgramV2
+    ? compileMv2ToMvn(parsed.program.motionProgramV2, { scriptRef: parsed.scriptRef })
+    : compileMvn(parsed.program);
   if (recompiled.ok && recompiled.bundle && parsed.checksum && recompiled.bundle.checksum !== parsed.checksum) {
     diagnostics.push({
       level: 'warning',

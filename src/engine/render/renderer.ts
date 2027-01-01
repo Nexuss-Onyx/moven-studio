@@ -14,6 +14,7 @@ import { IntervalIndex } from '../math';
 import { evaluateRenderPlanFrame, type MotionRenderPlan } from '../mv';
 import { createActIndex, synthesizeRenderPlanFromLegacy } from '../mvn/compiler';
 import type { CompiledMvnFile, MvnSceneAct } from '../mvn/schema';
+import { renderMv2PlanFrame } from './compositor';
 import { drawSafeZoneGuide } from './kit';
 import { renderEvaluatedPlanFrame, type RenderPlanOptions } from './renderPlan';
 
@@ -59,6 +60,40 @@ export class MovenRenderer {
     canvasHeight: number,
     opts?: { showSafeZones?: boolean; imageCache?: RenderPlanOptions['imageCache'] }
   ): ActiveActInfo {
+    // Stage 1 v2 Continuous Cinema path (preferred when bundle carries renderPlanV2)
+    if (bundle.renderPlanV2) {
+      const planV2 = bundle.renderPlanV2;
+      const t = Math.max(0, Math.min(planV2.duration, Number.isFinite(timeSec) ? timeSec : 0));
+      const activeInfo = this.getActiveAct(bundle, t);
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+      const scale = Math.min(canvasWidth / planV2.stageWidth, canvasHeight / planV2.stageHeight);
+      const offsetX = (canvasWidth - planV2.stageWidth * scale) / 2;
+      const offsetY = (canvasHeight - planV2.stageHeight * scale) / 2;
+      ctx.fillStyle = planV2.color.palette.bg ?? '#0E1322';
+      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+      ctx.translate(offsetX, offsetY);
+      ctx.scale(scale, scale);
+      ctx.beginPath();
+      ctx.rect(0, 0, planV2.stageWidth, planV2.stageHeight);
+      ctx.clip();
+      let warnings: string[] = [];
+      try {
+        const frameV2 = renderMv2PlanFrame(ctx, planV2, t);
+        warnings = frameV2.warnings;
+        if (opts?.showSafeZones) {
+          drawSafeZoneGuide(
+            ctx,
+            planV2.aspect === '9:16' ? '9:16_reels' : planV2.aspect === '1:1' ? '1:1' : '16:9'
+          );
+        }
+      } finally {
+        ctx.restore();
+      }
+      return { ...activeInfo, warnings };
+    }
+
     const plan = this.ensureCache(bundle);
     const t = Math.max(0, Math.min(plan.duration, Number.isFinite(timeSec) ? timeSec : 0));
     const activeInfo = this.getActiveAct(bundle, t);

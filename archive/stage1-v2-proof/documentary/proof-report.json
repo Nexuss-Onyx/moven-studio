@@ -1,0 +1,101 @@
+{
+  "name": "documentary",
+  "durationSec": 30.15,
+  "fps": 15,
+  "totalFrames": 452,
+  "mvnChecksum": "72b074cfc46f7a11",
+  "doubleCompileMatch": true,
+  "seekParityMatch": true,
+  "auditScore": 100,
+  "auditPassed": true,
+  "auditChecks": [
+    {
+      "id": "v2-frame0-hero",
+      "label": "1. Frame-0 Hero Presence",
+      "status": "pass",
+      "detail": "Readable foreground hero active at t = 0.00s."
+    },
+    {
+      "id": "v2-persistent-world",
+      "label": "2. Persistent Cross-Beat Actors",
+      "status": "pass",
+      "detail": "46% of actors (6/13) persist across beat boundaries."
+    },
+    {
+      "id": "v2-match-links",
+      "label": "3. Velocity/Morph Match Links",
+      "status": "pass",
+      "detail": "4 matchLink(s) connecting 4 beats."
+    },
+    {
+      "id": "v2-depth-parallax",
+      "label": "4. Multi-Plane Depth Parallax",
+      "status": "pass",
+      "detail": "6 distinct z-depth plane(s) active across the world."
+    },
+    {
+      "id": "v2-camera-life",
+      "label": "5. Living Camera & Zero Dead Holds",
+      "status": "pass",
+      "detail": "Camera energy 15.6 · 0.00s dead hold outside outro."
+    },
+    {
+      "id": "v2-kinetic-type",
+      "label": "6. Kinetic Typography Choreography",
+      "status": "pass",
+      "detail": "100% of text actors use kinetic reveals (8/8)."
+    },
+    {
+      "id": "v2-actor-diversity",
+      "label": "7. Motion Primitive Diversity",
+      "status": "pass",
+      "detail": "5 distinct actor families (rigs, particles, waveforms, vectors, environments, lights, text...)."
+    },
+    {
+      "id": "v2-oklab-atmosphere",
+      "label": "8. OkLab Color & Optical Post-FX",
+      "status": "pass",
+      "detail": "Space=oklab · grain=0.022 · bloom=on."
+    },
+    {
+      "id": "v2-audio-sync",
+      "label": "9. Procedural Score & Audio Sync",
+      "status": "pass",
+      "detail": "76 audio events @ 88 BPM · 45 beat markers."
+    },
+    {
+      "id": "v2-closing-hold",
+      "label": "10. Closing Resolution Hold (>= 3.0s)",
+      "status": "pass",
+      "detail": "Closing beat holds 7.25s (max energy spike 36 px/s)."
+    }
+  ],
+  "motionMetrics": {
+    "persistentActorRatio": 0.462,
+    "avgCameraSpeed": 15.57,
+    "depthPlaneCount": 6,
+    "matchLinkCount": 4,
+    "kineticTextRatio": 1,
+    "deadHoldSec": 0,
+    "uniqueActorKinds": 5,
+    "hasAudioStem": true
+  },
+  "audioPeakLinear": 0.1952,
+  "audioEvents": 76,
+  "mp4Bytes": 5627852,
+  "mp4Sha256": "4575b38bc411d50b47e4a6deb698fbe250ada7b6ccfd7f8c3818ccf3e30a6fda",
+  "streams": [
+    {
+      "type": "video",
+      "codec": "h264",
+      "width": 854,
+      "height": 480
+    },
+    {
+      "type": "audio",
+      "codec": "aac",
+      "sampleRate": "48000",
+      "channels": 2
+    }
+  ]
+}
