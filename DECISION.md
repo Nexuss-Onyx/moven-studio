@@ -142,10 +142,10 @@ Each injects `summary`, `toneRules`, `closingStyle`.
 
 | Internal key | Label | Craft note |
 |---|---|---|
-| `short_45s` | Focused | Concentrated single idea — keep only what earns its place |
-| `standard_105s` | Developed | Space for the idea to unfold, turn, and land cleanly |
-| `extended_240s` | Layered | Room for evidence, contrast, and shifts in energy across acts |
-| `deep_330s` | Deep study | Full unhurried exploration with texture, counterpoint, and earned stillness |
+| `focused` | Focused | Concentrated single idea — keep only what earns its place |
+| `developed` | Developed | Space for the idea to unfold, turn, and land cleanly |
+| `layered` | Layered | Room for evidence, contrast, and shifts in energy across acts |
+| `deep_study` | Deep study | Full unhurried exploration with texture, counterpoint, and earned stillness |
 
 **Voice markup rules:** `<breath>` ~once per 25–45 words; rare `<sigh>`, `<chuckle>`, `<gasp>`; `...` reflective, `—` pivot; `displayText` clean, `spokenText` tagged; zero timestamps/AI mentions in prose; "ADDED INTELLIGENCE REQUIREMENT" — add 3–5 authentic sensory/narrative/intellectual details beyond the raw prompt.
 
@@ -155,12 +155,12 @@ Each injects `summary`, `toneRules`, `closingStyle`.
 
 **Stage 2 `decision`:** all **DECIDED** fields in §2 + `mastering` + `warmthRationale` + `rationale{methodReason, purposeReason, voiceReason, visualReason, visualMetaphorReason, bpmReason}` + `composerVariantBrief`.
 
-**Offline regex fallback (`recommendProductionDecision`, `sync.ts:112`) on combined request text:**
-- lecture/lesson/teach/explain/guide → expository, lesson_lecture, standard_105s, 96 BPM
-- documentary/history/humanity/cosmos/cinema → descriptive, documentary, standard_105s, 90 BPM
-- briefing/report/policy/formal/compliance → expository, informative_formal, short_45s, 98 BPM
-- convince/switch/why/choose/manifesto/launch/campaign → persuasive, product_ad, short_45s, 108 BPM
-- default → narrative, product_ad, short_45s, 104 BPM
+**Offline regex fallback (`recommendProductionDecision`, `sync.ts`) on combined request text:**
+- lecture/lesson/learn/teach/course/how it works/explain/guide → expository, lesson_lecture, `deep_study`, 92 BPM
+- documentary/history/origin/humanity/essay/nature/cosmos/cinema → descriptive, documentary, `layered`, 90 BPM
+- promo/launch/product/app/saas/feature/brand/ad/commercial/startup → narrative, product_ad, `developed`, 100 BPM
+- motivation/manifesto/inspire/speech/vision/future/keynote → persuasive, informative_formal, `developed`, 96 BPM
+- default → narrative, product_ad, `developed`, 100 BPM
 
 Server-side clamps: `bpm` 82–130; `warmthDb`/`presenceDb`/`airDb` −4..+6; `space`/`bed`/`voiceName` validated against enums or fall back to `buildDefaultMastering()`.
 
@@ -301,9 +301,9 @@ Full instruction: `Instruction/03-Research-and-Information-Gathering.md`.
 
 | File | Change |
 |---|---|
-| `server.ts` `/api/studio/analyze` | Prompt forbids runtime quotas, clock targets, word-count ceilings, padding/compression; `durationTarget` is a content-scope selector only. |
-| `server.ts` `buildContentDrivenVoiceSystemPrompt` | Replaces `DURATION & FLOW TARGET:` block with a content-driven extent directive; applied to `/api/voice/plan-and-script`. |
-| `server.ts` asset bundle call | Removed `durationSecByTarget` (45 / 105 / 240 / 300 s). |
+| `server.ts` legacy endpoints | Removed unused `/api/studio/analyze`, `buildContentDrivenVoiceSystemPrompt`, `/api/voice/plan-and-script`, and `VALID_DURATIONS`; live path runs solely through `/api/runs`. |
+| `src/engine/voice/types.ts`, `skills.ts`, `studio/sync.ts`, `studio/modify.ts` | Replaced clock-encoded `short_45s`/`standard_105s`/`extended_240s`/`deep_330s` keys with semantic `focused`/`developed`/`layered`/`deep_study` scope keys; renamed `VALID_DURATIONS` to `VALID_SCOPES`. |
+| `src/engine/voice/agiDemos.ts`, `scripts/build_agi_audio.ts` | Deleted dead AGI demo module and broken audio build script. |
 | `server/movenAssets/router.ts` | `MovenAssetBundleInput.durationSec` optional; neutral fallback for sample ffmpeg command. |
 | `server/movenAssets/security.ts` | `bundleBodySchema.durationSec` changed from `min(5).max(300).default(30)` to `min(5).optional()`. |
 | `server/movenAssets/wasmerBridge.ts` | `fetchWasmerBundle` accepts optional `durationSec`, included only when supplied. |

@@ -151,28 +151,28 @@ export function recommendProductionDecision(brief: RequestBrief): {
 
   let method: RhetoricalMethod = 'narrative';
   let purpose: ScriptPurpose = 'product_ad';
-  let durationTarget: DurationTarget = 'standard_105s';
+  let durationTarget: DurationTarget = 'developed';
   let bpm = 100;
 
   if (/\b(lecture|lesson|learn|teach|course|how it works|explain|guide)\b/.test(combined)) {
     method = 'expository';
     purpose = 'lesson_lecture';
-    durationTarget = 'deep_330s';
+    durationTarget = 'deep_study';
     bpm = 92;
   } else if (/\b(documentary|history|origin|humanity|essay|nature|cosmos|cinema)\b/.test(combined)) {
     method = 'descriptive';
     purpose = 'documentary';
-    durationTarget = 'extended_240s';
+    durationTarget = 'layered';
     bpm = 90;
   } else if (/\b(promo|launch|product|app|saas|feature|brand|ad|commercial|startup)\b/.test(combined)) {
     method = 'narrative';
     purpose = 'product_ad';
-    durationTarget = 'standard_105s';
+    durationTarget = 'developed';
     bpm = 100;
   } else if (/\b(motivation|manifesto|inspire|speech|vision|future|keynote)\b/.test(combined)) {
     method = 'persuasive';
     purpose = 'informative_formal';
-    durationTarget = 'standard_105s';
+    durationTarget = 'developed';
     bpm = 96;
   }
 

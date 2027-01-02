@@ -407,21 +407,24 @@ export function StudioEmptyState({
 
         {/* Bottom Sidebar Controls */}
         <div className="space-y-2.5">
-          <button
-            type="button"
-            onClick={() => {
-              setSection('workbench');
-              setSidebarOpen(false);
-            }}
-            className={`flex h-8 w-full cursor-pointer items-center gap-2 rounded-[9px] px-2.5 text-[12px] font-medium transition-colors ${
-              section === 'workbench'
-                ? 'bg-[var(--surface)] text-[var(--ink)]'
-                : 'text-[var(--ink-subtle)] hover:bg-[var(--surface)]/60 hover:text-[var(--ink)]'
-            }`}
-          >
-            <Wrench className="h-3.5 w-3.5 shrink-0" strokeWidth={1.7} />
-            <span>Workbench (dev)</span>
-          </button>
+          {typeof window !== 'undefined' &&
+            new URLSearchParams(window.location.search).get('dev') === '1' && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSection('workbench');
+                  setSidebarOpen(false);
+                }}
+                className={`flex h-8 w-full cursor-pointer items-center gap-2 rounded-[9px] px-2.5 text-[12px] font-medium transition-colors ${
+                  section === 'workbench'
+                    ? 'bg-[var(--surface)] text-[var(--ink)]'
+                    : 'text-[var(--ink-subtle)] hover:bg-[var(--surface)]/60 hover:text-[var(--ink)]'
+                }`}
+              >
+                <Wrench className="h-3.5 w-3.5 shrink-0" strokeWidth={1.7} />
+                <span>Workbench (dev)</span>
+              </button>
+            )}
 
           <button
             type="button"

@@ -1,0 +1,1331 @@
+// MV2 | MOVEN CONTINUOUS MOTION v2.0.0 | ID a-calm-documentary-essay-on-coastal-v1
+{
+  "actors": [
+    {
+      "enterSec": -0.5,
+      "exitSec": 28.61,
+      "h": 2052,
+      "id": "world-sky-dome",
+      "kind": "environment",
+      "name": "OkLab Sky Dome",
+      "payload": {
+        "accentColor": "#63D2FF",
+        "kind": "environment",
+        "module": "sky_dome",
+        "primaryColor": "#16213E",
+        "secondaryColor": "#293D6B",
+        "seed": 420787020,
+        "skyBottomTracks": [
+          {
+            "color": "#293D6B",
+            "t": 0
+          },
+          {
+            "color": "#1B2848",
+            "t": 15.4605
+          },
+          {
+            "color": "#F28B50",
+            "t": 28.11
+          }
+        ],
+        "skyTopTracks": [
+          {
+            "color": "#16213E",
+            "t": 0
+          },
+          {
+            "color": "#0B1020",
+            "t": 15.4605
+          },
+          {
+            "color": "#243C6E",
+            "t": 28.11
+          }
+        ],
+        "sunArcTrack": [
+          {
+            "t": 0,
+            "v": 0.14
+          },
+          {
+            "t": 15.4605,
+            "v": 0.5
+          },
+          {
+            "t": 28.11,
+            "v": 0.92
+          }
+        ]
+      },
+      "w": 3648,
+      "x": 960,
+      "y": 540,
+      "zDepth": -460
+    },
+    {
+      "enterSec": -0.5,
+      "exitSec": 28.61,
+      "h": 626.4,
+      "id": "bg-skyline-far",
+      "kind": "environment",
+      "name": "Parallax Skyline",
+      "payload": {
+        "accentColor": "#FFD992",
+        "buildingCount": 16,
+        "kind": "environment",
+        "litRatio": 0.32,
+        "module": "parallax_skyline",
+        "primaryColor": "#111A30",
+        "seed": 420787033
+      },
+      "w": 3168,
+      "x": 960,
+      "y": 842.4,
+      "zDepth": -290
+    },
+    {
+      "enterSec": -0.5,
+      "exitSec": 28.61,
+      "h": 1632,
+      "id": "world-key-glow",
+      "kind": "light",
+      "motion": [
+        {
+          "keyframes": [
+            {
+              "t": 0,
+              "v": 672
+            },
+            {
+              "t": 14.055,
+              "v": 1248
+            },
+            {
+              "t": 28.11,
+              "v": 960
+            }
+          ],
+          "property": "x",
+          "spline": "natural_cubic"
+        }
+      ],
+      "payload": {
+        "color": "#FF6B4A",
+        "colorTracks": [
+          {
+            "color": "#FF6B4A",
+            "t": 0
+          },
+          {
+            "color": "#63D2FF",
+            "t": 16.866
+          },
+          {
+            "color": "#FFD166",
+            "t": 28.11
+          }
+        ],
+        "intensity": 0.42,
+        "kind": "light",
+        "lightType": "radial_glow"
+      },
+      "w": 1632,
+      "x": 960,
+      "y": 486,
+      "zDepth": -120
+    },
+    {
+      "enterSec": -0.5,
+      "exitSec": 28.61,
+      "h": 132,
+      "id": "persistent-guide-rig",
+      "kind": "rig",
+      "motion": [
+        {
+          "keyframes": [
+            {
+              "t": 0,
+              "v": 960
+            },
+            {
+              "t": 3.2895,
+              "v": 960
+            },
+            {
+              "t": 10.487,
+              "v": 652.8
+            },
+            {
+              "t": 17.061,
+              "v": 960
+            },
+            {
+              "t": 23.842,
+              "v": 1267.2
+            },
+            {
+              "t": 28.11,
+              "v": 960
+            }
+          ],
+          "property": "x",
+          "spline": "natural_cubic"
+        },
+        {
+          "keyframes": [
+            {
+              "t": 0,
+              "v": 820.8
+            },
+            {
+              "t": 14.055,
+              "v": 777.6
+            },
+            {
+              "t": 28.11,
+              "v": 831.6
+            }
+          ],
+          "property": "y",
+          "spline": "natural_cubic"
+        }
+      ],
+      "payload": {
+        "archetype": "squircle_duo",
+        "bodyColor": "#63D2FF",
+        "expressions": [
+          {
+            "state": "happy",
+            "t": 0
+          },
+          {
+            "state": "focused",
+            "t": 7.31
+          },
+          {
+            "state": "happy",
+            "t": 14.37
+          },
+          {
+            "state": "waving",
+            "t": 20.35
+          }
+        ],
+        "kind": "rig"
+      },
+      "secondary": {
+        "squashStretch": 0.2
+      },
+      "w": 132,
+      "x": 960,
+      "y": 788.4,
+      "zDepth": -10
+    },
+    {
+      "enterSec": -0.4,
+      "exitSec": 7.49,
+      "h": 180,
+      "id": "head-v1-hook",
+      "kind": "kinetic_text",
+      "motion": [
+        {
+          "keyframes": [
+            {
+              "t": -0.15,
+              "v": 1
+            },
+            {
+              "t": 0.32,
+              "v": 1
+            },
+            {
+              "t": 7.06,
+              "v": 1
+            },
+            {
+              "t": 7.49,
+              "v": 0
+            }
+          ],
+          "property": "opacity",
+          "spline": "natural_cubic"
+        },
+        {
+          "keyframes": [
+            {
+              "t": 0,
+              "v": 442.8
+            },
+            {
+              "t": 0.55,
+              "v": 399.6
+            },
+            {
+              "t": 7.31,
+              "v": 367.2
+            }
+          ],
+          "property": "y",
+          "spline": "natural_cubic"
+        }
+      ],
+      "payload": {
+        "color": "#F8FAFC",
+        "fontFamily": "Inter",
+        "fontSize": 84,
+        "fontWeight": 700,
+        "kind": "kinetic_text",
+        "revealDurationSec": 0.85,
+        "revealMode": "tracking_contract",
+        "revealStartSec": -0.25,
+        "text": "A calm documentary essay on coastal"
+      },
+      "w": 1497.6,
+      "x": 960,
+      "y": 399.6,
+      "zDepth": 25
+    },
+    {
+      "enterSec": 7.16,
+      "exitSec": 14.55,
+      "h": 180,
+      "id": "head-v1-build",
+      "kind": "kinetic_text",
+      "motion": [
+        {
+          "keyframes": [
+            {
+              "t": 7.16,
+              "v": 0
+            },
+            {
+              "t": 7.63,
+              "v": 1
+            },
+            {
+              "t": 14.12,
+              "v": 1
+            },
+            {
+              "t": 14.55,
+              "v": 0
+            }
+          ],
+          "property": "opacity",
+          "spline": "natural_cubic"
+        },
+        {
+          "keyframes": [
+            {
+              "t": 7.31,
+              "v": 442.8
+            },
+            {
+              "t": 7.86,
+              "v": 399.6
+            },
+            {
+              "t": 14.37,
+              "v": 367.2
+            }
+          ],
+          "property": "y",
+          "spline": "natural_cubic"
+        }
+      ],
+      "payload": {
+        "color": "#F8FAFC",
+        "fontFamily": "Inter",
+        "fontSize": 84,
+        "fontWeight": 700,
+        "kind": "kinetic_text",
+        "revealDurationSec": 0.85,
+        "revealMode": "word_mask_slide",
+        "revealStartSec": 7.31,
+        "text": "Closer Look"
+      },
+      "w": 1497.6,
+      "x": 960,
+      "y": 399.6,
+      "zDepth": 25
+    },
+    {
+      "enterSec": 14.22,
+      "exitSec": 20.53,
+      "h": 180,
+      "id": "head-v1-turn",
+      "kind": "kinetic_text",
+      "motion": [
+        {
+          "keyframes": [
+            {
+              "t": 14.22,
+              "v": 0
+            },
+            {
+              "t": 14.69,
+              "v": 1
+            },
+            {
+              "t": 20.1,
+              "v": 1
+            },
+            {
+              "t": 20.53,
+              "v": 0
+            }
+          ],
+          "property": "opacity",
+          "spline": "natural_cubic"
+        },
+        {
+          "keyframes": [
+            {
+              "t": 14.37,
+              "v": 442.8
+            },
+            {
+              "t": 14.92,
+              "v": 399.6
+            },
+            {
+              "t": 20.35,
+              "v": 367.2
+            }
+          ],
+          "property": "y",
+          "spline": "natural_cubic"
+        }
+      ],
+      "payload": {
+        "color": "#F8FAFC",
+        "fontFamily": "Inter",
+        "fontSize": 84,
+        "fontWeight": 700,
+        "kind": "kinetic_text",
+        "revealDurationSec": 0.85,
+        "revealMode": "baseline_rise",
+        "revealStartSec": 14.37,
+        "text": "The Shift"
+      },
+      "w": 1497.6,
+      "x": 960,
+      "y": 399.6,
+      "zDepth": 25
+    },
+    {
+      "enterSec": 20.2,
+      "exitSec": 28.29,
+      "h": 180,
+      "id": "head-v1-resolve",
+      "kind": "kinetic_text",
+      "motion": [
+        {
+          "keyframes": [
+            {
+              "t": 20.2,
+              "v": 0
+            },
+            {
+              "t": 20.67,
+              "v": 1
+            },
+            {
+              "t": 27.86,
+              "v": 1
+            },
+            {
+              "t": 28.29,
+              "v": 1
+            }
+          ],
+          "property": "opacity",
+          "spline": "natural_cubic"
+        },
+        {
+          "keyframes": [
+            {
+              "t": 20.35,
+              "v": 442.8
+            },
+            {
+              "t": 20.9,
+              "v": 399.6
+            },
+            {
+              "t": 28.11,
+              "v": 367.2
+            }
+          ],
+          "property": "y",
+          "spline": "natural_cubic"
+        }
+      ],
+      "payload": {
+        "color": "#F8FAFC",
+        "fontFamily": "Inter",
+        "fontSize": 84,
+        "fontWeight": 700,
+        "kind": "kinetic_text",
+        "revealDurationSec": 0.85,
+        "revealMode": "word_mask_slide",
+        "revealStartSec": 20.35,
+        "text": "A calm documentary essay on coastal"
+      },
+      "w": 1497.6,
+      "x": 960,
+      "y": 399.6,
+      "zDepth": 25
+    },
+    {
+      "enterSec": 0,
+      "exitSec": 28.11,
+      "h": 1080,
+      "id": "fx-ambient-pollen",
+      "kind": "particles",
+      "payload": {
+        "emitterId": "ambient-pollen",
+        "kind": "particles"
+      },
+      "w": 1920,
+      "x": 0,
+      "y": 0,
+      "zDepth": 95
+    }
+  ],
+  "assets": [
+    {
+      "fallbackLabel": "Film look LUT",
+      "id": "grade-lut-main",
+      "kind": "lut",
+      "query": "daylight clean film",
+      "required": false,
+      "source": "procedural"
+    },
+    {
+      "fallbackLabel": "Atmosphere overlay",
+      "id": "texture-overlay-main",
+      "kind": "overlay",
+      "query": "subtle film grain vignette",
+      "required": false,
+      "source": "procedural"
+    },
+    {
+      "fallbackLabel": "A calm documentary essay on coastal",
+      "id": "v1-hook-hint-1",
+      "kind": "image",
+      "query": "Atmospheric hero backdrop for A calm documentary essay on coastal",
+      "required": false,
+      "source": "unresolved"
+    }
+  ],
+  "audio": {
+    "bpm": 90,
+    "fadeOutSec": 1.2,
+    "foleyHits": [
+      {
+        "atSec": 0,
+        "dur": 0.35,
+        "fx": "whoosh",
+        "id": "foley-1",
+        "vel": 68
+      },
+      {
+        "atSec": 7.31,
+        "dur": 0.35,
+        "fx": "whoosh",
+        "id": "foley-2",
+        "vel": 68
+      },
+      {
+        "atSec": 14.37,
+        "dur": 0.35,
+        "fx": "whoosh",
+        "id": "foley-3",
+        "vel": 68
+      },
+      {
+        "atSec": 20.35,
+        "dur": 0.35,
+        "fx": "chime",
+        "id": "foley-4",
+        "vel": 68
+      }
+    ],
+    "masterGainDb": -6,
+    "score": {
+      "bpm": 90,
+      "events": [
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 53,
+          "t": 0,
+          "track": "pad",
+          "vel": 63
+        },
+        {
+          "dur": 1.33333,
+          "kind": "note",
+          "midi": 53,
+          "t": 0,
+          "track": "bass",
+          "vel": 74
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 57,
+          "t": 0.018,
+          "track": "pad",
+          "vel": 62
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 60,
+          "t": 0.036,
+          "track": "pad",
+          "vel": 62
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 64,
+          "t": 0.054,
+          "track": "pad",
+          "vel": 62
+        },
+        {
+          "dur": 0.8,
+          "kind": "note",
+          "midi": 64,
+          "t": 1,
+          "track": "vibes",
+          "vel": 65
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 50,
+          "t": 2.66667,
+          "track": "pad",
+          "vel": 63
+        },
+        {
+          "dur": 1.33333,
+          "kind": "note",
+          "midi": 50,
+          "t": 2.66667,
+          "track": "bass",
+          "vel": 71
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 53,
+          "t": 2.68467,
+          "track": "pad",
+          "vel": 61
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 57,
+          "t": 2.70267,
+          "track": "pad",
+          "vel": 63
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 60,
+          "t": 2.72067,
+          "track": "pad",
+          "vel": 60
+        },
+        {
+          "dur": 0.8,
+          "kind": "note",
+          "midi": 60,
+          "t": 3.66667,
+          "track": "vibes",
+          "vel": 68
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 55,
+          "t": 5.33333,
+          "track": "pad",
+          "vel": 64
+        },
+        {
+          "dur": 1.33333,
+          "kind": "note",
+          "midi": 55,
+          "t": 5.33333,
+          "track": "bass",
+          "vel": 74
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 59,
+          "t": 5.35133,
+          "track": "pad",
+          "vel": 64
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 62,
+          "t": 5.36933,
+          "track": "pad",
+          "vel": 61
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 65,
+          "t": 5.38733,
+          "track": "pad",
+          "vel": 63
+        },
+        {
+          "dur": 0.8,
+          "kind": "note",
+          "midi": 65,
+          "t": 6.33333,
+          "track": "vibes",
+          "vel": 67
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 48,
+          "t": 8,
+          "track": "pad",
+          "vel": 62
+        },
+        {
+          "dur": 1.33333,
+          "kind": "note",
+          "midi": 48,
+          "t": 8,
+          "track": "bass",
+          "vel": 71
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 52,
+          "t": 8.018,
+          "track": "pad",
+          "vel": 60
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 55,
+          "t": 8.036,
+          "track": "pad",
+          "vel": 64
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 59,
+          "t": 8.054,
+          "track": "pad",
+          "vel": 60
+        },
+        {
+          "dur": 0.8,
+          "kind": "note",
+          "midi": 59,
+          "t": 9,
+          "track": "vibes",
+          "vel": 64
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 53,
+          "t": 10.66667,
+          "track": "pad",
+          "vel": 60
+        },
+        {
+          "dur": 1.33333,
+          "kind": "note",
+          "midi": 53,
+          "t": 10.66667,
+          "track": "bass",
+          "vel": 73
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 57,
+          "t": 10.68467,
+          "track": "pad",
+          "vel": 59
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 60,
+          "t": 10.70267,
+          "track": "pad",
+          "vel": 63
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 64,
+          "t": 10.72067,
+          "track": "pad",
+          "vel": 64
+        },
+        {
+          "dur": 0.8,
+          "kind": "note",
+          "midi": 64,
+          "t": 11.66667,
+          "track": "vibes",
+          "vel": 64
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 50,
+          "t": 13.33333,
+          "track": "pad",
+          "vel": 62
+        },
+        {
+          "dur": 1.33333,
+          "kind": "note",
+          "midi": 50,
+          "t": 13.33333,
+          "track": "bass",
+          "vel": 72
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 53,
+          "t": 13.35133,
+          "track": "pad",
+          "vel": 65
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 57,
+          "t": 13.36933,
+          "track": "pad",
+          "vel": 64
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 60,
+          "t": 13.38733,
+          "track": "pad",
+          "vel": 61
+        },
+        {
+          "dur": 0.8,
+          "kind": "note",
+          "midi": 60,
+          "t": 14.33333,
+          "track": "vibes",
+          "vel": 66
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 55,
+          "t": 16,
+          "track": "pad",
+          "vel": 63
+        },
+        {
+          "dur": 1.33333,
+          "kind": "note",
+          "midi": 55,
+          "t": 16,
+          "track": "bass",
+          "vel": 71
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 59,
+          "t": 16.018,
+          "track": "pad",
+          "vel": 62
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 62,
+          "t": 16.036,
+          "track": "pad",
+          "vel": 61
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 65,
+          "t": 16.054,
+          "track": "pad",
+          "vel": 60
+        },
+        {
+          "dur": 0.8,
+          "kind": "note",
+          "midi": 65,
+          "t": 17,
+          "track": "vibes",
+          "vel": 63
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 48,
+          "t": 18.66667,
+          "track": "pad",
+          "vel": 59
+        },
+        {
+          "dur": 1.33333,
+          "kind": "note",
+          "midi": 48,
+          "t": 18.66667,
+          "track": "bass",
+          "vel": 71
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 52,
+          "t": 18.68467,
+          "track": "pad",
+          "vel": 62
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 55,
+          "t": 18.70267,
+          "track": "pad",
+          "vel": 63
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 59,
+          "t": 18.72067,
+          "track": "pad",
+          "vel": 64
+        },
+        {
+          "dur": 0.8,
+          "kind": "note",
+          "midi": 59,
+          "t": 19.66667,
+          "track": "vibes",
+          "vel": 67
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 53,
+          "t": 21.33333,
+          "track": "pad",
+          "vel": 62
+        },
+        {
+          "dur": 1.33333,
+          "kind": "note",
+          "midi": 53,
+          "t": 21.33333,
+          "track": "bass",
+          "vel": 71
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 57,
+          "t": 21.35133,
+          "track": "pad",
+          "vel": 63
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 60,
+          "t": 21.36933,
+          "track": "pad",
+          "vel": 60
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 64,
+          "t": 21.38733,
+          "track": "pad",
+          "vel": 64
+        },
+        {
+          "dur": 0.8,
+          "kind": "note",
+          "midi": 64,
+          "t": 22.33333,
+          "track": "vibes",
+          "vel": 63
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 50,
+          "t": 24,
+          "track": "pad",
+          "vel": 61
+        },
+        {
+          "dur": 1.33333,
+          "kind": "note",
+          "midi": 50,
+          "t": 24,
+          "track": "bass",
+          "vel": 70
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 53,
+          "t": 24.018,
+          "track": "pad",
+          "vel": 64
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 57,
+          "t": 24.036,
+          "track": "pad",
+          "vel": 65
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 60,
+          "t": 24.054,
+          "track": "pad",
+          "vel": 60
+        },
+        {
+          "dur": 0.8,
+          "kind": "note",
+          "midi": 60,
+          "t": 25,
+          "track": "vibes",
+          "vel": 69
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 55,
+          "t": 26.66667,
+          "track": "pad",
+          "vel": 60
+        },
+        {
+          "dur": 1.33333,
+          "kind": "note",
+          "midi": 55,
+          "t": 26.66667,
+          "track": "bass",
+          "vel": 72
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 59,
+          "t": 26.68467,
+          "track": "pad",
+          "vel": 65
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 62,
+          "t": 26.70267,
+          "track": "pad",
+          "vel": 61
+        },
+        {
+          "dur": 2.66667,
+          "kind": "note",
+          "midi": 65,
+          "t": 26.72067,
+          "track": "pad",
+          "vel": 61
+        },
+        {
+          "dur": 0.8,
+          "kind": "note",
+          "midi": 65,
+          "t": 27.66667,
+          "track": "vibes",
+          "vel": 66
+        }
+      ],
+      "fadeOutSec": 1.2,
+      "masterGainDb": -6,
+      "programs": [
+        {
+          "gainDb": -4,
+          "patch": "pad",
+          "track": "pad"
+        },
+        {
+          "gainDb": -2,
+          "pan": 0.18,
+          "patch": "vibes",
+          "track": "vibes"
+        },
+        {
+          "gainDb": -3,
+          "patch": "bass",
+          "track": "bass"
+        }
+      ],
+      "t0": 0,
+      "totalDuration": 28.11,
+      "warnings": []
+    },
+    "seed": 420787020,
+    "t0": 0
+  },
+  "beats": [
+    {
+      "end": 7.31,
+      "id": "v1-hook",
+      "label": "A calm documentary essay on coastal",
+      "role": "hook",
+      "start": 0,
+      "transitionStyle": "cut"
+    },
+    {
+      "end": 14.37,
+      "id": "v1-build",
+      "label": "Closer Look",
+      "role": "build",
+      "start": 7.31,
+      "transitionStyle": "match_morph"
+    },
+    {
+      "end": 20.35,
+      "id": "v1-turn",
+      "label": "The Shift",
+      "role": "turn",
+      "start": 14.37,
+      "transitionStyle": "iris_portal"
+    },
+    {
+      "end": 28.11,
+      "id": "v1-resolve",
+      "label": "A calm documentary essay on coastal",
+      "role": "resolve",
+      "start": 20.35,
+      "transitionStyle": "match_morph"
+    }
+  ],
+  "camera": {
+    "aperture": [
+      {
+        "t": 0,
+        "v": 0.45
+      }
+    ],
+    "driftAmp": 5.5,
+    "driftFreq": 0.34,
+    "focusDepth": [
+      {
+        "t": 0,
+        "v": 0
+      }
+    ],
+    "x": [
+      {
+        "t": 0,
+        "v": -42
+      },
+      {
+        "t": 7.31,
+        "v": 42
+      },
+      {
+        "t": 14.37,
+        "v": -42
+      },
+      {
+        "t": 20.35,
+        "v": 42
+      },
+      {
+        "t": 28.11,
+        "v": 0
+      }
+    ],
+    "y": [
+      {
+        "t": 0,
+        "v": 16
+      },
+      {
+        "t": 14.055,
+        "v": -18
+      },
+      {
+        "t": 28.11,
+        "v": 0
+      }
+    ],
+    "zoom": [
+      {
+        "t": 0,
+        "v": 1.03
+      },
+      {
+        "t": 14.055,
+        "v": 1.07
+      },
+      {
+        "t": 28.11,
+        "v": 1
+      }
+    ]
+  },
+  "color": {
+    "palette": {
+      "accent": "#63D2FF",
+      "bg": "#16213E",
+      "highlight": "#FFE08A",
+      "ink": "#F8FAFC",
+      "primary": "#FF6B4A",
+      "surface": "#293D6B"
+    },
+    "space": "oklab"
+  },
+  "emitters": [
+    {
+      "colors": [
+        "#63D2FF",
+        "#FFE599",
+        "#FFFFFF"
+      ],
+      "count": 34,
+      "endSec": 28.11,
+      "id": "ambient-pollen",
+      "originX": 960,
+      "originY": 540,
+      "preset": "pollen",
+      "seed": 420787097,
+      "spreadX": 2112,
+      "spreadY": 972,
+      "startSec": 0
+    }
+  ],
+  "exports": {
+    "format": "mp4",
+    "fps": 30,
+    "includeAudio": true,
+    "quality": "high",
+    "resolution": "480p",
+    "sampleRate": 48000
+  },
+  "matchLinks": [
+    {
+      "atSec": 0,
+      "durationSec": 0.55,
+      "easing": "sleekInOut",
+      "fromActorId": "persistent-guide-rig",
+      "id": "ml-1",
+      "inheritVelocity": true,
+      "mode": "velocity_handoff",
+      "toActorId": "head-v1-hook"
+    },
+    {
+      "atSec": 7.16,
+      "durationSec": 0.55,
+      "easing": "sleekInOut",
+      "fromActorId": "head-v1-hook",
+      "id": "ml-2",
+      "inheritVelocity": true,
+      "mode": "morph",
+      "toActorId": "head-v1-build"
+    },
+    {
+      "atSec": 14.22,
+      "durationSec": 0.55,
+      "easing": "sleekInOut",
+      "fromActorId": "head-v1-build",
+      "id": "ml-3",
+      "inheritVelocity": true,
+      "mode": "morph",
+      "toActorId": "head-v1-turn"
+    },
+    {
+      "atSec": 20.2,
+      "durationSec": 0.55,
+      "easing": "sleekInOut",
+      "fromActorId": "head-v1-turn",
+      "id": "ml-4",
+      "inheritVelocity": true,
+      "mode": "morph",
+      "toActorId": "head-v1-resolve"
+    }
+  ],
+  "meta": {
+    "aspect": "16:9",
+    "author": "Moven Studio",
+    "fps": 30,
+    "id": "a-calm-documentary-essay-on-coastal-v1",
+    "motionStyle": "optimistic_daylight",
+    "mvsRef": {
+      "id": "a-calm-documentary-essay-on-coastal-v1",
+      "title": "A calm documentary essay on coastal",
+      "version": "1.0.0"
+    },
+    "resolution": "480p",
+    "seed": 420787020,
+    "stage": "final",
+    "subtitle": "Version 1 · descriptive approach · optimistic daylight look · Zephyr voice",
+    "title": "A calm documentary essay on coastal"
+  },
+  "mv": "MV2",
+  "post": {
+    "bloom": {
+      "enabled": true,
+      "radius": 22,
+      "strength": 0.3,
+      "threshold": 0.72
+    },
+    "grainAmount": 0.022,
+    "motionBlur": {
+      "enabled": true,
+      "samples": 4,
+      "shutterAngle": 180,
+      "velocityThreshold": 440
+    },
+    "vignette": 0.16
+  },
+  "version": "2.0.0"
+}

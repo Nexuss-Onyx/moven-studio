@@ -11,10 +11,10 @@ export type ScriptPurpose =
   | 'informative_formal';
 
 export type DurationTarget =
-  | 'short_45s'
-  | 'standard_105s'
-  | 'extended_240s'
-  | 'deep_330s';
+  | 'focused'
+  | 'developed'
+  | 'layered'
+  | 'deep_study';
 
 export type GeminiVoiceName = 'Kore' | 'Puck' | 'Charon' | 'Fenrir' | 'Zephyr';
 

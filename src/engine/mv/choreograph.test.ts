@@ -20,7 +20,7 @@ test('all golden .mvs fixtures choreograph to continuous MV2 and pass anti-slide
     const mv2 = buildMv2FromMvs(parsed.document, { fps: 24, motionStyle: 'optimistic_daylight' });
     const compiled = compileMv2ToMvn(mv2, { audioSampleRate: 12000 });
     assert.ok(compiled.ok && compiled.bundle, `failed to compile MV2 for ${file}`);
-    assert.equal(compiled.bundle.audit.checks.length, 10);
+    assert.equal(compiled.bundle.audit.checks.length, 16);
     assert.equal(
       compiled.bundle.audit.passed,
       true,

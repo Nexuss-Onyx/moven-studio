@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AGI_DEMOS, getAgiDemo } from './agiDemos.ts';
+import type { ProsodicMovement } from './types.ts';
 import {
   analyzeContinuity,
   buildGeminiTtsInputBlocks,
@@ -30,19 +30,56 @@ function generateSine(freqHz: number, durationSec: number, sampleRate = 24000, a
   return out;
 }
 
-test('all four AGI demos exist with distinct rhetorical methods and clean continuity', () => {
-  assert.equal(AGI_DEMOS.length, 4);
-  const methods = AGI_DEMOS.map((d) => d.method).sort();
-  assert.deepEqual(methods, ['descriptive', 'expository', 'narrative', 'persuasive']);
+const FIXTURE_MOVEMENTS: ProsodicMovement[] = [
+  {
+    id: 'm1',
+    label: 'Opening',
+    spokenText: '<breath> Most instruments ask you to learn their language first... This one begins with the room you are already standing in.',
+    displayText: 'Most instruments ask you to learn their language first... This one begins with the room you are already standing in.',
+    voiceStyle: 'Warm, grounded, close to the mic.',
+    emotionalIntensity: 0.35,
+    pace: 'measured',
+    intentionalPauseMs: 520,
+    pauseIntent: 'breath_catch',
+    craftNote: 'Quiet opening hinge',
+    crossfadeMs: 48,
+  },
+  {
+    id: 'm2',
+    label: 'Turn',
+    spokenText: '<breath> Watch the light cross the concrete table — notice how little motion it takes when every gesture carries real weight. <breath> Clarity arrives the moment you stop adding noise.',
+    displayText: 'Watch the light cross the concrete table — notice how little motion it takes when every gesture carries real weight. Clarity arrives the moment you stop adding noise.',
+    voiceStyle: 'Steady, articulate, slight lift on the pivot.',
+    emotionalIntensity: 0.65,
+    pace: 'flowing',
+    intentionalPauseMs: 600,
+    pauseIntent: 'thought_settle',
+    craftNote: 'Core visual observation',
+    crossfadeMs: 48,
+  },
+  {
+    id: 'm3',
+    label: 'Close',
+    spokenText: '<breath> Leave the frame simple enough to remember tomorrow. <breath> That is the whole discipline.',
+    displayText: 'Leave the frame simple enough to remember tomorrow. That is the whole discipline.',
+    voiceStyle: 'Softening cadence with calm finality.',
+    emotionalIntensity: 0.4,
+    pace: 'measured',
+    intentionalPauseMs: 700,
+    pauseIntent: 'cadence_close',
+    craftNote: 'Earned stillness',
+    crossfadeMs: 52,
+  },
+];
 
-  for (const demo of AGI_DEMOS) {
-    const audit = analyzeContinuity(demo);
-    assert.equal(audit.hasRoboticChopPatterns, false, `${demo.method} has robotic phrasing`);
-    assert.ok(audit.breathCueCount >= 4, `${demo.method} should have natural breathing cues`);
-    assert.ok(audit.wordCount >= 180, `${demo.method} should be a complete rich script`);
-    assert.ok(audit.totalDurationSec < 140, `${demo.method} should stay tight around under 2 min`);
-    assert.ok(audit.continuityScore >= 85, `${demo.method} score too low: ${audit.continuityScore}`);
-  }
+test('continuous fixture movements pass prosodic continuity audit without runtime ceilings', () => {
+  const audit = analyzeContinuity({
+    method: 'narrative',
+    movements: FIXTURE_MOVEMENTS,
+  });
+  assert.equal(audit.hasRoboticChopPatterns, false);
+  assert.ok(audit.breathCueCount >= 4);
+  assert.ok(audit.continuityScore >= 85, `score too low: ${audit.continuityScore}`);
 });
 
 test('stripVocalTags removes TTS cues while keeping clean punctuation', () => {
@@ -56,7 +93,7 @@ test('stripVocalTags removes TTS cues while keeping clean punctuation', () => {
 });
 
 test('system prompt embeds rhetorical rules, anti-robotic laws, and content-driven extent without targets', () => {
-  const prompt = buildMasterSystemPrompt('descriptive', 'documentary', 'standard_105s', 'Zephyr');
+  const prompt = buildMasterSystemPrompt('descriptive', 'documentary', 'developed', 'Zephyr');
   assert.ok(prompt.includes('DESCRIPTIVE'));
   assert.ok(prompt.includes('DOCUMENTARY'));
   assert.ok(prompt.includes('<breath>'));
@@ -94,11 +131,10 @@ test('analyzeContinuity flags robotic timer chops and cliché ad wording', () =>
 });
 
 test('buildGeminiTtsInputBlocks keeps expressive cues for flash-tts and strips for lite-tts', () => {
-  const demo = getAgiDemo('narrative');
-  const expressive = buildGeminiTtsInputBlocks(demo.movements, true);
-  const lite = buildGeminiTtsInputBlocks(demo.movements, false);
+  const expressive = buildGeminiTtsInputBlocks(FIXTURE_MOVEMENTS, true);
+  const lite = buildGeminiTtsInputBlocks(FIXTURE_MOVEMENTS, false);
 
-  assert.equal(expressive.length, demo.movements.length);
+  assert.equal(expressive.length, FIXTURE_MOVEMENTS.length);
   assert.ok(expressive[0].text.includes('<breath>'));
   assert.equal(lite[0].text.includes('<breath>'), false);
   assert.equal(expressive[0].annotations[0].type, 'speech_metadata');
@@ -158,9 +194,8 @@ test('measureLoudness and waveform peak extraction produce sensible broadcast nu
 });
 
 test('movement timings map proportionally onto actual rendered audio duration', () => {
-  const demo = getAgiDemo('expository');
-  const timings = mapEstimatedMovementTimings(demo.movements, 90);
-  assert.equal(timings.length, demo.movements.length);
+  const timings = mapEstimatedMovementTimings(FIXTURE_MOVEMENTS, 90);
+  assert.equal(timings.length, FIXTURE_MOVEMENTS.length);
   assert.equal(timings[0].startSec, 0);
   assert.equal(timings[timings.length - 1].endSec, 90);
   for (let i = 1; i < timings.length; i++) {

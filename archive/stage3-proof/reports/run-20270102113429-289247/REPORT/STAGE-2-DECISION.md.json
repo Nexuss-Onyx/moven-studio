@@ -1,0 +1,51 @@
+{
+  "baseMethod": "descriptive",
+  "basePurpose": "documentary",
+  "baseVoice": "Zephyr",
+  "baseBpm": 90,
+  "deliveryBaseline": {
+    "resolution": "480p",
+    "fps": 30,
+    "quality": "normal",
+    "aspect": "16:9",
+    "format": "mp4"
+  },
+  "variants": [
+    {
+      "id": "v1",
+      "label": "Version 1",
+      "execution": {
+        "visualStyle": "optimistic_daylight",
+        "method": "descriptive",
+        "purpose": "documentary",
+        "voiceName": "Zephyr",
+        "pacingNote": "Unhurried continuous flow with gentle breath pauses",
+        "cameraLanguage": "Calm forward glide with warm parallax depth",
+        "makingSummary": "descriptive approach · optimistic daylight look · Zephyr voice",
+        "seed": 420787020,
+        "bpm": 90
+      }
+    },
+    {
+      "id": "v2",
+      "label": "Version 2",
+      "execution": {
+        "visualStyle": "kinetic_editorial",
+        "method": "narrative",
+        "purpose": "documentary",
+        "voiceName": "Charon",
+        "pacingNote": "Crisp kinetic cadence with measured editorial rests",
+        "cameraLanguage": "Editorial match-cuts with crisp typographic framing",
+        "makingSummary": "narrative approach · kinetic editorial look · Charon voice",
+        "seed": 420787157,
+        "bpm": 96
+      }
+    }
+  ],
+  "promptLoadedFiles": [
+    "Instruction/System-Prompt.md",
+    "Instruction/TOOLS.md",
+    "Instruction/02-Decide-Methods-and-Config.md"
+  ],
+  "doctrineClean": true
+}

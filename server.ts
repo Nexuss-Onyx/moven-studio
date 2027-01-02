@@ -5,35 +5,23 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI } from '@google/genai';
 import {
-  analyzeContinuity,
   buildGeminiTtsInputBlocks,
   countWords,
-  estimatePlanDurationSec,
   mapEstimatedMovementTimings,
-  stripVocalTags,
 } from './src/engine/voice/prosody.ts';
 import {
   PURPOSE_SKILLS,
   RHETORICAL_SKILLS,
-  VOICE_PLAN_RESPONSE_SCHEMA,
-  buildMasterSystemPrompt,
 } from './src/engine/voice/skills.ts';
 import type {
-  AcousticSpaceId,
-  AmbientBedId,
-  DurationTarget,
   GeminiVoiceName,
-  GenerateScriptRequest,
   MovementTiming,
   ProsodicMovement,
-  RhetoricalMethod,
-  ScriptPurpose,
   SynthesizedAudioAsset,
   SynthesizeRequest,
   TtsEngineModel,
-  VoiceScriptPlan,
 } from './src/engine/voice/types.ts';
-import { VOICE_PROFILES, buildDefaultMastering } from './src/engine/voice/voices.ts';
+import { VOICE_PROFILES } from './src/engine/voice/voices.ts';
 import {
   base64ToBytes,
   bytesToBase64,
@@ -42,12 +30,10 @@ import {
   measureLoudness,
   stitchSegmentsSeamlessly,
 } from './src/engine/voice/wav.ts';
-import type { RequestAnalysis, RequestBrief, ProductionDecision, VideoReviewFinding } from './src/engine/studio/types.ts';
+import type { VideoReviewFinding, StudioProject } from './src/engine/studio/types.ts';
 import {
-  assembleMovenAssetBundle,
   createMovenAssetsRouter,
   getMovenAssetsCatalogSummary,
-  type MovenAssetMood,
 } from './server/movenAssets/router.ts';
 import { createToolsRouter } from './server/tools/router.ts';
 import { createRenderRouter } from './server/render/router.ts';
@@ -57,7 +43,6 @@ import { recordSessionRevision } from './server/tools/registry.ts';
 import { runStage3Research } from './server/tools/research.ts';
 import { applyModifyPlan, rollbackToRevision } from './src/engine/studio/modify.ts';
 import type { ModifyPlan } from './src/engine/studio/modifyTypes.ts';
-import type { StudioProject } from './src/engine/studio/types.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -105,13 +90,8 @@ app.use('/api/render', createRenderRouter());
 // Stage 3 end-to-end 11-stage director pipeline router (/api/runs/*)
 app.use('/api/runs', createPipelineRouter(toolDeps));
 
-const VALID_METHODS: RhetoricalMethod[] = ['narrative', 'descriptive', 'expository', 'persuasive'];
-const VALID_PURPOSES: ScriptPurpose[] = ['product_ad', 'lesson_lecture', 'documentary', 'informative_formal'];
-const VALID_DURATIONS: DurationTarget[] = ['short_45s', 'standard_105s', 'extended_240s', 'deep_330s'];
 const VALID_VOICES: GeminiVoiceName[] = ['Kore', 'Puck', 'Charon', 'Fenrir', 'Zephyr'];
 const VALID_TTS_MODELS: TtsEngineModel[] = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'];
-const VALID_SPACES: AcousticSpaceId[] = ['dry_booth', 'intimate_studio', 'warm_hall', 'documentary_stage'];
-const VALID_BEDS: AmbientBedId[] = ['pure_voice', 'studio_room_tone', 'cinema_pad', 'warm_vinyl'];
 
 async function withRetry<T>(fn: () => Promise<T>, maxAttempts = 2): Promise<T> {
   let lastErr: unknown;
@@ -159,42 +139,6 @@ function ensureKeyConfigured(): string | null {
   return null;
 }
 
-function normalizeMovements(rawMovements: unknown): ProsodicMovement[] {
-  if (!Array.isArray(rawMovements) || rawMovements.length === 0) {
-    throw new Error('Planner returned no prosodic movements.');
-  }
-  return rawMovements.map((item, idx) => {
-    const m = item as Partial<ProsodicMovement>;
-    const spokenText = String(m.spokenText ?? m.displayText ?? '').trim();
-    const displayText = stripVocalTags(String(m.displayText ?? spokenText));
-    const pace =
-      m.pace === 'measured' || m.pace === 'conversational' || m.pace === 'flowing' || m.pace === 'brisk'
-        ? m.pace
-        : 'conversational';
-    const pauseIntent =
-      m.pauseIntent === 'breath_catch' ||
-      m.pauseIntent === 'thought_settle' ||
-      m.pauseIntent === 'dramatic_turn' ||
-      m.pauseIntent === 'scene_drift' ||
-      m.pauseIntent === 'cadence_close'
-        ? m.pauseIntent
-        : 'thought_settle';
-    return {
-      id: String(m.id || `m-${idx + 1}`),
-      label: String(m.label || `Movement ${idx + 1}`),
-      spokenText,
-      displayText,
-      voiceStyle: String(m.voiceStyle || 'Warm, natural, close-mic conversational delivery.'),
-      emotionalIntensity: Math.max(0.1, Math.min(1, Number(m.emotionalIntensity ?? 0.5))),
-      pace,
-      intentionalPauseMs: Math.max(250, Math.min(1500, Math.round(Number(m.intentionalPauseMs ?? 520)))),
-      pauseIntent,
-      craftNote: String(m.craftNote || ''),
-      crossfadeMs: Math.max(25, Math.min(90, Math.round(Number(m.crossfadeMs ?? 48)))),
-    };
-  });
-}
-
 async function synthesizeBlock(
   movements: ProsodicMovement[],
   voiceName: GeminiVoiceName,
@@ -237,335 +181,7 @@ app.get('/api/catalog', (_req, res) => {
   });
 });
 
-// 2. Stage 1 & 2: AI Request Analysis & Auto-Decision (including hidden warmth/DSP/pacing choices)
-app.post('/api/studio/analyze', async (req, res) => {
-  const keyErr = ensureKeyConfigured();
-  if (keyErr) {
-    res.status(400).json({ error: keyErr });
-    return;
-  }
-
-  const brief = req.body?.brief as Partial<RequestBrief> | undefined;
-  const idea = String(brief?.idea ?? '').trim();
-  if (!idea) {
-    res.status(400).json({ error: 'Please provide a product or video idea to analyze.' });
-    return;
-  }
-
-  const schema = {
-    type: 'object',
-    properties: {
-      analysis: {
-        type: 'object',
-        properties: {
-          corePromise: { type: 'string' },
-          emotionalArc: { type: 'string' },
-          audienceInsight: { type: 'string' },
-          visualMetaphor: { type: 'string' },
-          hiddenRequirements: { type: 'array', items: { type: 'string' } },
-          pacingRationale: { type: 'string' },
-          toneKeywords: { type: 'array', items: { type: 'string' } },
-          recommendedVideoType: {
-            type: 'string',
-            enum: ['storytelling', 'product_launch', 'descriptive', 'kinetic_typography', 'data_narrative', 'logo_ident'],
-          },
-        },
-        required: [
-          'corePromise',
-          'emotionalArc',
-          'audienceInsight',
-          'visualMetaphor',
-          'hiddenRequirements',
-          'pacingRationale',
-          'toneKeywords',
-          'recommendedVideoType',
-        ],
-      },
-      decision: {
-        type: 'object',
-        properties: {
-          method: { type: 'string', enum: VALID_METHODS },
-          purpose: { type: 'string', enum: VALID_PURPOSES },
-          durationTarget: { type: 'string', enum: VALID_DURATIONS },
-          voiceName: { type: 'string', enum: VALID_VOICES },
-          motionStyle: {
-            type: 'string',
-            enum: ['optimistic_daylight', 'kinetic_editorial', 'atmospheric_story', 'clean_geometric'],
-          },
-          bpm: { type: 'integer' },
-          warmthDb: { type: 'number' },
-          presenceDb: { type: 'number' },
-          airDb: { type: 'number' },
-          space: { type: 'string', enum: VALID_SPACES },
-          bed: { type: 'string', enum: VALID_BEDS },
-          warmthRationale: { type: 'string' },
-          methodReason: { type: 'string' },
-          purposeReason: { type: 'string' },
-          voiceReason: { type: 'string' },
-          visualReason: { type: 'string' },
-        },
-        required: [
-          'method',
-          'purpose',
-          'durationTarget',
-          'voiceName',
-          'motionStyle',
-          'bpm',
-          'warmthDb',
-          'presenceDb',
-          'airDb',
-          'space',
-          'bed',
-          'warmthRationale',
-          'methodReason',
-          'purposeReason',
-          'voiceReason',
-          'visualReason',
-        ],
-      },
-    },
-    required: ['analysis', 'decision'],
-  };
-
-  try {
-    const prompt = [
-      `BRAND: ${brief?.brandName || 'Untitled'}`,
-      `CORE IDEA:\n${idea}`,
-      brief?.tagline ? `TAGLINE: ${brief.tagline}` : '',
-      brief?.keyDetails ? `KEY DETAILS:\n${brief.keyDetails}` : '',
-      brief?.targetAudience ? `AUDIENCE: ${brief.targetAudience}` : '',
-      brief?.referenceNotes ? `REFERENCE AESTHETIC NOTES:\n${brief.referenceNotes}` : '',
-      `Analyze this motion design brief end-to-end and decide every hidden creative and acoustic choice the user should never have to make (warmth EQ shelf at 140Hz, presence at 3.2kHz, room space, ambient bed, breath cadence, Frame 0 thumbnail pre-roll, BPM lock). Infer the exact best RhetoricalMethod (4 types), ScriptPurpose (4 delivery types), voice, and visual style from the task itself. Never ask the user to choose. Judge the film's scope and extent solely from what the content genuinely requires — no runtime quotas, no clock targets, no word-count ceilings, no padding or compression to fit a length. Treat durationTarget only as a coarse content-scope selector, never as a runtime limit.`,
-    ]
-      .filter(Boolean)
-      .join('\n\n');
-
-    const interaction = await withRetry(() =>
-      ai.interactions.create({
-        model: 'gemini-3.5-flash-lite',
-        system_instruction:
-          'You are an executive motion design director and broadcast audio supervisor crafting human, award-caliber films whose extent is dictated entirely by the material. Return strict JSON.',
-        input: prompt,
-        generation_config: { thinking_level: 'high' },
-        response_format: { type: 'text', mime_type: 'application/json', schema },
-        store: false,
-      })
-    );
-
-    const parsed = JSON.parse(interaction.output_text?.trim() || '{}') as {
-      analysis: RequestAnalysis;
-      decision: {
-        method: RhetoricalMethod;
-        purpose: ScriptPurpose;
-        durationTarget: DurationTarget;
-        voiceName: GeminiVoiceName;
-        motionStyle: ProductionDecision['motionStyle'];
-        bpm: number;
-        warmthDb: number;
-        presenceDb: number;
-        airDb: number;
-        space: AcousticSpaceId;
-        bed: AmbientBedId;
-        warmthRationale: string;
-        methodReason: string;
-        purposeReason: string;
-        voiceReason: string;
-        visualReason: string;
-      };
-    };
-
-    const baseMastering = buildDefaultMastering(
-      parsed.decision.method,
-      parsed.decision.purpose,
-      parsed.decision.voiceName
-    );
-    const decision: ProductionDecision = {
-      method: VALID_METHODS.includes(parsed.decision.method) ? parsed.decision.method : 'narrative',
-      purpose: VALID_PURPOSES.includes(parsed.decision.purpose) ? parsed.decision.purpose : 'product_ad',
-      durationTarget: VALID_DURATIONS.includes(parsed.decision.durationTarget)
-        ? parsed.decision.durationTarget
-        : 'short_45s',
-      videoArchetype: parsed.analysis.recommendedVideoType || 'storytelling',
-      voiceName: VALID_VOICES.includes(parsed.decision.voiceName) ? parsed.decision.voiceName : 'Charon',
-      ttsModel: 'gemini-3.8-flash-tts',
-      motionStyle: parsed.decision.motionStyle || 'optimistic_daylight',
-      bpm: Math.max(82, Math.min(130, Math.round(parsed.decision.bpm || 104))),
-      aspect: '16:9',
-      resolution: '480p',
-      fps: 30,
-      warmthRationale: parsed.decision.warmthRationale,
-      mastering: {
-        ...baseMastering,
-        warmthDb: Math.max(-4, Math.min(6, Number(parsed.decision.warmthDb ?? baseMastering.warmthDb))),
-        presenceDb: Math.max(-4, Math.min(6, Number(parsed.decision.presenceDb ?? baseMastering.presenceDb))),
-        airDb: Math.max(-4, Math.min(6, Number(parsed.decision.airDb ?? baseMastering.airDb))),
-        space: VALID_SPACES.includes(parsed.decision.space) ? parsed.decision.space : baseMastering.space,
-        bed: VALID_BEDS.includes(parsed.decision.bed) ? parsed.decision.bed : baseMastering.bed,
-      },
-      rationale: {
-        methodReason: parsed.decision.methodReason,
-        purposeReason: parsed.decision.purposeReason,
-        voiceReason: parsed.decision.voiceReason,
-        visualReason: parsed.decision.visualReason,
-      },
-    };
-
-    const moodByStyle: Record<string, MovenAssetMood> = {
-      optimistic_daylight: 'clean',
-      kinetic_editorial: 'editorial',
-      atmospheric_story: 'cinematic',
-      clean_geometric: 'minimal',
-    };
-    const hexByStyle: Record<string, string> = {
-      optimistic_daylight: '38d962',
-      kinetic_editorial: '14b86e',
-      atmospheric_story: '7c3aed',
-      clean_geometric: '22c55e',
-    };
-    const assetBundle = await assembleMovenAssetBundle({
-      prompt: idea.slice(0, 240),
-      mood: moodByStyle[decision.motionStyle] ?? 'clean',
-      aspectRatio: '16:9',
-      hex: hexByStyle[decision.motionStyle] ?? '38d962',
-      includeLive: false,
-    }).catch(() => null);
-
-    res.json({ analysis: parsed.analysis, decision, assetBundle });
-  } catch (err) {
-    const formatted = formatApiError(err);
-    console.error('[studio/analyze]', formatted.message);
-    res.status(formatted.status).json({ error: formatted.message });
-  }
-});
-
-/**
- * Replaces the shared voice prompt's clock/word-count ceiling block with a
- * content-driven extent directive. Film length is decided intelligently from
- * the material — never by a preset runtime or word target.
- */
-function buildContentDrivenVoiceSystemPrompt(
-  method: RhetoricalMethod,
-  purpose: ScriptPurpose,
-  durationTarget: DurationTarget,
-  voiceName: string,
-): string {
-  const composed = buildMasterSystemPrompt(method, purpose, durationTarget, voiceName);
-  return composed.replace(
-    /DURATION & FLOW TARGET:[\s\S]*?(?=\nADDED INTELLIGENCE REQUIREMENT:)/,
-    `DURATION & FLOW TARGET: Determined entirely by the task's content, meaning, and dramatic necessity — never by a preset clock, runtime ceiling, or word-count quota. Brief commercial messages resolve with only what earns their promise; lessons, essays, and documentaries unfold for as long as the material genuinely requires, with no upper bound.
-- Continuous prosodic movements: as many as the content demands, with intentional silences earned by meaning rather than by a timer.
-- Pacing Note: Let density follow the idea. Give complex material room to land, let quiet moments breathe, and never pad or truncate to fit an external length.
-- Selected Voice Persona: ${voiceName}. Tailor sentence rhythm, syllable weight, and vocal style directions specifically to this voice's timbre.
-`,
-  );
-}
-
-// 3. Stage 4: Continuous-Flow Voice Script Architect (4 scripting × 4 delivery)
-app.post('/api/voice/plan-and-script', async (req, res) => {
-  const keyErr = ensureKeyConfigured();
-  if (keyErr) {
-    res.status(400).json({ error: keyErr });
-    return;
-  }
-
-  const body = req.body as Partial<GenerateScriptRequest>;
-  const idea = String(body.idea ?? '').trim();
-  const keyDetails = String(body.keyDetails ?? '').trim();
-  const customDirection = String(body.customDirection ?? '').trim();
-
-  if (!idea) {
-    res.status(400).json({ error: 'Please provide a core idea or topic for the script.' });
-    return;
-  }
-
-  const method: RhetoricalMethod = VALID_METHODS.includes(body.method as RhetoricalMethod)
-    ? (body.method as RhetoricalMethod)
-    : 'narrative';
-  const purpose: ScriptPurpose = VALID_PURPOSES.includes(body.purpose as ScriptPurpose)
-    ? (body.purpose as ScriptPurpose)
-    : 'product_ad';
-  const durationTarget: DurationTarget = VALID_DURATIONS.includes(body.durationTarget as DurationTarget)
-    ? (body.durationTarget as DurationTarget)
-    : 'short_45s';
-  const voiceName: GeminiVoiceName = VALID_VOICES.includes(body.voiceName as GeminiVoiceName)
-    ? (body.voiceName as GeminiVoiceName)
-    : 'Charon';
-  const ttsModel: TtsEngineModel = VALID_TTS_MODELS.includes(body.ttsModel as TtsEngineModel)
-    ? (body.ttsModel as TtsEngineModel)
-    : 'gemini-3.8-flash-tts';
-
-  try {
-    const systemPrompt = buildContentDrivenVoiceSystemPrompt(method, purpose, durationTarget, voiceName);
-    const userPrompt = [
-      `CORE IDEA / SUBJECT:\n${idea}`,
-      keyDetails ? `KEY INFORMATION TO WEAVE IN NATURALLY:\n${keyDetails}` : '',
-      customDirection ? `ADDITIONAL CREATIVE DIRECTION:\n${customDirection}` : '',
-      `Craft a complete, unbroken continuous-flow audio script and creative direction sheet that goes beyond the prompt with authentic human detail, natural breathing, and purposeful pauses.`,
-    ]
-      .filter(Boolean)
-      .join('\n\n');
-
-    const interaction = await withRetry(() =>
-      ai.interactions.create({
-        model: 'gemini-3.5-flash-lite',
-        system_instruction: systemPrompt,
-        input: userPrompt,
-        generation_config: { thinking_level: 'high' },
-        response_format: {
-          type: 'text',
-          mime_type: 'application/json',
-          schema: VOICE_PLAN_RESPONSE_SCHEMA,
-        },
-        store: false,
-      })
-    );
-
-    const rawText = interaction.output_text?.trim();
-    if (!rawText) throw new Error('Script architect returned empty output.');
-
-    const parsed = JSON.parse(rawText) as {
-      title: string;
-      subtitle: string;
-      creativeDirection: VoiceScriptPlan['creativeDirection'];
-      movements: unknown;
-    };
-    const movements = normalizeMovements(parsed.movements);
-    const plan: VoiceScriptPlan = {
-      id: `prod-${Date.now()}`,
-      title: parsed.title || 'Untitled Motion Film',
-      subtitle: parsed.subtitle || `${RHETORICAL_SKILLS[method].name} flow for ${PURPOSE_SKILLS[purpose].name}`,
-      topic: idea,
-      keyDetails,
-      method,
-      purpose,
-      durationTarget,
-      voiceName,
-      ttsModel,
-      creativeDirection: {
-        arcSummary: parsed.creativeDirection?.arcSummary ?? '',
-        vocalPersona: parsed.creativeDirection?.vocalPersona ?? '',
-        pacingStrategy: parsed.creativeDirection?.pacingStrategy ?? '',
-        detailsAddedBeyondPrompt: Array.isArray(parsed.creativeDirection?.detailsAddedBeyondPrompt)
-          ? parsed.creativeDirection.detailsAddedBeyondPrompt
-          : [],
-        emotionalCurve: movements.map((m) => m.emotionalIntensity),
-      },
-      movements,
-      masteringPreset: buildDefaultMastering(method, purpose, voiceName),
-      estimatedDurationSec: Number(estimatePlanDurationSec(movements).toFixed(1)),
-      createdAt: new Date().toISOString(),
-    };
-
-    const audit = analyzeContinuity(plan);
-    res.json({ plan, audit });
-  } catch (err) {
-    const formatted = formatApiError(err);
-    console.error('[voice/plan-and-script]', formatted.message);
-    res.status(formatted.status).json({ error: formatted.message });
-  }
-});
-
-// 4. Stage 6: Gemini 3.8 TTS Synthesis (unified pass or seamless equal-power crossfade stitching)
+// 2. Stage 6: Gemini 3.8 TTS Synthesis (unified pass or seamless equal-power crossfade stitching)
 app.post('/api/voice/synthesize', async (req, res) => {
   const keyErr = ensureKeyConfigured();
   if (keyErr) {

@@ -152,23 +152,23 @@ export const PURPOSE_SKILLS: Record<ScriptPurpose, PurposeSkillSpec> = {
 };
 
 export const SCOPE_GUIDANCE: Record<DurationTarget, ScopeGuidanceSpec> = {
-  short_45s: {
-    id: 'short_45s',
+  focused: {
+    id: 'focused',
     label: 'Focused',
     craftNote: 'Concentrated single idea — keep only what earns its place.',
   },
-  standard_105s: {
-    id: 'standard_105s',
+  developed: {
+    id: 'developed',
     label: 'Developed',
     craftNote: 'Space for the idea to unfold, turn, and land cleanly.',
   },
-  extended_240s: {
-    id: 'extended_240s',
+  layered: {
+    id: 'layered',
     label: 'Layered',
     craftNote: 'Room for evidence, contrast, and shifts in energy across acts.',
   },
-  deep_330s: {
-    id: 'deep_330s',
+  deep_study: {
+    id: 'deep_study',
     label: 'Deep study',
     craftNote: 'Full unhurried exploration with texture, counterpoint, and earned stillness.',
   },
@@ -186,7 +186,7 @@ export function buildMasterSystemPrompt(
 ): string {
   const rhetorical = RHETORICAL_SKILLS[method];
   const purposeSpec = PURPOSE_SKILLS[purpose];
-  const scope = SCOPE_GUIDANCE[scopeKey ?? 'standard_105s'] ?? SCOPE_GUIDANCE.standard_105s;
+  const scope = SCOPE_GUIDANCE[scopeKey ?? 'developed'] ?? SCOPE_GUIDANCE.developed;
 
   return `You are a master audio dramatist, broadcast voice director, and continuous-flow scriptwriter.
 Your sole craft is visual-less cinema for the human ear. You never write text meant to be read silently—you write living speech engineered for natural breathing, emotional cadence, purposeful silence, and unbroken forward momentum.

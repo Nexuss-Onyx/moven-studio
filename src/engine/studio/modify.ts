@@ -45,7 +45,7 @@ import type { MotionStylePreset, StudioProject, VideoReviewFinding } from './typ
 
 const VALID_METHODS: readonly RhetoricalMethod[] = ['narrative', 'descriptive', 'expository', 'persuasive'];
 const VALID_PURPOSES: readonly ScriptPurpose[] = ['product_ad', 'lesson_lecture', 'documentary', 'informative_formal'];
-const VALID_DURATIONS: readonly DurationTarget[] = ['short_45s', 'standard_105s', 'extended_240s', 'deep_330s'];
+const VALID_SCOPES: readonly DurationTarget[] = ['focused', 'developed', 'layered', 'deep_study'];
 const VALID_VIDEO_ARCHETYPES: readonly VideoType[] = [
   'storytelling',
   'product_launch',
@@ -809,7 +809,7 @@ export function applyModifyPlan(
           }
         }
         if (val.durationTarget !== undefined) {
-          if (isOneOf(VALID_DURATIONS, val.durationTarget)) {
+          if (isOneOf(VALID_SCOPES, val.durationTarget)) {
             next.decision.durationTarget = val.durationTarget;
             next.script.durationTarget = val.durationTarget;
             changed = true;
@@ -1230,7 +1230,7 @@ export function sanitizeModifyPlan(
       const value: Extract<ModifyOp, { op: 'decision_set' }>['value'] = {};
       if (isOneOf(VALID_METHODS, src.method)) value.method = src.method;
       if (isOneOf(VALID_PURPOSES, src.purpose)) value.purpose = src.purpose;
-      if (isOneOf(VALID_DURATIONS, src.durationTarget)) value.durationTarget = src.durationTarget;
+      if (isOneOf(VALID_SCOPES, src.durationTarget)) value.durationTarget = src.durationTarget;
       if (isOneOf(VALID_VIDEO_ARCHETYPES, src.videoArchetype)) {
         value.videoArchetype = src.videoArchetype;
         requiresResync = true;

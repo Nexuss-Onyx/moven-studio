@@ -1,0 +1,21 @@
+{
+  "revision": 1,
+  "audio": [
+    {
+      "id": "v1",
+      "label": "Version 1",
+      "voice": "Zephyr",
+      "wavPath": "variants/v1/rev-1/master.wav",
+      "durationSec": 28.61,
+      "lufs": -30.1
+    },
+    {
+      "id": "v2",
+      "label": "Version 2",
+      "voice": "Charon",
+      "wavPath": "variants/v2/rev-1/master.wav",
+      "durationSec": 27.08,
+      "lufs": -29.5
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "generatedAt": "2027-01-02T11:34:34.140Z",
+  "runId": "run-20270102113429-289247",
+  "brief": "A calm documentary essay on coastal tidepools after winter storms. Show how small ecosystems rebuild between low and high tide with quiet clarity.",
+  "exportBaseline": {
+    "resolution": "480p",
+    "fps": 30,
+    "quality": "normal",
+    "aspect": "16:9",
+    "format": "mp4"
+  },
+  "variantCount": 2,
+  "initialChecksums": {
+    "v1": "42cf5b468730ae6e",
+    "v2": "d28384b187db4ff7"
+  },
+  "rerenderChecksumPreserved": true,
+  "rerenderProfile": {
+    "resolution": "1080p",
+    "fps": 30,
+    "quality": "high",
+    "aspect": "16:9",
+    "format": "mp4"
+  },
+  "feedbackRevision": {
+    "action": "applied",
+    "activeRevision": 3,
+    "summary": "Applied revision 3 (restage); re-ran stages 7, 8, 9, 10, 11 while keeping prior revision artifacts intact.",
+    "priorRevisionCountV1": 2
+  },
+  "stagesCompleted": [
+    {
+      "n": 1,
+      "name": "Analyze",
+      "status": "approved",
+      "reportName": "STAGE-1-ANALYSIS.md"
+    },
+    {
+      "n": 2,
+      "name": "Decide",
+      "status": "approved",
+      "reportName": "STAGE-2-DECISION.md"
+    },
+    {
+      "n": 3,
+      "name": "Research",
+      "status": "approved",
+      "reportName": "STAGE-3-RESEARCH.md"
+    },
+    {
+      "n": 4,
+      "name": "Plan",
+      "status": "approved",
+      "reportName": "STAGE-4-PLAN.md"
+    },
+    {
+      "n": 5,
+      "name": "Script",
+      "status": "approved",
+      "reportName": "STAGE-5-SCRIPT.md"
+    },
+    {
+      "n": 6,
+      "name": "Voice",
+      "status": "approved",
+      "reportName": "STAGE-6-VOICE.md"
+    },
+    {
+      "n": 7,
+      "name": "Motion",
+      "status": "approved",
+      "reportName": "STAGE-7-MOTION.md"
+    },
+    {
+      "n": 8,
+      "name": "Integrate",
+      "status": "approved",
+      "reportName": "STAGE-8-INTEGRATION.md"
+    },
+    {
+      "n": 9,
+      "name": "Review",
+      "status": "approved",
+      "reportName": "STAGE-9-REVIEW.md"
+    },
+    {
+      "n": 10,
+      "name": "Export",
+      "status": "done",
+      "reportName": "STAGE-10-PRODUCTION.md"
+    },
+    {
+      "n": 11,
+      "name": "Present",
+      "status": "done",
+      "reportName": "STAGE-11-PRESENTATION.md"
+    }
+  ],
+  "variants": [
+    {
+      "id": "v1",
+      "label": "Version 1",
+      "durationSec": 28.11,
+      "auditPassed": true,
+      "auditScore": 100,
+      "resolvedAssetCount": 3,
+      "mvnChecksum": "42cf5b468730ae6e"
+    },
+    {
+      "id": "v2",
+      "label": "Version 2",
+      "durationSec": 26.58,
+      "auditPassed": true,
+      "auditScore": 100,
+      "resolvedAssetCount": 3,
+      "mvnChecksum": "d28384b187db4ff7"
+    }
+  ]
+}

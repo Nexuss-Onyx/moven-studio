@@ -76,7 +76,7 @@ Classify **every** configuration into one of three explicit modes per `DECISION.
 |---|---|
 | `method` | `narrative`, `descriptive`, `expository`, `persuasive` |
 | `purpose` | `product_ad`, `lesson_lecture`, `documentary`, `informative_formal` |
-| `durationTarget` | Scope signal only (`short_45s`, `standard_105s`, `extended_240s`, `deep_330s`) — **never a runtime limit** |
+| `durationTarget` | Scope signal only (`focused`, `developed`, `layered`, `deep_study`) — **never a runtime limit** |
 | `voiceName` | `Charon`, `Kore`, `Fenrir`, `Zephyr`, `Puck` |
 | `ttsModel` | `gemini-3.8-flash-tts` (alt `gemini-3.8-flash-lite-tts`) |
 | `motionStyle` | `optimistic_daylight`, `kinetic_editorial`, `atmospheric_story`, `clean_geometric` |
@@ -188,10 +188,10 @@ Phase the beat grid so downbeats coincide with *major semantic reveals*, not arb
 
 ### 4.7 Scope signal, not runtime
 Select `durationTarget` solely as a coarse expression of **content scope**:
-- `short_45s` → a single concentrated promise, one central turn
-- `standard_105s` → a developed arc with room for context and texture
-- `extended_240s` → layered inquiry with multiple movements and counterpoint
-- `deep_330s` → immersive long-form treatment with sustained development
+- `focused` → a single concentrated promise, one central turn
+- `developed` → a developed arc with room for context and texture
+- `layered` → layered inquiry with multiple movements and counterpoint
+- `deep_study` → immersive long-form treatment with sustained development
 
 **Crucially:** this label is an internal density selector only. Never write "the film will be about X minutes", never target a word count, never trim or pad to satisfy the label. If the material genuinely needs more, it takes more; if it resolves sooner, it ends sooner.
 
@@ -286,7 +286,7 @@ Write **two files** in `<session-id>/REPORT/` (path and lifecycle in `Instructio
   "decision": {
     "method": "narrative | descriptive | expository | persuasive",
     "purpose": "product_ad | lesson_lecture | documentary | informative_formal",
-    "durationTarget": "short_45s | standard_105s | extended_240s | deep_330s",
+    "durationTarget": "focused | developed | layered | deep_study",
     "voiceName": "Charon | Kore | Fenrir | Zephyr | Puck",
     "ttsModel": "gemini-3.8-flash-tts",
     "motionStyle": "optimistic_daylight | kinetic_editorial | atmospheric_story | clean_geometric",

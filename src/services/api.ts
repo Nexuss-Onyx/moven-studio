@@ -1,9 +1,6 @@
 import type {
-  ContinuityAudit,
-  GenerateScriptRequest,
   SynthesizedAudioAsset,
   SynthesizeRequest,
-  VoiceScriptPlan,
 } from '../engine/voice/types';
 import type {
   ClarificationQuestion,
@@ -14,13 +11,9 @@ import type {
   SkippedModifyOp,
 } from '../engine/studio/modifyTypes';
 import type {
-  ProductionDecision,
-  RequestAnalysis,
-  RequestBrief,
   StudioProject,
   VideoReviewFinding,
 } from '../engine/studio/types';
-import type { MovenAssetBundle } from './assetsApi';
 
 export * from './assetsApi';
 
@@ -44,21 +37,6 @@ async function getJson<T>(url: string): Promise<T> {
     throw new Error(data.error || `Request failed (${res.status}).`);
   }
   return data;
-}
-
-export async function analyzeBriefApi(brief: RequestBrief): Promise<{
-  analysis: RequestAnalysis;
-  decision: ProductionDecision;
-  assetBundle?: MovenAssetBundle | null;
-}> {
-  return postJson('/api/studio/analyze', { brief });
-}
-
-export async function generateScriptApi(req: GenerateScriptRequest): Promise<{
-  plan: VoiceScriptPlan;
-  audit: ContinuityAudit;
-}> {
-  return postJson('/api/voice/plan-and-script', req);
 }
 
 export async function synthesizeVoiceApi(req: SynthesizeRequest): Promise<{
