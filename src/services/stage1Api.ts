@@ -1,8 +1,7 @@
 /**
- * Client-side Stage 1 v2 Film Pipeline Service (`.mvs -> .mv v2 -> .mvn v2.2` + WAV audio + Remotion export jobs)
+ * Stage 1/2 film pipeline client (`.mvs -> .mv -> .mvn`) with local compile and server render/export jobs.
  *
- * Uses pure deterministic local modules for instant offline authoring/preview AND
- * supports server-side `/api/render/*` compilation, validation, and headless audio+video export.
+ * Uses deterministic local modules for authoring/preview and `/api/render/*` for headless export.
  */
 
 import {

@@ -603,18 +603,6 @@ function drawProgramChrome(
     ctx.restore();
   }
 
-  // Minimal Moven aperture mark
-  ctx.save();
-  ctx.globalAlpha = 0.5;
-  ctx.strokeStyle = accent;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(W - 64, H - 40, 11, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(W - 64, H - 40, 4, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.restore();
 }
 
 function drawActiveCaption(

@@ -64,4 +64,4 @@ Full wording and reasons are in [`System-Prompt.md`](System-Prompt.md).
 
 ## Implementation Status
 
-The instruction set is **contract-first**. The runtime tool registry, report and question stores, HTTP endpoints, and the multi-turn change engine are not yet implemented; their full build plan is in [`TODO.md`](../TODO.md). When built, `server/tools/registry.ts` becomes the source of truth and the schemas in `TOOLS.md` must match it exactly — every listed tool must be real and exposed.
+The instruction set and runtime are live. `server/tools/registry.ts` is the source of truth for the 14 runtime tools, and the schemas in `TOOLS.md` must match it exactly. Stage 1 and Stage 2 are complete (see `../Plan.md` and `../TODO.md`). Stage 3 is the next execution stage.
