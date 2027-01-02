@@ -106,8 +106,8 @@ export const STUDIO_PILLARS = [
 export const PIPELINE_STEPS = [
   {
     num: '01',
-    title: 'Brief & Direction',
-    body: 'Frame your audience, narrative method, and pacing before a single scene renders.',
+    title: 'One Plain Brief',
+    body: 'Send your message and optional files. The director handles structure, voice, and craft.',
   },
   {
     num: '02',
@@ -177,7 +177,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     id: 'ribbon-take',
     title: 'One Continuous Take',
     category: 'Sound design',
-    duration: '00:54',
+    duration: 'Short film',
     spec: '48 kHz · -14 LUFS',
     image: soundImg,
     summary: 'Broadcast voice mastering session with adaptive musical bed ducking.',
@@ -194,7 +194,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
 ];
 
 export const CRAFT_SPECS = [
-  '24 fps deterministic',
+  'Deterministic frame lock',
   '48 kHz stereo mastered',
   '11-stage ledger',
   'Instant revision rollback',

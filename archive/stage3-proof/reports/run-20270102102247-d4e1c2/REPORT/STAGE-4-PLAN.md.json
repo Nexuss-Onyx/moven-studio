@@ -1,0 +1,51 @@
+{
+  "invariants": {
+    "coreMessage": "A calm documentary essay on coastal tidepools after winter storms.",
+    "endingMeaning": "Show how small ecosystems rebuild between low and high tide with quiet clarity.",
+    "verifiedFacts": [
+      "A calm documentary essay on coastal tidepools after winter storms.",
+      "Show how small ecosystems rebuild between low and high tide with quiet clarity."
+    ]
+  },
+  "beats": [
+    {
+      "role": "hook",
+      "intent": "Open legibly from frame zero with the core promise."
+    },
+    {
+      "role": "build",
+      "intent": "Unfold verified details with continuous motion depth."
+    },
+    {
+      "role": "turn",
+      "intent": "Land the central insight with deliberate contrast."
+    },
+    {
+      "role": "resolve",
+      "intent": "Close calmly and hold long enough for meaning to settle."
+    }
+  ],
+  "variantPlans": [
+    {
+      "id": "v1",
+      "label": "Version 1",
+      "visualStyle": "optimistic_daylight",
+      "method": "descriptive",
+      "cameraLanguage": "Calm forward glide with warm parallax depth",
+      "pacingNote": "Unhurried continuous flow with gentle breath pauses"
+    },
+    {
+      "id": "v2",
+      "label": "Version 2",
+      "visualStyle": "kinetic_editorial",
+      "method": "narrative",
+      "cameraLanguage": "Editorial match-cuts with crisp typographic framing",
+      "pacingNote": "Crisp kinetic cadence with measured editorial rests"
+    }
+  ],
+  "promptLoadedFiles": [
+    "Instruction/System-Prompt.md",
+    "Instruction/TOOLS.md",
+    "Instruction/04-End-to-End-Plan.md"
+  ]
+}

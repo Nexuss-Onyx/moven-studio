@@ -4,7 +4,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI } from '@google/genai';
-import { AGI_DEMOS } from './src/engine/voice/agiDemos.ts';
 import {
   analyzeContinuity,
   buildGeminiTtsInputBlocks,
@@ -14,7 +13,6 @@ import {
   stripVocalTags,
 } from './src/engine/voice/prosody.ts';
 import {
-  DURATION_SKILLS,
   PURPOSE_SKILLS,
   RHETORICAL_SKILLS,
   VOICE_PLAN_RESPONSE_SCHEMA,
@@ -53,6 +51,7 @@ import {
 } from './server/movenAssets/router.ts';
 import { createToolsRouter } from './server/tools/router.ts';
 import { createRenderRouter } from './server/render/router.ts';
+import { createPipelineRouter } from './server/pipeline/router.ts';
 import { planModification } from './server/tools/modifyPlanner.ts';
 import { recordSessionRevision } from './server/tools/registry.ts';
 import { runStage3Research } from './server/tools/research.ts';
@@ -103,6 +102,8 @@ const toolDeps = { ai, ensureKeyConfigured, withRetry };
 app.use('/api/tools', createToolsRouter(toolDeps));
 // Stage 1 deterministic compile, validate & Remotion headless export router (/api/render/*)
 app.use('/api/render', createRenderRouter());
+// Stage 3 end-to-end 11-stage director pipeline router (/api/runs/*)
+app.use('/api/runs', createPipelineRouter(toolDeps));
 
 const VALID_METHODS: RhetoricalMethod[] = ['narrative', 'descriptive', 'expository', 'persuasive'];
 const VALID_PURPOSES: ScriptPurpose[] = ['product_ad', 'lesson_lecture', 'documentary', 'informative_formal'];
@@ -226,17 +227,12 @@ async function synthesizeBlock(
   };
 }
 
-// 1. Unified catalog endpoint
+// 1. Unified catalog endpoint (doctrine-clean: no runtime targets, no AGI demos)
 app.get('/api/catalog', (_req, res) => {
   res.json({
     methods: Object.values(RHETORICAL_SKILLS),
     purposes: Object.values(PURPOSE_SKILLS),
-    durations: Object.values(DURATION_SKILLS),
     voices: VOICE_PROFILES,
-    demos: AGI_DEMOS.map((plan) => ({
-      plan,
-      audit: analyzeContinuity(plan),
-    })),
     assets: getMovenAssetsCatalogSummary(),
   });
 });
@@ -395,8 +391,8 @@ app.post('/api/studio/analyze', async (req, res) => {
       motionStyle: parsed.decision.motionStyle || 'optimistic_daylight',
       bpm: Math.max(82, Math.min(130, Math.round(parsed.decision.bpm || 104))),
       aspect: '16:9',
-      resolution: '1080p',
-      fps: 60,
+      resolution: '480p',
+      fps: 30,
       warmthRationale: parsed.decision.warmthRationale,
       mastering: {
         ...baseMastering,

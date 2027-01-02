@@ -1,0 +1,19 @@
+{
+  "revision": 3,
+  "motion": [
+    {
+      "id": "v1",
+      "label": "Version 1",
+      "mv2Path": "variants/v1/rev-3/film.mv2",
+      "visualStyle": "optimistic_daylight",
+      "beatCount": 4
+    },
+    {
+      "id": "v2",
+      "label": "Version 2",
+      "mv2Path": "variants/v2/rev-3/film.mv2",
+      "visualStyle": "kinetic_editorial",
+      "beatCount": 4
+    }
+  ]
+}

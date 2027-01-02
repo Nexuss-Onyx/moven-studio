@@ -1,6 +1,5 @@
 import type { AssetMood } from '../../services/assetsApi';
-import type { DurationTarget } from '../voice/types';
-import { stripVocalTags } from '../voice/prosody';
+import { estimatePlanDurationSec, stripVocalTags } from '../voice/prosody';
 import type { MotionStylePreset, StudioProject } from './types';
 
 export interface ProjectAssetQuery {
@@ -41,13 +40,6 @@ const HEX_BY_MOTION_STYLE: Record<MotionStylePreset, string> = {
   kinetic_editorial: '14b86e',
   atmospheric_story: '7c3aed',
   clean_geometric: '22c55e',
-};
-
-const DURATION_SEC_BY_TARGET: Record<DurationTarget, number> = {
-  short_45s: 45,
-  standard_105s: 105,
-  extended_240s: 240,
-  deep_330s: 330,
 };
 
 const LUT_BY_MOOD: Record<AssetMood, string> = {
@@ -99,20 +91,21 @@ const AMBIENCE_BY_MOOD: Record<AssetMood, string> = {
  * Pure mapper translating a StudioProject into a live Moven Assets shot-kit bundle query.
  */
 export function buildProjectAssetQuery(
-  project: Pick<StudioProject, 'brief' | 'decision' | 'mvnProgram'>,
+  project: Pick<StudioProject, 'brief' | 'decision' | 'mvnProgram'> & { script?: StudioProject['script'] },
   includeLive = false,
 ): ProjectAssetQuery {
   const mood = MOOD_BY_MOTION_STYLE[project.decision.motionStyle] ?? 'clean';
   const hex = HEX_BY_MOTION_STYLE[project.decision.motionStyle] ?? '38d962';
-  const rawPrompt = `${project.brief.brandName || 'Moven'} ${project.brief.tagline || ''} ${project.brief.idea || ''}`
+  const rawPrompt = `${project.brief.brandName || 'Untitled'} ${project.brief.tagline || ''} ${project.brief.idea || ''}`
     .replace(/\s+/g, ' ')
     .trim();
   const prompt = (rawPrompt || 'modern motion film').slice(0, 240);
-  const rawDuration =
-    project.mvnProgram?.duration ||
-    DURATION_SEC_BY_TARGET[project.decision.durationTarget] ||
-    45;
-  const durationSec = Math.max(5, Math.round(rawDuration));
+  const movementExtent =
+    project.script?.movements && project.script.movements.length > 0
+      ? estimatePlanDurationSec(project.script.movements)
+      : 0;
+  const rawDuration = project.mvnProgram?.duration || movementExtent || 12;
+  const durationSec = Math.max(4, Math.round(rawDuration));
 
   return {
     prompt,

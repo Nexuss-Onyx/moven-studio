@@ -25,7 +25,7 @@ test('buildProjectAssetQuery maps StudioProject into valid Moven Assets bundle q
     },
     false,
   );
-  assert.equal(longQuery.durationSec, 480);
+  assert.equal(longQuery.durationSec, 120);
 });
 
 test('buildProjectGeneratorUrls resolves all /api/v1/generators/* endpoints cleanly', () => {
@@ -44,9 +44,43 @@ test('buildProjectGeneratorUrls resolves all /api/v1/generators/* endpoints clea
 
 test('buildCaptionLinesFromProject creates monotonic non-empty caption cues', () => {
   const project = buildEmptyStudioProject({ idea: 'A documentary about coastal light', brandName: 'Moven', tagline: 'Clarity in motion', keyDetails: 'calm', targetAudience: 'viewers' });
-  const lines = buildCaptionLinesFromProject(project);
+  const populated = {
+    ...project,
+    script: {
+      ...project.script,
+      movements: [
+        {
+          id: 'm-1',
+          label: 'Opening',
+          spokenText: 'Morning light moves quietly across the cliff face.',
+          displayText: 'Morning light moves quietly across the cliff face.',
+          voiceStyle: 'Warm and measured',
+          emotionalIntensity: 0.4,
+          pace: 'measured' as const,
+          intentionalPauseMs: 420,
+          pauseIntent: 'thought_settle' as const,
+          craftNote: 'Opening image',
+          crossfadeMs: 48,
+        },
+        {
+          id: 'm-2',
+          label: 'Close',
+          spokenText: 'Every tide leaves a slower record in stone.',
+          displayText: 'Every tide leaves a slower record in stone.',
+          voiceStyle: 'Softening at close',
+          emotionalIntensity: 0.35,
+          pace: 'measured' as const,
+          intentionalPauseMs: 600,
+          pauseIntent: 'cadence_close' as const,
+          craftNote: 'Landing line',
+          crossfadeMs: 48,
+        },
+      ],
+    },
+  };
+  const lines = buildCaptionLinesFromProject(populated);
 
-  assert.ok(lines.length > 0);
+  assert.equal(lines.length, 2);
   for (let i = 0; i < lines.length; i++) {
     assert.ok(lines[i].endSec > lines[i].startSec);
     assert.ok(lines[i].text.length > 0);

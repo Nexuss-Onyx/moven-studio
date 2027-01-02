@@ -55,7 +55,7 @@ test('stripVocalTags removes TTS cues while keeping clean punctuation', () => {
   assert.equal(countWords(input), 6);
 });
 
-test('system prompt embeds rhetorical rules, anti-robotic laws, and breath guidance', () => {
+test('system prompt embeds rhetorical rules, anti-robotic laws, and content-driven extent without targets', () => {
   const prompt = buildMasterSystemPrompt('descriptive', 'documentary', 'standard_105s', 'Zephyr');
   assert.ok(prompt.includes('DESCRIPTIVE'));
   assert.ok(prompt.includes('DOCUMENTARY'));
@@ -63,6 +63,10 @@ test('system prompt embeds rhetorical rules, anti-robotic laws, and breath guida
   assert.ok(prompt.includes('sight, sound, touch, smell, and taste'));
   assert.ok(prompt.includes('Zephyr'));
   assert.ok(prompt.includes('NEVER divide a script by rigid wall-clock timestamps'));
+  assert.ok(prompt.includes('CONTENT-DRIVEN EXTENT'));
+  assert.ok(!/~\d+\s*seconds/i.test(prompt));
+  assert.ok(!/target spoken word count/i.test(prompt));
+  assert.ok(!/under\s+\d+\s*min/i.test(prompt));
 });
 
 test('analyzeContinuity flags robotic timer chops and cliché ad wording', () => {

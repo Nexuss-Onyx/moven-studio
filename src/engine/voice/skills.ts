@@ -23,14 +23,10 @@ export interface PurposeSkillSpec {
   closingStyle: string;
 }
 
-export interface DurationSkillSpec {
+export interface ScopeGuidanceSpec {
   id: DurationTarget;
   label: string;
-  targetSeconds: number;
-  minWords: number;
-  maxWords: number;
-  movementRange: [number, number];
-  pacingNote: string;
+  craftNote: string;
 }
 
 export const RHETORICAL_SKILLS: Record<RhetoricalMethod, RhetoricalSkillSpec> = {
@@ -66,7 +62,7 @@ export const RHETORICAL_SKILLS: Record<RhetoricalMethod, RhetoricalSkillSpec> = 
       'Spatial continuity moving from broad atmosphere to microscopic detail',
     ],
     vocalCadence: 'Unrushed, tactile, close-mic warmth that lets every image land before the next arrives.',
-    pauseArchitecture: 'Let visual and sensory images breathe for 450–900 ms so the mind renders them.',
+    pauseArchitecture: 'Let visual and sensory images breathe so the mind can render them naturally.',
     forbiddenPatterns: [
       'Cliché stock adjectives (amazing, revolutionary, stunning, cutting-edge)',
       'Listing facts without sensory texture or physical analogy',
@@ -88,7 +84,7 @@ export const RHETORICAL_SKILLS: Record<RhetoricalMethod, RhetoricalSkillSpec> = 
       'Signposting embedded naturally inside speech (not robotic numbering)',
     ],
     vocalCadence: 'Composed, lucid, intellectually generous, crisp articulation with natural phrasing.',
-    pauseArchitecture: 'Insert brief settling pauses (350–650 ms) after introducing a definition or core distinction.',
+    pauseArchitecture: 'Insert brief settling pauses after introducing a definition or core distinction.',
     forbiddenPatterns: [
       'Advocating an ideological stance or using manipulative fear/desire hooks',
       'Reading raw outlines ("First... Second... Third... In conclusion...")',
@@ -155,57 +151,42 @@ export const PURPOSE_SKILLS: Record<ScriptPurpose, PurposeSkillSpec> = {
   },
 };
 
-export const DURATION_SKILLS: Record<DurationTarget, DurationSkillSpec> = {
+export const SCOPE_GUIDANCE: Record<DurationTarget, ScopeGuidanceSpec> = {
   short_45s: {
     id: 'short_45s',
-    label: 'Under 1 min',
-    targetSeconds: 45,
-    minWords: 78,
-    maxWords: 105,
-    movementRange: [3, 4],
-    pacingNote: 'Tight, sculptural, zero wasted syllables—every breath carries weight.',
+    label: 'Focused',
+    craftNote: 'Concentrated single idea — keep only what earns its place.',
   },
   standard_105s: {
     id: 'standard_105s',
-    label: 'Under 2 min',
-    targetSeconds: 105,
-    minWords: 205,
-    maxWords: 265,
-    movementRange: [4, 6],
-    pacingNote: 'Sweet spot for continuous creative flow: room to breathe, build, turn, and land cleanly.',
+    label: 'Developed',
+    craftNote: 'Space for the idea to unfold, turn, and land cleanly.',
   },
   extended_240s: {
     id: 'extended_240s',
-    label: '3–5 min',
-    targetSeconds: 240,
-    minWords: 480,
-    maxWords: 600,
-    movementRange: [6, 8],
-    pacingNote: 'Multi-act arc with subtle vocal energy shifts across acts—no listener fatigue.',
+    label: 'Layered',
+    craftNote: 'Room for evidence, contrast, and shifts in energy across acts.',
   },
   deep_330s: {
     id: 'deep_330s',
-    label: '5+ min',
-    targetSeconds: 330,
-    minWords: 680,
-    maxWords: 840,
-    movementRange: [7, 10],
-    pacingNote: 'Long-form immersive feature with deep texture, counterpoint, and earned stillness.',
+    label: 'Deep study',
+    craftNote: 'Full unhurried exploration with texture, counterpoint, and earned stillness.',
   },
 };
 
 /**
  * Builds the comprehensive system prompt governing the Gemini continuous voice architect.
+ * Extent is strictly content-driven — never governed by runtime or word-count targets.
  */
 export function buildMasterSystemPrompt(
   method: RhetoricalMethod,
   purpose: ScriptPurpose,
-  durationTarget: DurationTarget,
+  scopeKey: DurationTarget | undefined,
   voiceName: string,
 ): string {
   const rhetorical = RHETORICAL_SKILLS[method];
   const purposeSpec = PURPOSE_SKILLS[purpose];
-  const durationSpec = DURATION_SKILLS[durationTarget];
+  const scope = SCOPE_GUIDANCE[scopeKey ?? 'standard_105s'] ?? SCOPE_GUIDANCE.standard_105s;
 
   return `You are a master audio dramatist, broadcast voice director, and continuous-flow scriptwriter.
 Your sole craft is visual-less cinema for the human ear. You never write text meant to be read silently—you write living speech engineered for natural breathing, emotional cadence, purposeful silence, and unbroken forward momentum.
@@ -217,8 +198,8 @@ CORE ANTI-PATTERNS YOU STRICTLY REJECT:
 4. NEVER use exclamation marks for fake energy or buzzwords ("revolutionary", "game-changing", "seamless", "unlock", "in today's fast-paced world", "imagine a world").
 5. Silence is ALWAYS intentional—used for breath, emotional weight, visual absorption, or cognitive landing.
 
-VOCAL MARKUP RULES (for Gemini 3.8 TTS native expression):
-- Embed subtle inline <breath> tags ONLY where a real human voice actor inhales (before long thoughts, after emotional lines, or at scene pivots—roughly once every 25–45 words).
+VOCAL MARKUP RULES (for expressive native TTS):
+- Embed subtle inline <breath> tags ONLY where a real human voice actor inhales (before long thoughts, after emotional lines, or at scene pivots).
 - Use rare, earned vocal cues (<sigh>, <chuckle>, <gasp>) ONLY if the dramatic moment genuinely calls for it. Never overuse them.
 - Use natural punctuation as prosodic timing: ellipses (...) for reflective trailing off, em-dashes (—) for abrupt pivots or intimate asides, crisp short sentences for weight.
 - In "displayText", provide the exact clean human-readable copy WITHOUT angle-bracket vocal tags (<breath>, <sigh>, etc.).
@@ -236,9 +217,9 @@ Focus: ${purposeSpec.summary}
 Tone Rules: ${purposeSpec.toneRules}
 Closing Craft: ${purposeSpec.closingStyle}
 
-DURATION & FLOW TARGET: ${durationSpec.label} (~${durationSpec.targetSeconds} seconds total including intentional silences)
-- Target spoken word count: ${durationSpec.minWords} to ${durationSpec.maxWords} words across ${durationSpec.movementRange[0]} to ${durationSpec.movementRange[1]} continuous prosodic movements.
-- Pacing Note: ${durationSpec.pacingNote}
+CONTENT-DRIVEN EXTENT:
+- ${scope.label}: ${scope.craftNote}
+- Let the material itself decide how long the film runs and how many movements it needs. Never pad, never compress, never aim at a clock or a word quota.
 - Selected Voice Persona: ${voiceName}. Tailor sentence rhythm, syllable weight, and vocal style directions specifically to this voice's timbre.
 
 ADDED INTELLIGENCE REQUIREMENT:

@@ -1,0 +1,21 @@
+{
+  "revision": 3,
+  "integration": [
+    {
+      "id": "v1",
+      "label": "Version 1",
+      "mvnPath": "variants/v1/rev-3/film.mvn",
+      "checksum": "e6a7230f525f2dab",
+      "resolvedAssetCount": 3,
+      "creditsPath": "variants/v1/rev-3/credits.md"
+    },
+    {
+      "id": "v2",
+      "label": "Version 2",
+      "mvnPath": "variants/v2/rev-3/film.mvn",
+      "checksum": "d28384b187db4ff7",
+      "resolvedAssetCount": 3,
+      "creditsPath": "variants/v2/rev-3/credits.md"
+    }
+  ]
+}

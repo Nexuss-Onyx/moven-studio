@@ -1,0 +1,32 @@
+[
+  {
+    "slotId": "grade-lut-main",
+    "kind": "lut",
+    "sha256": "9a192682ade3431f69a4ad007578a2a8bbad95dd15296f1b9f1e35a7a55ab0d9",
+    "provider": "generator:lut:kodak-2383-print",
+    "licenseId": "CC0-1.0",
+    "author": "Moven Procedural",
+    "attributionRequired": false,
+    "attributionText": "grade-lut-main (lut) — generator:lut:kodak-2383-print by Moven Procedural [CC0-1.0]"
+  },
+  {
+    "slotId": "texture-overlay-main",
+    "kind": "overlay",
+    "sha256": "af071407cd01d9ee2287fbb245fd8694f89c13cf69c6b44def41b17bfe565d41",
+    "provider": "generator:noise",
+    "licenseId": "CC0-1.0",
+    "author": "Moven Procedural",
+    "attributionRequired": false,
+    "attributionText": "texture-overlay-main (overlay) — generator:noise by Moven Procedural [CC0-1.0]"
+  },
+  {
+    "slotId": "v2-hook-hint-1",
+    "kind": "image",
+    "sha256": "ceec48757a61095cd4a31f2f6bb2782e5235aabfdd762509fbcb30499acb8927",
+    "provider": "generator:background:wave-layers",
+    "licenseId": "CC0-1.0",
+    "author": "Moven Procedural",
+    "attributionRequired": false,
+    "attributionText": "v2-hook-hint-1 (image) — generator:background:wave-layers by Moven Procedural [CC0-1.0]"
+  }
+]

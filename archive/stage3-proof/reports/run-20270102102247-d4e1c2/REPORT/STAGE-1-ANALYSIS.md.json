@@ -1,0 +1,19 @@
+{
+  "coreMessage": "A calm documentary essay on coastal tidepools after winter storms.",
+  "endingMeaning": "Show how small ecosystems rebuild between low and high tide with quiet clarity.",
+  "audienceInsight": "People respond to clarity, honest detail, and a human tone.",
+  "visualMetaphor": "A clear visual through-line that carries the idea from opening to resolve.",
+  "verifiedFacts": [
+    "A calm documentary essay on coastal tidepools after winter storms.",
+    "Show how small ecosystems rebuild between low and high tide with quiet clarity."
+  ],
+  "variantCount": 2,
+  "variantCountSource": "default",
+  "attachmentCount": 0,
+  "promptLoadedFiles": [
+    "Instruction/System-Prompt.md",
+    "Instruction/TOOLS.md",
+    "Instruction/01-Analyze-Request.md"
+  ],
+  "doctrineClean": true
+}

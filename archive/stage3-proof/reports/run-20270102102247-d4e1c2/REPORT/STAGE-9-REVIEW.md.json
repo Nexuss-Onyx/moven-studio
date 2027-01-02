@@ -1,0 +1,23 @@
+{
+  "revision": 3,
+  "review": [
+    {
+      "id": "v1",
+      "label": "Version 1",
+      "passed": true,
+      "score": 100,
+      "gateCount": 16,
+      "warnings": [],
+      "fails": []
+    },
+    {
+      "id": "v2",
+      "label": "Version 2",
+      "passed": true,
+      "score": 100,
+      "gateCount": 16,
+      "warnings": [],
+      "fails": []
+    }
+  ]
+}

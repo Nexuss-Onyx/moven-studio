@@ -1,0 +1,31 @@
+{
+  "revision": 3,
+  "exports": [
+    {
+      "id": "v1",
+      "label": "Version 1",
+      "checksum": "e6a7230f525f2dab",
+      "profile": {
+        "resolution": "1080p",
+        "fps": 30,
+        "quality": "high",
+        "aspect": "16:9",
+        "format": "mp4"
+      },
+      "exportStatus": "baseline_ready"
+    },
+    {
+      "id": "v2",
+      "label": "Version 2",
+      "checksum": "d28384b187db4ff7",
+      "profile": {
+        "resolution": "480p",
+        "fps": 30,
+        "quality": "normal",
+        "aspect": "16:9",
+        "format": "mp4"
+      },
+      "exportStatus": "baseline_ready"
+    }
+  ]
+}

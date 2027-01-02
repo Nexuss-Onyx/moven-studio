@@ -1,0 +1,19 @@
+{
+  "revision": 1,
+  "variants": [
+    {
+      "id": "v1",
+      "label": "Version 1",
+      "mvsPath": "variants/v1/rev-1/film.mvs",
+      "sceneCount": 4,
+      "method": "descriptive"
+    },
+    {
+      "id": "v2",
+      "label": "Version 2",
+      "mvsPath": "variants/v2/rev-1/film.mvs",
+      "sceneCount": 4,
+      "method": "narrative"
+    }
+  ]
+}

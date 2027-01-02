@@ -1,5 +1,5 @@
 /**
- * Stage 1/2 film pipeline client (`.mvs -> .mv -> .mvn`) with local compile and server render/export jobs.
+ * Film pipeline client (`.mvs -> .mv2 -> .mvn v2.3`) with local compile and server render/export jobs.
  *
  * Uses deterministic local modules for authoring/preview and `/api/render/*` for headless export.
  */
@@ -185,7 +185,7 @@ export function buildMvsFromBrief(input: {
         narration: { spokenText: resolveText, displayText: resolveText },
         onScreenText: {
           headline: derivedTitle,
-          subtitle: 'Continuous motion · Moven Stage 1 v2',
+          subtitle: '',
         },
         visualIntent: 'Balanced closing frame with sunrise bloom and extended hold.',
         pauseIntent: 'landing_hold',
@@ -217,7 +217,7 @@ function mapMotionStyleV2(style?: MvBuildDecisions['motionStyle'], purpose?: Mvs
 }
 
 /**
- * Pure local synchronous compilation pipeline: `.mvs -> .mv v2 -> .mvn v2.2` (+ synthesized stereo WAV stem).
+ * Pure local synchronous compilation pipeline: `.mvs -> .mv v2 -> .mvn v2.3` (+ synthesized stereo WAV stem).
  */
 export function compileStage1Local(
   mvsInput: string | MvsDocument,

@@ -12,7 +12,7 @@
 2. **Composer-only input.** The user-facing UI is optional attachments + a freeform prompt composer + a Send button — no forms, pickers, or settings menus. Stage 1 restructures raw input into a visible approved artifact; Stage 2 reads that artifact via `READ` (see `Instruction/TOOLS.md`).
 3. **Approved intent is binding.** Stage 2 never re-interprets, re-questions, or overrides Stage 1's approved `resolvedRequest` / `analysis`.
 4. **No runtime limits anywhere.** Duration is never a target, quota, ceiling, or recommendation. Brief commercial promises resolve with only what earns them; lessons, essays, and documentaries unfold as long as the material genuinely requires. Never pad, compress, truncate, or mention a runtime, minute limit, or word count in any field, rationale, or downstream note. `durationTarget` is an internal **content-scope label only**.
-5. **One-pass 2–4 finished videos.** Default **2 variants** (dropdown 1–4). Every variant is equally on-brief and differs by **execution only** — never unrelated shots, new claims, or a different emotional conclusion.
+5. **One-pass finished films.** Default **2 variants** (1–4 only when the user explicitly requests a count in their message — never a picker or dropdown). Every variant is equally on-brief and differs by **execution only** — never unrelated shots, new claims, or a different emotional conclusion.
 6. **Recommended normal output.** Client baseline is **`480p / 30 fps / normal / 16:9`** — applied silently, never offered as a pre-delivery decision. Higher quality is a later re-render of the same deterministic `.mvn` program.
 7. **All agents load `Instruction/README.md` + `Instruction/TOOLS.md`.** Tool mechanics (`question`, `READ`, `REPORT/` paths, JSON sidecars, approval loop) live in `TOOLS.md`, never duplicated in stage instructions.
 8. **Clip intelligence matches voice intelligence.** Visual direction, choreography, semantic transitions, voice↔visual binding, and motion criticism are authored with the same rigor as the voice art direction.
@@ -38,7 +38,7 @@ Stage 2 classifies every configuration into one of three explicit modes. Downstr
 |---|---|---|---|
 | `method` | **DECIDED** | `narrative`, `descriptive`, `expository`, `persuasive` | Stage 3 calibration → Stage 5 |
 | `purpose` | **DECIDED** | `product_ad`, `lesson_lecture`, `documentary`, `informative_formal` | Stage 3 calibration → Stages 5, 6 |
-| `durationTarget` | **DECIDED (scope label only)** | `short_45s`, `standard_105s`, `extended_240s`, `deep_330s` — coarse density selector, never a clock | Stage 5 (internal only) |
+| `durationTarget` | **RETIRED (internal legacy key only)** | Replaced by content-driven `SCOPE_GUIDANCE` (`Focused`, `Developed`, `Layered`, `Deep study`) — never a clock, never user-facing | Internal compat only |
 | `voiceName` | **DECIDED** | `Charon`, `Kore`, `Fenrir`, `Zephyr`, `Puck` | Stages 5, 6 |
 | `ttsModel` | **DECIDED** | `gemini-3.8-flash-tts` (alt `gemini-3.8-flash-lite-tts`) | Stage 6 |
 | `mastering.space` | **DECIDED** | `dry_booth`, `intimate_studio`, `warm_hall`, `documentary_stage` | Stage 6 |
@@ -62,7 +62,7 @@ Stage 2 classifies every configuration into one of three explicit modes. Downstr
 | `resolution` | **RECOMMENDED** | **`480p`** (854×480, 3 Mbps); higher tiers only on explicit later request | Client, Stage 10 |
 | `fps` | **RECOMMENDED** | **`30`** (standard/normal) | Client, Stage 10 |
 | `qualityTier` | **RECOMMENDED** | **`normal`** (bitrateFactor 1.0, DPR 1) | Client, Stage 10 |
-| `variantCount` | **RECOMMENDED** | **2** default (dropdown 1, 2, 3, 4) | Stage 6, 10, 11 |
+| `variantCount` | **DEFAULT 2** | **2** default (1–4 only if explicitly requested in brief) | Stage 5–11 |
 | `composerVariantBrief` | **DECIDED** | Shared invariants + per-variant execution axes (visual interpretation, camera/choreography, transition language, typographic treatment, pacing nuance) | Stages 4, 7, 8, 11 |
 | `actRoleSequence` | **INFERRED** | Role order chosen from the material's logic; taxonomy arc is a pattern, not a law | Stage 4 |
 | `cameraLanguage` | **INFERRED** | Dominant camera posture and depth-plane strategy | Stages 4, 7 |
@@ -82,7 +82,7 @@ These are the **user-client recommended defaults** applied automatically by the 
 
 | Config | Recommended default | Notes |
 |---|---|---|
-| Variant count | **2** | Composer dropdown: 1, 2, 3, 4 |
+| Variant count | **2** | 1–4 only when requested in the user's message (no picker) |
 | Resolution | **480p** (854×480, 3 Mbps) | Upgrade later on explicit request |
 | Frame rate | **30 fps** | Standard/normal |
 | Quality tier | **`normal`** | bitrateFactor 1.0, DPR 1 |
@@ -138,14 +138,14 @@ Each injects `coreGoal`, `hallmarks`, `vocalCadence`, `pauseArchitecture`, `prom
 
 Each injects `summary`, `toneRules`, `closingStyle`.
 
-**4 Legacy Scope Labels (`DURATION_SKILLS` — internal density selectors only, never runtime limits):**
+**4 Content-Driven Scope Guides (`SCOPE_GUIDANCE` — zero runtime or word-count targets):**
 
-| Label | Legacy sec (not enforced) | Legacy words (not enforced) | Legacy movements (not enforced) | Density note |
-|---|---|---|---|---|
-| `short_45s` | 45 | 78–105 | 3–4 | Concentrated single promise |
-| `standard_105s` | 105 | 205–265 | 4–6 | Developed arc with room for texture |
-| `extended_240s` | 240 | 480–600 | 6–8 | Layered inquiry with counterpoint |
-| `deep_330s` | 330 | 680–840 | 7–10 | Immersive long-form treatment |
+| Internal key | Label | Craft note |
+|---|---|---|
+| `short_45s` | Focused | Concentrated single idea — keep only what earns its place |
+| `standard_105s` | Developed | Space for the idea to unfold, turn, and land cleanly |
+| `extended_240s` | Layered | Room for evidence, contrast, and shifts in energy across acts |
+| `deep_330s` | Deep study | Full unhurried exploration with texture, counterpoint, and earned stillness |
 
 **Voice markup rules:** `<breath>` ~once per 25–45 words; rare `<sigh>`, `<chuckle>`, `<gasp>`; `...` reflective, `—` pivot; `displayText` clean, `spokenText` tagged; zero timestamps/AI mentions in prose; "ADDED INTELLIGENCE REQUIREMENT" — add 3–5 authentic sensory/narrative/intellectual details beyond the raw prompt.
 

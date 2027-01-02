@@ -1,0 +1,36 @@
+{
+  "revision": 3,
+  "deliveredAt": "2027-01-02T10:22:52.421Z",
+  "variants": [
+    {
+      "id": "v1",
+      "label": "Version 1",
+      "makingSummary": "descriptive approach · optimistic daylight look · Zephyr voice",
+      "mvnChecksum": "e6a7230f525f2dab",
+      "audioWavPath": "variants/v1/rev-3/master.wav",
+      "creditsPath": "variants/v1/rev-3/credits.md",
+      "exportProfile": {
+        "resolution": "1080p",
+        "fps": 30,
+        "quality": "high",
+        "aspect": "16:9",
+        "format": "mp4"
+      }
+    },
+    {
+      "id": "v2",
+      "label": "Version 2",
+      "makingSummary": "narrative approach · kinetic editorial look · Charon voice",
+      "mvnChecksum": "d28384b187db4ff7",
+      "audioWavPath": "variants/v2/rev-3/master.wav",
+      "creditsPath": "variants/v2/rev-3/credits.md",
+      "exportProfile": {
+        "resolution": "480p",
+        "fps": 30,
+        "quality": "normal",
+        "aspect": "16:9",
+        "format": "mp4"
+      }
+    }
+  ]
+}

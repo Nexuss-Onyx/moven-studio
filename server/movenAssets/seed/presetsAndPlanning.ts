@@ -176,93 +176,6 @@ const TSPARTICLES_PRESETS = [
   },
 ];
 
-const FOUNTAIN_TEMPLATES: Array<{ id: string; name: string; desc: string; duration: string; content: string }> = [
-  {
-    id: 'script-product-launch-30s',
-    name: 'Product Launch Spot (30s Fountain)',
-    duration: '30s',
-    desc: 'Tight 3-act commercial script with synchronized VO, SFX, and visual motion cues.',
-    content: `Title: Product Launch Spot — 30 Seconds
-Format: 16:9 / 60fps
-Audio: 118 BPM minimal electronic pulse
-
-FADE IN:
-
-INT. CLEAN STUDIO VOID - CONTINUOUS
-
-[00:00 - 00:04] HOOK
-Soft dust motes drift across matte charcoal backdrop.
-SFX: Sub-bass swell + crisp glass tick.
-
-NARRATOR (V.O.)
-Most workflows waste half your day switching tabs.
-
-[00:04 - 00:14] SOLUTION REVEAL
-Camera glides out from UI cursor click (easeOutExpo, 650ms). Full product dashboard snaps into place with crisp tabular rows.
-SFX: Clean UI pop + airy whoosh.
-
-NARRATOR (V.O.)
-Meet one calm workspace built to keep every signal in view.
-
-[00:14 - 00:24] PROOF MONTAGE
-Three rapid 3-second beats synced to bar transitions (xfade: smoothleft, 0.28s).
-SUPER: 3.4x faster review cycles.
-
-[00:24 - 00:30] END CARD
-Wordmark locks center. Single CTA button eases up 16px.
-SFX: Soft resonant chime. Hold 1.5s.
-
-FADE OUT.`,
-  },
-  {
-    id: 'script-feature-reveal-15s',
-    name: 'Feature Reveal Short (15s Fountain)',
-    duration: '15s',
-    desc: 'Punchy vertical or horizontal micro-spot crafted for social feeds and release notes.',
-    content: `Title: Feature Reveal — 15 Seconds
-Format: 9:16 or 1:1 / 60fps
-
-[00:00 - 00:03] PROBLEM
-SUPER: "Still exporting assets one by one?"
-Tight macro crop on cluttered file list. SFX: Dry click.
-
-[00:03 - 00:10] DEMO
-Instant batch action triggers. Progress sweeps cleanly left-to-right.
-NARRATOR (V.O.)
-Batch fetch, verify, and ship directly from one endpoint.
-
-[00:10 - 00:15] LOCKUP
-Clean logo + URL on neutral ground. Hold 2 seconds.
-SFX: Warm hit + short tail.`,
-  },
-  {
-    id: 'script-saas-demo-60s',
-    name: 'SaaS Product Walkthrough (60s Fountain)',
-    duration: '60s',
-    desc: 'Structured 60-second B2B demo script pairing problem framing, UI choreography, and outcome proof.',
-    content: `Title: SaaS Walkthrough — 60 Seconds
-Format: 16:9 / 30fps or 60fps
-
-[00:00 - 00:08] CONTEXT
-Open on calm editorial title card over subtle grid texture.
-NARRATOR (V.O.)
-When engineering teams scale, fragmented tooling slows every release.
-
-[00:08 - 00:25] WORKFLOW ONE — SEARCH & DISCOVERY
-Live browser screen capture framed in minimalist bezel.
-Query typed at natural cadence; results update under 20ms.
-
-[00:25 - 00:42] WORKFLOW TWO — AUTOMATION
-Split-screen showing REST JSON response left and rendered output right.
-
-[00:42 - 00:54] OUTCOME & RELIABILITY
-Three crisp typographic metric slides with tabular numerals.
-
-[00:54 - 01:00] CALL TO ACTION
-Final brand lockup and clean domain URL.`,
-  },
-];
-
 const DESIGN_MD_TEMPLATES: Array<{ id: string; name: string; desc: string; content: string }> = [
   {
     id: 'design-md-swiss-editorial',
@@ -317,7 +230,7 @@ const DESIGN_MD_TEMPLATES: Array<{ id: string; name: string; desc: string; conte
 ## Motion System
 - primary_ease: cubic-bezier(0.22, 1, 0.36, 1)
 - camera_drift_ease: cubic-bezier(0.25, 0.46, 0.45, 0.94)
-- cut_style: crisp match-cut synced to 120 BPM bars
+- cut_style: crisp match-cut locked to musical phrasing
 - film_grain_opacity: 0.06`,
   },
   {
@@ -364,20 +277,16 @@ const STORYBOARD_SCHEMA: ResourceItem = {
   url: 'https://wonderunit.com/storyboarder/',
   sampleCode: JSON.stringify(
     {
-      project: 'Product Launch 30s',
-      fps: 60,
+      project: 'Motion Film',
       aspectRatio: '16:9',
       shots: [
         {
           id: 'S01',
-          startSec: 0,
-          durationSec: 4,
-          visual: 'Macro product silhouette with subtle dust motes',
+          visual: 'Opening scene with subtle atmospheric depth',
           camera: 'slow push-in (1.0 -> 1.06)',
           ease: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)',
           transitionOut: 'smoothleft',
           sfx: 'sub-bass-swell',
-          vo: 'Most workflows waste half your day switching tabs.',
         },
       ],
     },
@@ -558,29 +467,6 @@ export function buildPresetsAndPlanningItems(): ResourceItem[] {
       formats: ['json'],
       url: 'https://particles.js.org',
       sampleCode: pt.code,
-    });
-  }
-
-  // Fountain Script Templates
-  for (const sc of FOUNTAIN_TEMPLATES) {
-    items.push({
-      id: sc.id,
-      name: sc.name,
-      category: 'planning',
-      subcategory: 'Brief & script',
-      kind: 'template',
-      source: 'Moven Templates',
-      license: 'CC0-1.0',
-      accessTier: 'free-no-key',
-      isFree: true,
-      requiresKey: false,
-      isLiveFetchable: true,
-      description: sc.desc,
-      tags: ['script', 'fountain', 'template', 'voiceover', 'planning', sc.duration],
-      formats: ['fountain', 'txt'],
-      url: 'https://fountain.io/syntax/',
-      sampleCode: sc.content,
-      metadata: { duration: sc.duration },
     });
   }
 
