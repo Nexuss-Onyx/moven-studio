@@ -2,6 +2,21 @@
 
 > Moven Autonomous Motion Director · System-Grade Instruction · v4.0
 > Load with `Instruction/README.md`, `Instruction/TOOLS.md`, and `DECISION.md`. Model: `gemini-3.5-flash-lite`, `thinking_level: 'high'`.
+> **Group 18 asset skills:** load the Stage 2 shortlisted skill files here to write the complete asset blueprint. Plan slot IDs and constraints only; bind nothing.
+
+---
+
+## Group 18 Asset Skills — How to Use Them Here
+
+Stage 4 turns the Stage 2 shortlist and Stage 3 facts into the **asset blueprint** that Stages 5–8 execute. Every active subcategory gets a dramatic job; every inactive one stays out.
+
+- **Call `READ` on the approved Stage 1, Stage 2, and Stage 3 reports + sidecars.** The 18-skill *leads / supports / out* shortlist and the fact ledger are binding.
+- **Assign one job per active subcategory per beat.** Use each shortlisted skill's "When This Subcategory Leads, Supports, or Stays Out" and "The Film From Start to Finish" sections to decide *why* it is present and *what* it carries. Do not invent a role for a skill marked *out*.
+- **Name abstract slot IDs and constraints now, without binding:** planned `assets[]` IDs, `kind` (`image`, `video`, `svg`, `audio_music`, `audio_sfx`, `audio_ambience`, `audio_voice`, `font`, `lut`, `overlay`, `displacement`), semantic `query`, `minWidth`/`minHeight`, `requireAlpha`, `commercialSafeOnly`, and credit needs. No URLs, API keys, or local paths.
+- **Plan the two variant treatments.** State how the leading skills differ between Version 1 and Version 2 while the message, verified facts, and ending stay identical.
+- **Link assets to voice and silence.** Mark where music, ambience, or foley supports a spoken beat and where a visual plate or texture carries an intentional pause. Never plan picture or sound that contradicts the verified facts.
+- **Write the bundle:** `<session-id>/REPORT/STAGE-4-End-to-End-Plan/` (`Design.md`, `Plan.md`, `Todo.md`, `Plan.json`). Keep `Plan.json` consistent with the markdown on every subcategory role and planned slot.
+- **Handoff:** Stage 5 uses this blueprint to align script cues; Stage 6 produces the voice clock; Stage 7 declares the real `assets[]`; Stage 8 resolves and pins them.
 
 ---
 

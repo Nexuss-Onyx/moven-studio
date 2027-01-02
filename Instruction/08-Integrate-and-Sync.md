@@ -2,6 +2,25 @@
 
 > Moven Autonomous Motion Director · System-Grade Instruction · v3.0
 > Load with `Instruction/README.md` and `Instruction/TOOLS.md` (shared tools, artifacts & approval protocol). Model: `gemini-3.5-flash-lite`, `thinking_level: 'high'`.
+> **Group 18 asset skills:** load only the skills actually used by the locked program (01–18) for their sourcing, binding, mixing, and credits rules.
+
+---
+
+## Group 18 Asset Skills — How to Use Them Here
+
+Stage 8 is where the shortlisted 18 skills become **real, pinned, offline-safe assets** inside one deterministic `.mvn` package. No new creative selection happens here.
+
+- **Call `READ` on the approved Stage 2 shortlist, Stage 6 sound plan + `movementTimings`, Stage 7 `clipDirection` + `timingReference`, and the declared `MV2` `assets[]`.** Every slot must already be justified upstream.
+- **Resolve and pin slot-first.** Use `search_assets({ commercialSafeOnly: true })`, `pin_asset` for deterministic generators (`lut`, `sfx`, `background`, `overlay`, `noise`, `displacement`) or allowlisted files, then `resolve_asset_slots({ mv2, offlineOnly: true, commercialSafeOnly: true, useFileUris: true })`. Confirm with `inspect_locker` that every `required` slot has a 64-hex SHA-256 blob and an offline `localUri`.
+- **Bind each group through its exact fields:**
+  - Sound 01–05: `audio.stems[]` (`role`, `assetSlot`, `gainDb`, `pan`, `duckUnderVoice`, `jCutLeadSec`, `lCutTrailSec`, `eq`), `audio.foleyHits[]`, `audio.ducking`, `audio.loudnessTargetLufs`, `audio.voiceTrack`, `audio.voiceTrack.wordTimings[]`.
+  - Visuals 06–10: resolved `media` / `media_grid` slots, `edit` framing and key settings, `<OffthreadVideo>` frame parity between preview and export.
+  - Type & Color 11–14: locked font blobs and glyph coverage, palette tokens, `post.lutAssetSlot`, `post.lutStrength`, `edit.grade`.
+  - Textures 15–18: `post.opticalOverlay`, `post.displacementMap`, `edit.displacement`, and seeded overlay blobs.
+- **Lock the master clock to the mastered voice.** Resolve overlaps or mid-phrase cuts in favor of `movementTimings`; align `audio.bpm` and `audio.t0` to that locked structure. Measure ITU-R BS.1770 LUFS and true peak, soft-limiting to `≤ -1.0 dBTP`.
+- **Preserve attribution.** Write `credits.json` and human-readable `credits.md` from the resolved manifest with provider, author, `sourceUrl`, and `licenseId` for every asset requiring attribution.
+- **Freeze the `.mvn` checksum** and write `<session-id>/REPORT/STAGE-8-Integrate-and-Sync.md` + `.md.json` (`integration` + `programs`) with the same bindings and measurements.
+- **Handoff:** Stage 9 audits the locked set only; Stage 10 renders the same `.mvn`.
 
 ---
 

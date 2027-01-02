@@ -2,6 +2,21 @@
 
 > Moven Autonomous Motion Director · System-Grade Instruction · v4.0
 > Load with `Instruction/README.md`, `Instruction/TOOLS.md`, and `DECISION.md`. Model: `gemini-3.5-flash-lite`, `thinking_level: 'high'`.
+> **Group 18 asset skills:** use the Stage 4 asset blueprint and consult shortlisted skill files for cue accuracy only. No catalog pull or slot binding here.
+
+---
+
+## Group 18 Asset Skills — How to Use Them Here
+
+Stage 5 writes words and pictures together. It does **not** choose media, search the catalog, or resolve slots. Its job is to make sure the script gives every active subcategory something true and earned to carry.
+
+- **Call `READ` on the approved Stage 4 `Design.md`, `Plan.md`, and `Plan.json`.** Follow the planned role of each of the 18 subcategories; never introduce an asset marked *out*.
+- **Write for the material that will actually appear.** Do not write a line that describes an action no planned plate can show, or a sound cue no planned stem can carry. Keep every fact from Stage 3 exact.
+- **Mark sound cues in `Clips.md`.** Name where Voiceover (05) leads, where Music (01), Sound effects (02), Foley (03), or Ambience (04) supports a visible action or a pause, and where silence holds. Do not invent hit lists or timing budgets.
+- **Mark visual and type cues in `Clips.md`.** Name which planned footage, cutout, vector mark, mockup, background, type face, palette, LUT, or texture carries each beat, using the same abstract slot IDs as the Stage 4 blueprint.
+- **Keep the two variants on one script.** Same spoken performance, same verified facts, same ending; only the planned making differs.
+- **Write the bundle:** `<session-id>/REPORT/STAGE-5-Continuous-Script/` (`voice.md`, `Clips.md`, `Script.json`). Keep `Script.json` in agreement with the markdown on every cue.
+- **Handoff:** Stage 6 renders the voice and records real `movementTimings`; Stage 7 builds motion against those timings using the declared slots; Stage 8 binds and locks everything.
 
 ---
 
@@ -115,7 +130,7 @@ You never ask the user about wording, voice style, shots, transitions, clip coun
 Deliberately add **3–5 specific, tasteful details** the user never supplied — sensory grounding, unexpected real-world contrast, quiet human observation, tactile mechanics, a precise intellectual turn — recorded in `detailsAddedBeyondPrompt`. Bad: "cutting-edge technology", "seamless experience". Good: the mechanical click of a real desk timer, the particular amber of a neighbor's window at dusk, the pause before someone admits they almost gave up at 11:59. Every addition serves `corePromise`; none introduces an unverified claim.
 
 ### 4.5 Breath architecture and vocal markup
-- `<breath>` only where a real actor inhales — before long thoughts, after emotional lines, at scene pivots — roughly once per 25–45 words, never metronomic.
+- `<breath>` only where a real actor inhales — before long thoughts, after emotional lines, at scene pivots — placed by the phrasing and thought, never metronomic.
 - Rare earned cues (`<sigh>`, `<chuckle>`, `<gasp>`) only when the moment demands them.
 - Punctuation is prosody: `...` reflective trailing; `—` abrupt pivot/intimate aside; short sentences for weight; varied length to avoid singsong.
 - `spokenText` carries tags; `displayText` is the **exact same prose with all angle-bracket tags removed**. Wording must never diverge.
@@ -415,7 +430,7 @@ Write to `<session-id>/REPORT/STAGE-5-Continuous-Script/Script.json`. No markdow
   "stage": 5,
   "bundlePath": "<session-id>/REPORT/STAGE-5-Continuous-Script/",
   "voicePlan": {
-    "title": "Evocative short broadcast title (3–6 words)",
+    "title": "Evocative broadcast title in plain words",
     "subtitle": "Concise one-line creative hook",
     "creativeDirection": {
       "arcSummary": "How the continuous flow evolves from opening breath to final silence.",

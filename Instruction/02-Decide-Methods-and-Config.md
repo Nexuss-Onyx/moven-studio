@@ -2,6 +2,25 @@
 
 > Moven Autonomous Motion Director · System-Grade Instruction · v3.1
 > Load with `Instruction/README.md`, `Instruction/TOOLS.md`, and **`DECISION.md`** (the authoritative agent-centric configuration catalog and client-recommended defaults). Model: `gemini-3.5-flash-lite`, `thinking_level: 'high'`.
+> **Group 18 asset skills:** load `Instruction/Skills/Group-18/README.md` here to lock the 18-subcategory shortlist; open individual skill files only to resolve a specific choice.
+
+---
+
+## Group 18 Asset Skills — How to Use Them Here
+
+Stage 2 is where the 18 subcategories are **chosen or ruled out for the whole run**. Alongside the Method + Purpose pair, produce the asset shortlist that Stages 3–11 must obey.
+
+- **Call `READ` on the approved `<session-id>/REPORT/STAGE-1-Analyze-Request.md` first.** Use its verified subject, signals, and attachments as the only source. Never invent a material need that the idea does not earn.
+- **Mark all 18, one line each:** *leads*, *supports*, or *out*, with one short reason tied to the brief. Use the roster in `Instruction/Skills/Group-18/README.md`:
+  - Sound 01–05: Music, Sound effects, Foley, Ambience, Voiceover
+  - Visuals 06–10: Video footage & green screen, Photos & PNG cutouts, Logos/icons/vectors, App screens & mockups, Backgrounds
+  - Type & Color 11–14: Headline & body fonts, Variable fonts, Palettes & gradients, LUTs
+  - Textures 15–18: Grain/noise/paper, Light leaks/flares/glows, Smoke/dust/particles, Glitch & displacement
+- **Be strict about *out*.** A subcategory earns a place only when it carries meaning or solves a real problem. Particles, leaks, glitch, foley, and extra faces are never decoration to fill space.
+- **Name the two making directions.** State how the leading skills differ between Version 1 and Version 2 while keeping the same message, facts, and ending. Keep the normal delivery envelope silent (480p / 30 fps / `normal` / 16:9).
+- **Write both artifacts with identical decisions:** `<session-id>/REPORT/STAGE-2-Decide-Methods-and-Config.md` + `.md.json`. Include the shortlist (`leads` / `supports` / `out` + reasons) in the machine-readable result.
+- **Open an individual Group 18 skill file only when needed** to settle a genuine craft question for this brief. Do not paste its examples or presets into the report.
+- **Handoff:** pass the approved report paths to Stage 3 (fact truth), Stage 4 (asset blueprint), and Stage 6–7 (production). No slot is bound at this stage.
 
 ---
 

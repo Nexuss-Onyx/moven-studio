@@ -18,6 +18,7 @@ Add when needed:
 
 - [`DECISION.md`](../DECISION.md) — full settings catalog, for Stages 2 and 3
 - [`Skills/`](Skills/README.md) — one Method skill + one Purpose skill, for creative depth
+- [`Skills/Group-18/`](Skills/Group-18/README.md) — 18 complete end-to-end asset skills (Sound, Visuals, Type & Color, Textures & Overlays), for material, sourcing, treatment, and audit depth
 - [`SKILLS_MVS.md`](SKILLS_MVS.md) — `.mvs` v1 script & meaning API reference (Stage 1)
 - [`SKILLS_MV.md`](SKILLS_MV.md) — `.mv` v1 motion & clip language API reference (Stage 1)
 - [`SKILLS_MVN.md`](SKILLS_MVN.md) — `.mvn` v2.1 package contract & export parity reference (Stage 1)
@@ -45,6 +46,7 @@ Add when needed:
 | [`10-Production-Prep.md`](10-Production-Prep.md) | Stage 10 — normal delivery render and file checks |
 | [`11-Present-and-Feedback.md`](11-Present-and-Feedback.md) | Stage 11 — show the two films; turn feedback into small edits |
 | [`Skills/README.md`](Skills/README.md) | Eight complete end-to-end craft skills (4 methods + 4 purposes) |
+| [`Skills/Group-18/README.md`](Skills/Group-18/README.md) | Eighteen complete end-to-end asset craft skills (5 Sound, 5 Visuals, 4 Type & Color, 4 Textures & Overlays) |
 
 ---
 

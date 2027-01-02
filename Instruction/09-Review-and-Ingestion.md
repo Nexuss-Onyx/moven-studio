@@ -2,6 +2,26 @@
 
 > Moven Autonomous Motion Director · System-Grade Instruction · v3.0
 > Load with `Instruction/README.md` and `Instruction/TOOLS.md` (shared tools, artifacts & approval protocol). Model: `gemini-3.5-flash-lite`, `thinking_level: 'high'`.
+> **Group 18 asset skills:** open only the skills used in the locked `.mvn` and go straight to their *Audit Gates* and *Common Mistakes* sections. No new selection.
+
+---
+
+## Group 18 Asset Skills — How to Use Them Here
+
+Stage 9 is a **verification stage**. It checks the locked assets against each active skill's craft bar and the 16 audit gates. It never browses, selects, or adds a new subcategory.
+
+- **Call `READ` on the approved Stage 2 shortlist and Stage 8 integration report + `.md.json`.** Audit exactly the sound, visual, type/color, and texture skills bound in the `.mvn`.
+- **Check the 6 media/audio/licensing gates against the active skills:**
+  - `asset-manifest-pinned` — every `required` slot has a 64-hex SHA-256 hash and offline `localUri` (all 18).
+  - `license-attribution-complete` — `credits.json` and `credits.md` cover every attribution-required asset (all 18).
+  - `media-resolution-floor` — footage, cutouts, mockups, backgrounds, fonts, overlays, and LUTs meet declared `minWidth`/`minHeight` without visible upscale damage (06–18).
+  - `video-fps-duration-fit` — every trimmed or rate-changed video plate covers its locked act (06).
+  - `audio-lufs-headroom` — mastered mix meets `loudnessTargetLufs` with true peak `≤ -0.5 dBTP`; voice stays clear of beds (01–05).
+  - `zero-network-at-render` — no remote URL, API key, or local path leaks into the `.mvn` (all 18).
+- **Check the 10 motion/continuity gates with the relevant skill's checklist.** Typical failures include a bed masking consonants (01, 05), a hit landing off a cut (02, 03), a room-tone seam (04), a keyed edge spill (06), a cutout lacking grounding (07), glyph substitution (11, 12), a gradient banding (13, 15), a LUT mismatch between plates (14), a flare fighting the light direction (16), particles dizzying the eye (17), and glitch used without a reason (18).
+- **Fix only real failures, surgically.** Patch the owning slot or field in the locked program; never re-interpret the brief, add an *out* subcategory, or restart the pipeline. Keep prior revision artifacts intact.
+- **Write `<session-id>/REPORT/STAGE-9-Review-and-Ingestion.md` + `.md.json`** (`summary` + `findings`), naming the skill, slot, gate, and exact patch for each finding.
+- **Handoff:** Stage 10 renders the audited `.mvn` unchanged.
 
 ---
 

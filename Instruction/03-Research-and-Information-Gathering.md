@@ -2,6 +2,24 @@
 
 > Moven Autonomous Motion Director · System-Grade Instruction · v1.0
 > Load with `Instruction/README.md`, `Instruction/TOOLS.md`, and `DECISION.md`. Model: `gemini-3.5-flash-lite`, `thinking_level: 'high'`.
+> **Group 18 asset skills:** open only the shortlisted skill files from Stage 2 to learn which real-world facts and rights must be checked. No catalog selection here.
+
+---
+
+## Group 18 Asset Skills — How to Use Them Here
+
+Stage 3 does not pick or bind assets. It makes sure that whatever the shortlisted subcategories later show, play, or print is **true, accurately named, and lawful to use**.
+
+- **Call `READ` on the approved Stage 2 report + `.md.json`.** Take the 18-subcategory shortlist as binding: research only what those active subcategories need.
+- **Verify truth for each active group:**
+  - Sound (01–05): real song/artist/era references, any quoted speech, actual ambient or contact sounds of the depicted place.
+  - Visuals (06–10): names, dates, places, processes, real product UI and labels from attachments, brand marks and their correct use.
+  - Type & Color (11–14): spelling, diacritics, non-Latin glyph coverage, brand color values, any named film stock or LUT era.
+  - Textures (15–18): whether a depicted era or medium actually matches the grain, light, particles, or distortion the brief implies.
+- **Check rights and licensing facts before the asset plan.** Note any non-commercial, attribution-required, or restricted source for a named mark, photo, song, or font. This feeds the `license` and `commercialSafeOnly` constraints used later in `assets[]`.
+- **Never call `search_assets`, `pin_asset`, or `resolve_asset_slots` at this stage.** Research produces facts and constraints, not locked media.
+- **Record in `<session-id>/REPORT/STAGE-3-Research-and-Information-Gathering.md`.** Mark which shortlisted subcategories carry fact or rights constraints into Stage 4.
+- **Handoff:** pass the approved fact ledger to Stage 4 so the asset blueprint can name accurate constraints before any slot is declared.
 
 ---
 

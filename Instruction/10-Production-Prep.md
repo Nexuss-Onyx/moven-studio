@@ -2,6 +2,25 @@
 
 > Moven Autonomous Motion Director · System-Grade Instruction · v3.0
 > Load with `Instruction/README.md` and `Instruction/TOOLS.md` (shared tools, artifacts & approval protocol). Model: `gemini-3.5-flash-lite`, `thinking_level: 'high'`.
+> **Group 18 asset skills:** verify delivery parity using the *Audit Gates* and *Final Check* sections of the skills actually used in the locked `.mvn`. No new asset choices.
+
+---
+
+## Group 18 Asset Skills — How to Use Them Here
+
+Stage 10 renders the audited `.mvn` at the normal delivery envelope (480p / 30 fps / `normal` / 16:9) and proves that preview and export agree on every active subcategory.
+
+- **Call `READ` on the approved Stage 8 integration report and Stage 9 review report + sidecars.** Render the exact locked `.mvn` and mastered WAV; never re-resolve slots or change a skill's treatment at export.
+- **Verify subcategory parity between preview and export:**
+  - Sound 01–05: identical mixed WAV, ducking, `jCutLeadSec`/`lCutTrailSec`, loudness, and true-peak headroom.
+  - Visuals 06–10: identical `<OffthreadVideo>` frame mapping, `trimInSec`/`trimOutSec`/`playbackRate`, `chromaKey`, alpha cutouts, and mockup framing.
+  - Type & Color 11–14: identical font blobs, glyphs, palette tokens, `post.lutAssetSlot`, and `lutStrength`.
+  - Textures 15–18: identical seeded overlays, `post.opticalOverlay`, and `post.displacementMap` output.
+- **Check offline integrity.** Every `localUri` resolves inside `AssetLocker` with no network call; `credits.json` and `credits.md` ship with each variant; no remote URL or key appears in the delivered bundle.
+- **Keep the program surgically editable.** Preserve act IDs, slot IDs, transition families, cue sheets, mastering parameters, and spline tracks so Stage 11 can patch a single skill without rebuilding.
+- **Higher quality is a re-render of the same `.mvn` checksum**, never a new program or a new asset shortlist.
+- **Write `<session-id>/REPORT/STAGE-10-Production-Prep.md` + `.md.json`** (`production` + `deliverables`) with checksums, parity results, and the credited deliverable list.
+- **Handoff:** Stage 11 presents both finished films and handles plain-language feedback.
 
 ---
 

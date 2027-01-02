@@ -2,6 +2,19 @@
 
 > Moven Autonomous Motion Director · System-Grade Instruction · v3.0
 > Load with `Instruction/README.md` and `Instruction/TOOLS.md` (shared tools, artifacts & approval protocol). Model: `gemini-3.5-flash-lite`, `thinking_level: 'high'`.
+> **Group 18 asset skills:** none loaded here. Read the brief for material signals only; the shortlist is locked in Stage 2.
+
+---
+
+## Group 18 Asset Skills — How to Use Them Here
+
+This stage does **not** select, search, pin, or bind assets, and does not load any of the 18 skill files. Its job is to notice which of the 18 subcategories the request is actually pointing at, so Stage 2 can decide wisely.
+
+- **Read for signals, not settings.** Note plain observations from the user's message and attachments: does it name or imply music, real sounds, footsteps, a place's room tone, a speaker, footage, photos, cutouts, a logo, a product screen, a background, type, color, film grain, light flares, dust, or glitch?
+- **Keep observations tied to meaning.** Write "the brief describes a quiet workshop with hands on clay" rather than "needs foley and warm grain." The first is a fact from the user; the second is a design choice owned by Stage 2.
+- **Flag genuine asset blockers only.** If the user names a required brand mark, product screen, or specific sound and the attachment is unreadable, surface it through `question` per `TOOLS.md`. Never ask about style, sound, type, color, or any director-owned choice.
+- **Record in `<session-id>/REPORT/STAGE-1-Analyze-Request.md`.** Add a short "Material and sound signals" note inside the verified understanding. Do not create `assets[]`, slot IDs, or a shortlist table.
+- **Handoff:** pass the approved `STAGE-1-Analyze-Request.md` path to Stage 2. Stage 2 uses these signals with `Instruction/Skills/Group-18/README.md` to mark each of the 18 subcategories *leads*, *supports*, or *out*.
 
 ---
 

@@ -2,6 +2,20 @@
 
 > Moven Autonomous Motion Director · System-Grade Instruction · v3.0
 > Load with `Instruction/README.md` and `Instruction/TOOLS.md` (shared tools, artifacts & approval protocol). Model: `gemini-3.5-flash-lite`, `thinking_level: 'high'` (direction); dedicated TTS call for synthesis.
+> **Group 18 asset skills:** `Instruction/Skills/Group-18/01-Music.md` through `05-Voiceover.md` (Sound). **05 Voiceover leads**; the other four are decided here and bound in Stage 8.
+
+---
+
+## Group 18 Asset Skills — How to Use Them Here
+
+Stage 6 is the **Sound stage**. Voiceover (05) is the master clock; Music (01), Sound effects (02), Foley (03), and Ambience (04) are decided in role and level but resolved into locked blobs in Stage 8.
+
+- **Call `READ` on the approved Stage 2 shortlist, Stage 4 blueprint, and Stage 5 `voice.md` + `Script.json`.** Only Sound skills marked *leads* or *supports* enter the sound plan. Never pull a sound subcategory marked *out*.
+- **Follow `05-Voiceover.md` for synthesis and performance.** Render one continuous voice performance with `gemini-3.8-flash-tts` or `gemini-3.8-flash-lite-tts`, write acting direction as plain language, and record real `movementTimings` (`startSec`, `pauseStartSec`, `endSec`, `pauseIntent`) plus word-level `wordTimings[]`. Never estimate timings from the script.
+- **Decide the supporting Sound roles from `01`–`04`.** Name the musical bed and how it thins under speech, which visible actions get SFX or foley, and which room or outdoor bed carries spatial continuity. Decide `loudnessTargetLufs` (`-14`, `-16`, or `-23`) and bed ducking behavior now so Stage 8 can mix without re-interpreting the film.
+- **Keep cross-stage sound truth.** Any quote, song, artist, era, or real place sound must already be cleared by Stage 3. Note license and attribution needs for the sound slots that Stage 8 will resolve.
+- **Write `<session-id>/REPORT/STAGE-6-Voice-and-Mastering.md` + `.md.json`** (`voiceProduction` + `movementTimings`), with the sound plan and reasons matching the markdown and JSON exactly.
+- **Handoff:** Stage 7 reads these timings as its creative reference; Stage 8 calls `search_assets`, `pin_asset`, and `resolve_asset_slots` for the chosen sound stems, mixes the master, and locks the clock.
 
 ---
 
@@ -79,7 +93,7 @@ The mastered voice should breathe with `emotionalCurve`: quieter and closer in r
 ### 3.6 Continuity audit disciplines
 Verify silently:
 - No rigid timestamp cuts, numbered outlines, or cliché ad transitions in `spokenText`.
-- Breath cues present and placed at human inhale points, roughly once every 25–45 words — not metronomic.
+- Breath cues present and placed at human inhale points wherever the thought turns — not metronomic.
 - `intentionalPauseMs` serves `pauseIntent`; no arbitrary long dead air outside `cadence_close` or `scene_drift`.
 - Pause ratio stays natural relative to the spoken material — never segmented into mechanical chunks.
 - `methodAlignmentNotes` confirm the rhetorical markers of the locked `decision.method` are actually present in the prose.

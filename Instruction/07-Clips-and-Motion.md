@@ -2,6 +2,24 @@
 
 > Moven Autonomous Motion Director · System-Grade Instruction · v3.0
 > Load with `Instruction/README.md` and `Instruction/TOOLS.md` (shared tools, artifacts & approval protocol). Model: `gemini-3.5-flash-lite`, `thinking_level: 'high'`.
+> **Group 18 asset skills:** `Instruction/Skills/Group-18/06-Video-Footage-and-Green-Screen.md` through `18-Glitch-and-Displacement.md` (Visuals, Type & Color, Textures), limited to the Stage 2 shortlist.
+
+---
+
+## Group 18 Asset Skills — How to Use Them Here
+
+Stage 7 is the **main visual and motion stage**. It authors the `MV2` program slot-first, using the Stage 6 voice timings as its creative clock.
+
+- **Call `READ` on the approved Stage 2 shortlist, Stage 4 asset blueprint, Stage 5 `Clips.md` + `Script.json`, and Stage 6 `voiceProduction` + `movementTimings`.** Only shortlisted subcategories 06–18 appear; each takes one clear job from the blueprint.
+- **Use each active skill's craft and examples for its exact fields, not as a preset:**
+  - Visuals 06–10: `media` and `media_grid` actors with `edit` (`trimInSec`, `trimOutSec`, `playbackRate`, `speedRamp`, `focalPoint`, `kenBurns`, `chromaKey`, `maskShape`, `alphaMatteAssetSlot`, `mockup`).
+  - Type & Color 11–14: `kinetic_text`, `caption`, palette tokens, `post.lutAssetSlot` / `post.lutStrength`, `edit.lutAssetSlot` and `edit.grade`.
+  - Textures 15–18: `post.opticalOverlay`, `post.displacementMap`, `edit.displacement`, seeded procedural overlays, particle actors.
+- **Declare every asset slot-first in `MV2.assets[]`.** Each entry has abstract `id`, `kind`, semantic `query`, `constraints` (`minWidth`, `minHeight`, `minDurationSec`, `requireAlpha`, `commercialSafeOnly`, `moodHex`), `fallbackLabel`/`fallbackColor`/`fallbackAccent`, `license`, and `required`. Reference only via `assetSlot` fields. **Never put remote URLs, API keys, or local filesystem paths in the program.**
+- **Check determinism as you author.** Seeded generators only, no `Math.random()`, no wall clock, no network at render time. Every motion remains retimeable against `movementTimings` until Stage 8 locks the master clock.
+- **Do not call `resolve_asset_slots` here.** Slot resolution, pinning, and `credits` belong to Stage 8.
+- **Write `<session-id>/REPORT/STAGE-7-Clips-and-Motion.md` + `.md.json`** (`clipDirection` + `timingReference`), listing which skills and slots each act uses and why.
+- **Handoff:** Stage 8 resolves and binds every declared slot, mixes the sound from Stage 6, and freezes the `.mvn`.
 
 ---
 
